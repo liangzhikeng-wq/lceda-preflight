@@ -1,0 +1,22 @@
+// 修复演示：把 R3(PROG 电阻) 的 Value 从 1.2kΩ 改为 2.4kΩ，落盘后回读验证
+const projectId = (await eda.dmt_Project.getCurrentProjectInfo()).uuid;
+const sch = (await eda.dmt_Schematic.getAllSchematicsInfo())[0];
+const id = { projectId, schematicName: sch.name, pageName: sch.page[0].name };
+const T = {};
+let t = Date.now();
+const before = await eda.sch_SourcePrimitiveComponent.get({ ...id, designator: 'R3' });
+T.get = Date.now() - t;
+if (!before.ok) throw new Error('get failed ' + JSON.stringify(before.error));
+const reserved = ['Symbol', 'SymbolName', 'Device', 'DeviceName', 'Devices', 'Footprint', 'FootprintName', 'Footprints', 'Unique ID'];
+const props = { ...before.value.properties };
+for (const k of reserved) delete props[k];
+const old = props['Value'];
+props['Value'] = '2.4kΩ';
+t = Date.now();
+const upd = await eda.sch_SourcePrimitiveComponent.update({ ...id, primitiveId: before.value.primitiveId, properties: props });
+T.update = Date.now() - t;
+t = Date.now();
+const persisted = await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 60000 });
+T.persist = Date.now() - t;
+const after = await eda.sch_SourcePrimitiveComponent.get({ ...id, designator: 'R3' });
+return { old, upd, persisted, newValue: after.ok ? after.value.properties['Value'] : after.error, supplierPart: after.ok ? after.value.properties['Supplier Part'] : null, pinsAfter: after.ok ? after.value.pins.length : null, T };

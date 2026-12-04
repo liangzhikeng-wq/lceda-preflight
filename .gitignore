@@ -7,3 +7,5 @@ ops/logs/
 ops/PAUSE
 *.tmp
 .env
+*.egg-info/
+.scratch/

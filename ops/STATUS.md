@@ -1,5 +1,18 @@
 # LCEDA-Preflight 运行状态
 
-- **阶段**：Phase 1（建仓 + 首轮真实提交 + 立项提交）
-- **最新状态（2026-12-03）**：Phase 0 实测完成且经 Gemini 4 Neon High 异家族复核通过，G0 闸门放行，公开仓 `liangzhikeng-wq/lceda-preflight` 已建立。
-- **下一步**：提交官网立项审核 → 启动 P2a（L1 保底包：IR 抽取 + 12 条确定性规则 + 5 参考工程 + 故障注入基准集）。
+- **阶段**：Phase 2a · v0.1 Sprint 1（L1 保底包）
+- **最新状态（2026-12-03）**：分支 `feat/v0.1-ir-and-rules` 已完成 L0（`lceda-pro` 安全桥接 + 离线 `.esch2` 解析 + 与客户端 Protel2 网表交叉校验）、L1（R01–R12 十二条确定性规则，见 `docs/RULES_CATALOG.md`）、CLI `preflight check`，以及 TC-01 / TC-05 / TC-06 与 12 条规则正反例测试。demo555：18 网络 / 66 引脚、与客户端网表一致、0 ERROR、原工程 SHA256 不变。
+- **复核状态**：`REVIEW_PENDING（缺异家族复核）`——代码由 Claude Sonnet 5.5 编写并自测，尚未经 Gemini 4 Neon High 只读复核，**复核通过前不合并、不 push**。
+- **下一步**：异家族复核 → 闭环必改项 → 合并；之后做 5 个参考工程与故障注入基准集（P2a 余项）。
+
+## 常用命令
+
+```bash
+make venv                                     # 建 .venv（借系统 pytest）
+make test                                     # 离线单测
+make test-extract                             # 真客户端联机测试（无客户端自动跳过）
+make bench-rules                              # 规则耗时
+.venv/bin/python -m lceda_preflight check fixtures/demo555/demo555.eprj3 --offline
+```
+
+退出码：0 通过 / 1 有 ERROR（可用 `--fail-on` 调）/ 2 环境不满足 / 3 工程无法解析 / 4 修复失败已回滚（预留）/ 10 降级告警（与客户端网表不一致）。

@@ -9,3 +9,5 @@ ops/PAUSE
 .env
 *.egg-info/
 .scratch/
+ops/GROUP_INTEL.md
+out/

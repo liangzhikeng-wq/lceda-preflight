@@ -7,3 +7,7 @@ ops/logs/
 ops/PAUSE
 *.tmp
 .env
+*.egg-info/
+.scratch/
+ops/GROUP_INTEL.md
+out/

@@ -1,0 +1,94 @@
+[
+  {
+    "type": "warn",
+    "rule": "ATTRMATCHCODE",
+    "primitives": [
+      {
+        "primitiveId": "2f2153a95dd98407",
+        "sheet": "0e507ec9fdea4d1a",
+        "name": "R7($1I17)"
+      },
+      {
+        "primitiveId": "7bc7080d84a60646",
+        "sheet": "0e507ec9fdea4d1a",
+        "name": "C2($1I19)"
+      },
+      {
+        "primitiveId": "dbdc936bdf5997c1",
+        "sheet": "0e507ec9fdea4d1a",
+        "name": "C3($1I20)"
+      },
+      {
+        "primitiveId": "1d27a56ccba1b8c0",
+        "sheet": "0e507ec9fdea4d1a",
+        "name": "R8($1I21)"
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
+      {
+        "primitiveId": "b626fb4550a9a206-e12",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "B8"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e20",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "B7"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e24",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "A6"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e28",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "A7"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e32",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "B6"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e36",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "A8"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e52",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "4"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e56",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "3"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e60",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "2"
+      },
+      {
+        "primitiveId": "b626fb4550a9a206-e64",
+        "sheet": "0e507ec9fdea4d1a",
+        "designator": "J1",
+        "name": "1"
+      }
+    ]
+  }
+]

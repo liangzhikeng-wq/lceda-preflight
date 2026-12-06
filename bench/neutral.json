@@ -1,0 +1,10 @@
+{
+ "schema_version": 1,
+ "note": "中性改动：不该引出任何新 ERROR 的无害修改。",
+ "items": [
+  {"id": "N01", "fixture": "demo555", "title": "R1 阻值换一种写法 5K1", "ops": [{"op": "VAL", "ref": "R1", "value": "5K1"}], "touch": ["R1#Value"]},
+  {"id": "N02", "fixture": "demo555", "title": "C3 容值换一种写法 0.1uF", "ops": [{"op": "VAL", "ref": "C3", "value": "0.1uF"}], "touch": ["C3#Value"]},
+  {"id": "N03", "fixture": "demo555", "title": "U1 加一条备注", "ops": [{"op": "ATTR", "ref": "U1", "key": "Remark", "value": "bench"}], "touch": ["U1#Remark"]},
+  {"id": "N04", "fixture": "demo555", "title": "多放一只两脚都接地的电阻", "ops": [{"op": "CLONE", "ref": "R3", "new_ref": "R99", "dx": 600, "dy": 600, "nets": {"1": "GND", "2": "GND"}}], "touch": ["+R99"]}
+ ]
+}

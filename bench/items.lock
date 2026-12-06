@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "current": {
+    "items_sha256": "1bba18cbf0db36d87a0131385c76c6d581b15c7db8b2544c196c8601c620c7fc",
+    "neutral_sha256": "9a5dec07e5c711ad362ef9f30212a30bbdffda554eac265989f648de8a38df75",
+    "frozen_at": "2026-12-06T01:50:35-08:00",
+    "git_head": "b73b20528dbe36fb79962e7bad171b19fff6debb",
+    "rules_count": 12,
+    "scope": "partial",
+    "items_total": 14,
+    "frozen_after_patch": false
+  },
+  "history": [
+    {
+      "items_sha256": "724e1a7936bc9e65b6d34a35bf2f005e910ff5590f7a9d882a0b53646b8059f5",
+      "neutral_sha256": "9a5dec07e5c711ad362ef9f30212a30bbdffda554eac265989f648de8a38df75",
+      "frozen_at": "2026-12-06T01:41:43-08:00",
+      "git_head": "b73b20528dbe36fb79962e7bad171b19fff6debb",
+      "rules_count": 12,
+      "scope": "partial",
+      "items_total": 14,
+      "frozen_after_patch": false
+    }
+  ]
+}

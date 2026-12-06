@@ -3,10 +3,12 @@
 退出码：
   0  检查完成，没有达到 --fail-on 门槛的问题
   1  检查完成，发现 ERROR 级问题（--fail-on error，默认）/ 或原工程完整性被破坏
-  2  环境不满足（找不到 lceda-pro、版本 < 4.1.118、连不上客户端）
+  2  环境不满足（找不到 lceda-pro、版本 < 4.1.118、连不上客户端）；
+     或输出路径有冲突（两个输出参数指向同一个文件 / 输出会覆盖输入工程），此时不写任何文件
   3  工程无法解析（坏文件；不会留下任何输出文件）
   4  自动修复失败并已回滚（预留，Sprint 1 的 check 不改工程）
   10 降级告警：检查完成但与客户端网表交叉校验不一致
+     （优先级低于 1：先判 --fail-on，命中就返回 1；没命中时网表不一致才返回 10）
 """
 import argparse
 import os
@@ -18,23 +20,158 @@ from .cli_bridge import LcedaClient, crosscheck
 from .errors import EnvError, PreflightError, ProjectParseError
 from .ir import check_manifest, find_schematic_files, load_project, project_dir
 from .report import build_report, to_markdown
+from .report_md import to_audit_markdown
 from .rules import RULES, run_rules
 
 EXIT_FINDINGS = 1
 
 
+# 嘉立创EDA 工程原件的扩展名（比较时不分大小写）。工程目录里这类文件一律不许被任何输出参数盖掉。
+PROTECTED_EXTS = frozenset((
+    ".eprj", ".eprj2", ".eprj3", ".epro", ".epro2",          # 工程清单 / 工程包
+    ".esch", ".esch2", ".epcb", ".epcb2", ".epan", ".epan2",  # 原理图 / 电路板 / 拼板
+    ".ecfg",                                                  # 图页配置
+    ".esym", ".esym2", ".efoo", ".efoo2", ".edev", ".edev2",  # 符号 / 封装 / 器件
+    ".elib", ".elib2", ".elibz", ".elibz2",                   # 库
+))
+
+
+def _dest_entry(path):
+    """这次写盘真正会被替换掉的「目录项」：父目录解开符号链接，最后一段文件名**不解**。
+
+    `os.replace(tmp, 目标)` 换的是这个目录项本身；目标若是符号链接，被换掉的是链接，不是链接指向的文件。
+    所以查路径冲突时，这个位置和「完全解开后的位置」两个都要查。
+    """
+    p = str(path) or os.curdir
+    head, tail = os.path.split(p)
+    if not tail:                                  # 结尾带斜杠
+        head, tail = os.path.split(head)
+    if tail in ("", ".", ".."):                   # 指向的是目录，不是文件
+        return os.path.realpath(p)
+    return os.path.join(os.path.realpath(head or "."), tail)
+
+
 def _write_atomic(path, text):
-    d = os.path.dirname(os.path.abspath(path)) or "."
+    dest = _dest_entry(path)                      # 临时文件和最终文件保证在同一个（已解开链接的）目录里
+    d = os.path.dirname(dest) or "."
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".preflight_", dir=d)
     try:
         with os.fdopen(fd, "w", encoding="utf8") as f:
             f.write(text)
-        os.replace(tmp, path)
+        os.replace(tmp, dest)
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+
+
+def _same_path(a, b):
+    """两个路径是不是同一个文件/目录（解开符号链接；已存在的再比 inode，防大小写不敏感的文件系统和硬链接）。"""
+    if os.path.realpath(a) == os.path.realpath(b):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def _same_target(a, b):
+    """两个输出路径会不会写到同一个文件。同目录下只差大小写的文件名也算（macOS/Windows 上就是同一个文件）。"""
+    if _same_path(a, b):
+        return True
+    ra, rb = os.path.realpath(a), os.path.realpath(b)
+    return (_same_path(os.path.dirname(ra), os.path.dirname(rb))
+            and os.path.basename(ra).casefold() == os.path.basename(rb).casefold())
+
+
+def _same_entry(a, b):
+    """两个「目录项」是不是同一个（不解最后一段的符号链接；同目录下只差大小写也算）。"""
+    return a == b or (_same_path(os.path.dirname(a), os.path.dirname(b))
+                      and os.path.basename(a).casefold() == os.path.basename(b).casefold())
+
+
+def _candidates(path):
+    """一个输出参数可能动到的全部位置：①会被替换的目录项（末段不解链接）②完全解开链接后的位置。
+
+    临时文件 `.preflight_*` 和 ① 在同一个目录里，所以查了 ① 的归属也就查了临时文件的归属。
+    """
+    out = [_dest_entry(path)]
+    real = os.path.realpath(str(path))
+    if real != out[0]:
+        out.append(real)
+    return out
+
+
+def _rel_parts(entry, directory):
+    """entry（末段不再解链接）在 directory 里的相对路径分段；就是 directory 本身返回 []；不在里面返回 None。
+
+    逐级往上比（解链接 + inode），文件还不存在、大小写不敏感的文件系统也能判。
+    """
+    if _same_entry(entry, os.path.realpath(directory)):
+        return []
+    parts = [os.path.basename(entry)]
+    p = os.path.dirname(entry)
+    while True:
+        if _same_path(p, directory):
+            return parts
+        parent = os.path.dirname(p)
+        if parent == p:
+            return None
+        parts.insert(0, os.path.basename(p))
+        p = parent
+
+
+def _inside(path, directory):
+    """path 可能动到的任一位置是不是 directory 本身或落在它里面。"""
+    return any(_rel_parts(c, directory) is not None for c in _candidates(path))
+
+
+def _output_conflict(args):
+    """写任何输出之前先查路径。有冲突返回一句人话，没有返回 None。
+
+    每个输出参数都按两个位置查（见 `_candidates`）：会被替换的目录项、完全解开符号链接后的位置。任一命中就算。
+
+    - 任意两个输出参数会动到同一个位置 → 冲突；
+    - 任何输出指向本工具要读的输入文件（.eprj3 清单、sch/ 下的 .esch2）→ 冲突；
+    - 任何输出落在输入工程目录里，且是嘉立创工程原件扩展名（`PROTECTED_EXTS`，不分大小写），
+      或落在工程里已有的子目录下（sch/、pcb/、panel/ 等），或就是工程目录本身 → 冲突；
+    - --markdown-out 更严：不许落进输入工程目录（含子目录、含工程里指向外面的符号链接）。
+      --json / --report 是 v0.1.0 的老参数，为了不改老行为，仍允许在工程根目录下写新的报告文件（如 r.json、r.md）。
+    """
+    outs = [(flag, val, _candidates(val))
+            for flag, val in (("--json", args.json), ("--report", args.report),
+                              ("--markdown-out", getattr(args, "markdown_out", None))) if val]
+    for i, (fa, a, ca) in enumerate(outs):
+        for fb, _b, cb in outs[i + 1:]:
+            if any(_same_entry(x, y) or _same_target(x, y) for x in ca for y in cb):
+                return "%s 和 %s 指向同一个文件（%s），后写的会盖掉先写的" % (fa, fb, os.path.realpath(a))
+    pdir = project_dir(args.path)
+    src = str(args.path)
+    inputs = []
+    if os.path.isdir(src):
+        inputs += [os.path.join(src, fn) for fn in sorted(os.listdir(src)) if fn.endswith(".eprj3")]
+    else:
+        inputs.append(src)
+    inputs += find_schematic_files(src)
+    for flag, _val, cands in outs:
+        for f in inputs:
+            if any(_same_target(c, f) for c in cands):
+                return "%s 指向输入工程文件本身（%s），写出去会覆盖原工程" % (flag, os.path.realpath(f))
+        for c in cands:
+            parts = _rel_parts(c, pdir)
+            if parts is None:
+                continue
+            if flag == "--markdown-out":
+                return "--markdown-out 落在输入工程目录里（%s），请换到工程目录以外的位置" % os.path.realpath(pdir)
+            if not parts:
+                return "%s 指向输入工程目录本身（%s），请给一个文件路径" % (flag, os.path.realpath(pdir))
+            if os.path.splitext(parts[-1])[1].casefold() in PROTECTED_EXTS:
+                return "%s 指向工程目录里的工程原件类型文件（%s），写出去会覆盖原工程" % (flag, c)
+            if len(parts) > 1 and os.path.isdir(os.path.join(pdir, parts[0])):
+                return ("%s 落在工程已有的子目录 %s/ 里（%s），写出去可能覆盖原工程；请写到工程根目录或工程以外"
+                        % (flag, parts[0], c))
+    return None
 
 
 def _parser():
@@ -46,6 +183,8 @@ def _parser():
     c.add_argument("--offline", action="store_true", help="只解析文件，不调用 lceda-pro 客户端")
     c.add_argument("--json", metavar="OUT", help="把完整结果写成 JSON")
     c.add_argument("--report", metavar="OUT.md", help="把人话报告写成 Markdown")
+    c.add_argument("--markdown-out", metavar="OUT.md", dest="markdown_out",
+                   help="把审计版报告写成 Markdown（摘要表 + 按 ERROR/WARN/INFO 分组 + 根因与修复建议 + 数据来源）")
     c.add_argument("--client", metavar="PATH", help="lceda-pro 可执行文件路径（默认自动查找）")
     c.add_argument("--drc", action="store_true", help="联机时顺带跑客户端自带 DRC，结果放进 JSON")
     c.add_argument("--rules", metavar="R01,R02", help="只跑指定规则（逗号分隔）")
@@ -74,6 +213,11 @@ def _check(args, client=None, out=None, err=None):
     path = args.path
     only = {r.strip().upper() for r in args.rules.split(",")} if args.rules else None
 
+    bad = _output_conflict(args)                      # 输出路径冲突 → 2，一个文件都不写
+    if bad:
+        err.write("输出路径冲突：%s。没有写任何文件。\n" % bad)
+        return EXIT_ENV
+
     check_manifest(path)                              # 清单坏 → 3
     cli_nets = drc = ver = None
     mode = "offline"
@@ -100,6 +244,8 @@ def _check(args, client=None, out=None, err=None):
         _write_atomic(args.json, json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
     if args.report:
         _write_atomic(args.report, to_markdown(rep))
+    if getattr(args, "markdown_out", None):
+        _write_atomic(args.markdown_out, to_audit_markdown(rep))
     _print_summary(rep, out)
 
     s = rep["summary"]

@@ -1,4 +1,4 @@
-"""确定性规则引擎：R01–R12。
+"""确定性规则引擎：R01–R13。
 
 每条规则 = 一个 `fn(ir) -> [Finding]` 的纯函数，用 `@rule` 登记。规则只读 IR，不改工程。
 一条规则崩溃不能拖垮整次检查：run_rules 会把异常转成一条 WARN 并继续。
@@ -67,7 +67,7 @@ def run_rules(ir, only=None):
 
 
 # 登记规则（import 即注册），再按编号排序，保证 `preflight rules` 与报告顺序稳定
-from . import usb, power, signals, bom  # noqa: E402,F401
+from . import usb, power, signals, bom, pairs  # noqa: E402,F401
 
 for _k in sorted(RULES):
     RULES.move_to_end(_k)

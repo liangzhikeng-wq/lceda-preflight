@@ -564,7 +564,7 @@ def test_verify_demo555_offline_passes_with_repo_lock():
     assert rep["verdict"] == "OFFLINE_PASS" and rep["exit_code"] == 0 and rep["mode"] == "offline"
     assert statuses(rep) == ["SKIPPED", "SKIPPED", "PASS", "PASS", "PASS"]
     assert "网络 18/18 · 引脚 66/66" in rep["steps"][2]["detail"]
-    assert "ERROR 0" in rep["steps"][3]["detail"] and "规则 12 条" in rep["steps"][3]["detail"]
+    assert "ERROR 0" in rep["steps"][3]["detail"] and "规则 13 条" in rep["steps"][3]["detail"]
     assert "与锁文件一致" in rep["steps"][4]["detail"]
     assert rep["lock"] == REPO_LOCK and rep["lock_written"] is None
     assert tree_digest(project_dir(DEMO555)) == before

@@ -1,4 +1,5 @@
 """故障注入基准引擎自测（规格书 F2 §2.7 + 三道护栏 + 运行器）。只用 demo555。"""
+import hashlib
 import json
 import os
 import shutil
@@ -239,6 +240,25 @@ def test_touch_placeholder_follows_selector(sess):
 
 
 # ------------------------------------------------------------------ 运行器
+@pytest.fixture(autouse=True)
+def _temp_banks_count_as_frozen_before_patch(request, monkeypatch):
+    """本文件的临时题库一律按「补丁前冻结」对待，和仓库里那把真锁的状态一致（真锁是 12 条规则时冻的）。
+
+    v0.2 C 包加了 R13，规则数 12→13，run_bench 的护栏从此要求冻结必须带 --force 并留痕
+    （bench/run_bench.py 的 BASE_RULES 和 freeze() 一个字没动）。下面几十条引擎自测要在临时目录里
+    反复冻结题库，它们测的是注入/判定/报告，不是这道护栏，所以这里只在测试进程里把基准规则数对齐到当前值。
+    护栏本身由 test_freeze_after_patch_needs_force_and_is_recorded 和
+    test_real_guard_refuses_plain_freeze_now_that_rules_are_patched 用真实的 BASE_RULES 测，不走这个夹具。
+    """
+    if request.node.name in _REAL_GUARD_TESTS:
+        return
+    monkeypatch.setattr(rb, "BASE_RULES", len(RULES))
+
+
+_REAL_GUARD_TESTS = {"test_freeze_after_patch_needs_force_and_is_recorded",
+                     "test_real_guard_refuses_plain_freeze_now_that_rules_are_patched"}
+
+
 def _bench(tmp_path, edit=None, edit_neutral=None, freeze=True, keep_lock=False):
     """在临时目录里摆一份题库（fixture 仍指向仓库里的原工程），返回 (items 路径, out 目录)。"""
     d = tmp_path / "bench"
@@ -453,6 +473,26 @@ def test_freeze_after_patch_needs_force_and_is_recorded(tmp_path, monkeypatch):
     assert lock["current"]["frozen_after_patch"] is True and lock["current"]["rules_count"] == 13
 
 
+def test_real_guard_refuses_plain_freeze_now_that_rules_are_patched(tmp_path):
+    """不 mock：规则真的是 13 条了，BASE_RULES 真的还是 12 → 不带 --force 冻结必须被拒，带了要留痕。"""
+    assert rb.BASE_RULES == 12 and len(RULES) == 13
+    items, _out = _bench(tmp_path, freeze=False)
+    lock_path = os.path.join(os.path.dirname(items), "items.lock")
+    assert rb.main(["--items", items, "--freeze"]) == 2 and not os.path.exists(lock_path)
+    assert rb.main(["--items", items, "--freeze", "--force"]) == 0
+    cur = json.load(open(lock_path, encoding="utf-8"))["current"]
+    assert cur["frozen_after_patch"] is True and cur["rules_count"] == 13
+
+
+def test_repo_lock_was_frozen_before_patch_and_still_matches():
+    """仓库里的真锁：补丁前（12 条规则）冻的，C 包没有重新冻结，题库指纹仍对得上。"""
+    cur = json.load(open(os.path.join(BENCH, "items.lock"), encoding="utf-8"))["current"]
+    assert cur["rules_count"] == 12 and cur["frozen_after_patch"] is False
+    for name, key in (("items.json", "items_sha256"), ("neutral.json", "neutral_sha256")):
+        with open(os.path.join(BENCH, name), "rb") as f:
+            assert hashlib.sha256(f.read()).hexdigest() == cur[key]
+
+
 def test_only_filter_writes_partial_report_and_never_baseline(tmp_path):
     items, out = _bench(tmp_path)
     assert _run(items, out, "--only", "D01") == 0
@@ -626,10 +666,17 @@ def test_dump_with_mismatched_lock(tmp_path, capsys):
 
 
 # ------------------------------------------------------------------ ★ 题端到端
-@pytest.mark.xfail(strict=True, reason="补丁前基线：R01 还查不出「下拉电阻远端接到电源」，补丁①落地后去掉这个标记")
 def test_d05_end_to_end_is_missed_before_patch_and_caught_after():
+    """补丁前（Pack A，12 条规则）这条是 xfail(strict)：R01 查不出「下拉电阻远端接到电源」，基线 13/14 就漏在它。
+    v0.2 补丁①落地后按原标记的约定去掉 xfail，断言本身一个字没改；补丁前的漏检记录留在 bench/out/baseline.json。"""
     s = Session(DEMO)
     m = s.fork("D05")
     m.netset("R2.2", "VBUS")
     f, _ = run_rules(m.build(), {"R01"})
     assert any(x.severity == "ERROR" and "R2" in x.refs for x in f)
+
+
+def test_d05_is_silent_without_the_fault():
+    """对照：不注入故障时 R01 一条都不报（证明上面的检出来自注入，而不是规则变得见谁都报）。"""
+    f, _ = run_rules(Session(DEMO).fork("D05-clean").build(), {"R01"})
+    assert f == []

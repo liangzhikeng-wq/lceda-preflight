@@ -23,11 +23,11 @@ python3 -m venv --system-site-packages .venv   # 或 make venv；本包只用标
 # 联机体检（先 format validate，再只对工程副本 open，并与客户端网表交叉校验）
 .venv/bin/python -m lceda_preflight check fixtures/demo555/demo555.eprj3
 
-.venv/bin/python -m lceda_preflight rules      # 列出 R01–R12 及依据
+.venv/bin/python -m lceda_preflight rules      # 列出 R01–R13 及依据
 make test                                      # 离线单测
 ```
 
-12 条规则（USB-C CC 下拉、D+/D− 配对、IC 去耦、LDO 输入输出电容、LED 限流、I²C 上拉、复位/使能悬空、悬空引脚、短路/电源地冲突、额定电压、晶振负载电容、封装/料号缺失）的依据、触发条件与不报条件见 [`docs/RULES_CATALOG.md`](docs/RULES_CATALOG.md)。原则：宁可漏报，不误报。
+13 条规则（USB-C CC 下拉、D+/D− 配对、IC 去耦、LDO 输入输出电容、LED 限流、I²C 上拉、复位/使能悬空与接死、悬空引脚、短路/电源地冲突、额定电压、晶振负载电容、封装/料号缺失、成对信号线短路）的依据、触发条件与不报条件见 [`docs/RULES_CATALOG.md`](docs/RULES_CATALOG.md)。原则：宁可漏报，不误报。
 
 退出码：`0` 通过 · `1` 有 ERROR · `2` 环境不满足（客户端缺失或版本低于 4.1.118） · `3` 工程无法解析（不留残留文件） · `4` 修复失败已回滚（预留） · `10` 降级告警。
 

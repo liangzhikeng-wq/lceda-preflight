@@ -291,8 +291,11 @@ def _item(spec, iid):
 
 def test_repo_item_bank_is_valid_and_frozen():
     spec = rb.load_items(os.path.join(BENCH, "items.json"))
-    assert [i["id"] for i in spec["items"]] == ["D%02d" % k for k in range(1, 15)]
-    assert spec["scope"] == "partial" and [i["id"] for i in spec["items"] if i.get("star")] == ["D05"]
+    want_ids = (["D%02d" % k for k in range(1, 15)] + ["T%02d" % k for k in range(1, 12)]
+                + ["C%02d" % k for k in range(1, 15)] + ["E%02d" % k for k in range(1, 16)]
+                + ["S%02d" % k for k in range(1, 17)])
+    assert [i["id"] for i in spec["items"]] == want_ids
+    assert spec["scope"] == "g1" and set(i["id"] for i in spec["items"] if i.get("star")) == rb.G1["stars"]
     _n, nsha = rb.load_neutral(os.path.join(BENCH, "neutral.json"), spec)
     fz = rb.check_frozen(spec, nsha, os.path.join(BENCH, "items.lock"))
     assert fz["frozen"] and fz["match"], fz["why"]
@@ -305,21 +308,23 @@ def test_full_run_is_sound(tmp_path):
     rep = _report(out)
     t = rep["totals"]
     assert rc in (0, 1) and rep["exit_code"] == rc
-    assert t["total"] == 14 and t["invalid"] == 0 and t["skipped"] == 0
-    assert t["detected"] + t["missed"] == 14
-    assert t["clean_errors"] == 0 and rep["clean"]["demo555"]["rules_run"] == len(RULES)
-    assert t["neighbor_false_positives"] == 0 and t["neighbors_run"] == 14
-    assert t["neutral_false_positives"] == 0 and t["neutral_run"] == 4
+    assert t["total"] == 70 and t["invalid"] == 0 and t["skipped"] == 0
+    assert t["detected"] + t["missed"] == 70
+    assert t["clean_errors"] == 0 and set(rep["clean"]) == {"demo555", "tp4056", "ch340", "esp32c3", "stm32"}
+    assert all(rep["clean"][n]["rules_run"] == len(RULES) for n in rep["clean"])
+    assert t["neighbor_false_positives"] == 0 and t["neighbors_run"] == 70
+    assert t["neutral_false_positives"] == 0 and t["neutral_run"] == 20
     assert rep["sha_guard"]["ok"] and rep["sha_guard"]["hashes"]["demo555"]["demo555.eprj3"] == DEMO_SHA
     assert all(n["status"] == "OK" for n in rep["neutral"])
     md = open(os.path.join(out, "g1.md"), encoding="utf-8").read()
-    assert "阶段性题库（14/70 题），不是 G1 成绩" in md and "本轮成绩无效" not in md
-    assert rc == (0 if t["detected"] >= 13 else 1)
+    assert "结论：达标" in md and "本轮成绩无效" not in md
+    assert rc == (0 if t["detected"] >= 63 else 1)
 
 
 def test_detection_needs_same_rule_and_location(tmp_path):
     """换成别的规则 / 别的位号 / 对不上的标题，都不算检出。"""
     def edit(spec):
+        spec["scope"] = "partial"
         base = _item(spec, "D01")
         spec["items"] = [base]
         for iid, patch in (("D02", {"rule": "R09"}), ("D03", {"refs_any": ["R2"]}), ("D04", {"title_contains": "没这个词"})):
@@ -413,7 +418,7 @@ def test_neutral_error_counts_as_false_positive(tmp_path):
     lambda s: s["items"][0].update(fixture="nope"),
     lambda s: s["items"][0].update(star=True),            # D01 不是蓝图的 ★ 题
     lambda s: _item(s, "D05").pop("star"),                # D05 必须标 ★
-    lambda s: s.update(scope="g1"),                       # 14 题冒充完整题库
+    lambda s: s["items"].pop(),                           # 69 题冒充完整 70 题库
     lambda s: s.update(scope="whatever"),
     lambda s: s["items"].append(dict(s["items"][0], id="D15")),   # D 组超过 14 题
 ])
@@ -485,9 +490,12 @@ def test_real_guard_refuses_plain_freeze_now_that_rules_are_patched(tmp_path):
 
 
 def test_repo_lock_was_frozen_before_patch_and_still_matches():
-    """仓库里的真锁：补丁前（12 条规则）冻的，C 包没有重新冻结，题库指纹仍对得上。"""
-    cur = json.load(open(os.path.join(BENCH, "items.lock"), encoding="utf-8"))["current"]
-    assert cur["rules_count"] == 12 and cur["frozen_after_patch"] is False
+    """仓库里的真锁：完整 70 题如实记 frozen_after_patch=True，历史里保留补丁前（12 规则）的首次冻结，且指纹对得上。"""
+    lock = json.load(open(os.path.join(BENCH, "items.lock"), encoding="utf-8"))
+    cur = lock["current"]
+    assert cur["scope"] == "g1" and cur["items_total"] == 70 and cur["rules_count"] == 13
+    assert cur["frozen_after_patch"] is True
+    assert any(h["rules_count"] == 12 and h["frozen_after_patch"] is False for h in lock["history"])
     for name, key in (("items.json", "items_sha256"), ("neutral.json", "neutral_sha256")):
         with open(os.path.join(BENCH, name), "rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == cur[key]
@@ -510,34 +518,39 @@ def test_baseline_is_saved_and_shown(tmp_path):
     assert "未记录" in open(os.path.join(out, "g1.md"), encoding="utf-8").read()
     _run(items, out, "--save-baseline")
     base = json.load(open(os.path.join(out, "baseline.json"), encoding="utf-8"))
-    assert base["total"] == 14 and base["rules_count"] == len(RULES) and set(base["items"]) == {"D%02d" % k for k in range(1, 15)}
+    assert base["total"] == 70 and base["rules_count"] == len(RULES) and len(base["items"]) == 70
     _run(items, out)
     rep = _report(out)
     assert rep["baseline"]["detected"] == base["detected"] and rep["baseline"]["same_items"]
-    assert "%d/14" % base["detected"] in open(os.path.join(out, "g1.md"), encoding="utf-8").read()
+    assert "%d/70" % base["detected"] in open(os.path.join(out, "g1.md"), encoding="utf-8").read()
 
 
 def test_tempcopy_agrees_with_memory(tmp_path):
-    """真落盘再走完整命令行，逐题结论必须和内存模式一致。"""
+    """真落盘再走完整命令行，5 套工程抽检的 16 题逐题结论必须和内存模式完全一致。"""
     items, out = _bench(tmp_path)
-    _run(items, out)
+    assert _run(items, out) == 0
     mem = {r["id"]: (r["status"], r.get("matched")) for r in _report(out)["results"]}
-    ids = ",".join(sorted(mem))
-    _run(items, out, "--mode", "tempcopy", "--only", ids)
-    tc = {r["id"]: (r["status"], r.get("matched")) for r in _report(out, "g1.tempcopy.partial")["results"]}
-    assert tc == mem
+    assert _run(items, out, "--mode", "tempcopy") == 0
+    tc_rep = _report(out, "g1.tempcopy.partial")
+    tc = {r["id"]: (r["status"], r.get("matched")) for r in tc_rep["results"]}
+    assert len(tc) == 16 and tc == {k: mem[k] for k in tc}
 
 
 def test_tempcopy_default_samples_star_items(tmp_path):
     items, out = _bench(tmp_path)
-    _run(items, out, "--mode", "tempcopy")
-    assert [r["id"] for r in _report(out, "g1.tempcopy.partial")["results"]] == ["D01", "D05"]
+    assert _run(items, out, "--mode", "tempcopy") == 0
+    rep = _report(out, "g1.tempcopy.partial")
+    got = [r["id"] for r in rep["results"]]
+    assert got == ["D01", "D05", "T01", "T06", "C01", "C03", "C06", "C09", "E01", "E02", "E03", "E07", "E10", "S01", "S03", "S04"]
+    t = rep["totals"]
+    assert t["detected"] == 16 and t["invalid"] == 0 and t["clean_errors"] == 0 and t["neighbor_false_positives"] == 0
 
 
 def test_missing_fixture(tmp_path):
     def edit(spec):
-        spec["fixtures"]["tp4056"] = "fixtures/tp4056/tp4056.eprj3"
-        spec["items"].append(dict(json.loads(json.dumps(spec["items"][0])), id="T02", fixture="tp4056"))
+        spec["scope"] = "partial"
+        spec["fixtures"]["ghost"] = "fixtures/ghost/ghost.eprj3"
+        spec["items"] = spec["items"][:14] + [dict(json.loads(json.dumps(spec["items"][0])), id="T02", fixture="ghost")]
     items, out = _bench(tmp_path, edit)
     assert _run(items, out) == 2
     assert _run(items, out, "--allow-missing-fixtures") == 1

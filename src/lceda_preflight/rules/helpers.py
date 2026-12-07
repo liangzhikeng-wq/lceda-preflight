@@ -30,9 +30,9 @@ _SIGNAL_WORDS = frozenset((
 _SEG_SPLIT_RE = re.compile(r"[_\-./\s]+")
 # 负压：名字以 - 开头，或某一段以 - 开头后面跟数字（SYS_-5V）
 _NEG_RE = re.compile(r"(?:^|[_/\s])-\s*\d")
-# 电源脚名（v0.2 补丁③）：补 BAT（TP4056）、V3（CH340）、VDD3P3*/VDD_*（ESP32）、VDDA1、VBAT1
+# 电源脚名（v0.2 补丁③ + 真机收口）：补 BAT（TP4056）、V3（CH340）、VDD3P3*/VDD_*（ESP32/STM32）、VDDA1、VBAT1、VSYS
 _PWR_PIN_RE = re.compile(
-    r"^(?:VCC\d*|VDD\d*|VDDA\d*|VDDIO\d*|VDDD|AVDD\d*|DVDD\d*|VCCA|VCCIO\d*|VIN|VBAT\d*|VBUS|VS|V\+|VDDQ|VCORE|3V3|5V"
+    r"^(?:VCC\d*|VDD\d*|VDDA\d*|VDDIO\d*|VDDD|AVDD\d*|DVDD\d*|VCCA|VCCIO\d*|VIN|VBAT\d*|VBUS|VSYS\d*|VS|V\+|VDDQ|VCORE|3V3|5V"
     r"|BAT|V3|VDD3P3\w*|VDD\d+P\d+|VDD_\w+)$", re.I)
 _GND_PIN_RE = re.compile(r"^(?:[ADPS]?GND\d*|VSS\w*)$", re.I)
 _VPIN_RE = re.compile(r"^[+\-]?(\d+)V(\d+)$", re.I)           # 3V3 / 1V8 / 5V0
@@ -176,18 +176,47 @@ def resistors_on_net(ir, net_name):
     return out
 
 
+_PAREN_RE = re.compile(r"\s*[\(（][^\)）]*[\)）]")
+
+
+def _parse_single_or_range(seg):
+    """单个电压或区间片段（如 '3.3V' 或 '1.8V~3.3V'）→ [float, ...]；解析失败 None。"""
+    seg = seg.strip()
+    if not seg:
+        return None
+    parts = re.split(r"\s*[~～\-–]\s*", seg, maxsplit=1)
+    if len(parts) == 2:
+        a = units.volts(parts[0]) if units.volts(parts[0]) is not None else _bare_volts(parts[0])
+        b = units.volts(parts[1])
+        return [a, b] if (a is not None and b is not None) else None
+    a = units.volts(seg) if units.volts(seg) is not None else _bare_volts(seg)
+    return [a] if a is not None else None
+
+
 def parse_range(text):
-    """'4.5V~16V' → (4.5, 16.0)；单值 → (v, v)；解析失败 None。"""
+    """'4.5V~16V' → (4.5, 16.0)；离散/混合 '3.3V；5V' / '1.8V~3.3V/5V' → (1.8, 5.0)；单值（含括号备注）→ (v, v)；失败 None。"""
     if not text:
         return None
-    parts = re.split(r"\s*[~～\-–]\s*", str(text).strip(), maxsplit=1)
-    a = units.volts(parts[0]) if units.volts(parts[0]) is not None else _bare_volts(parts[0])
-    if a is None:
+    raw = str(text).strip()
+    if not raw:
         return None
-    if len(parts) == 1:
-        return a, a
-    b = units.volts(parts[1])
-    return (a, b) if b is not None else None
+    # 先去掉括号里的备注（如 "3.3V (typ, nominal)"），避免备注里的逗号被误拆成多档电压
+    cleaned = _PAREN_RE.sub("", raw).strip()
+    if not cleaned:
+        return None
+    if re.search(r"[；;,，/]", cleaned):
+        items = re.split(r"\s*[；;,，/]\s*", cleaned)
+        if any(not x for x in items):
+            return None
+        vals = []
+        for x in items:
+            got = _parse_single_or_range(x)
+            if got is None:
+                return None
+            vals.extend(got)
+        return (min(vals), max(vals)) if vals else None
+    got = _parse_single_or_range(cleaned)
+    return (min(got), max(got)) if got else None
 
 
 def _bare_volts(s):

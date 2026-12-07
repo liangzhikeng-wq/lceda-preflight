@@ -2,7 +2,7 @@
 
 全部离线：建图脚本靠静态解析 CONFIG + 假 eda（tests/js/run_probe_mock.js）执行；
 验收流水线靠 demo555 真工程 + 假 lceda-pro（tests/fakeclient.py）。
-注意：假 eda 只能证明脚本自身逻辑，不能证明真机行为——四套新工程至今没上过真机。
+四套新工程真机建好后的离线 golden 网表与锁文件回归见 tests/test_ir_fixtures_v020.py。
 """
 import hashlib
 import importlib.util
@@ -242,11 +242,12 @@ def test_engine_block_identical_and_follows_demo555_recipe():
 
 
 def test_scaffold_did_not_touch_rules_or_demo555():
-    r = subprocess.run(["git", "status", "--porcelain", "--", "src/lceda_preflight/rules", "fixtures/demo555"],
+    """守住基线原工程红线：demo555 原工程任何时候都不允许有未提交改动（rules/ 在 Pack C 与真机收口阶段允许合法迭代）。"""
+    r = subprocess.run(["git", "status", "--porcelain", "--", "fixtures/demo555"],
                        cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         pytest.skip("不在 git 仓库里")
-    assert r.stdout.strip() == "", "规则本体或 demo555 原工程被改动：\n" + r.stdout
+    assert r.stdout.strip() == "", "demo555 原工程被改动：\n" + r.stdout
 
 
 def test_dump_default_list_covers_every_unverified_part(demo_pins):
@@ -328,8 +329,8 @@ def test_wrong_pin_name_guess_fails_loudly_and_rolls_back(tmp_path, demo_pins):
     cfg = config_of(script("build_ch340.js"))
     lib = pinlib_for(cfg, demo_pins)
     for pin in lib["C84681"]:
-        if pin["pinName"] == "UD+":
-            pin["pinName"] = "USB_P"          # 真机脚名和猜的不一样
+        if pin["pinName"] in ("UD+", "D+"):
+            pin["pinName"] = "USB_P"          # 真机脚名和配置不一样
     res = run_mock(tmp_path, script("build_ch340.js"), args={"allowUnverified": True}, pinlib=lib)
     assert not res["ok"] and res["error"]["code"] == "PIN_MATCH_FAILED"
     assert "MATCHER_MISS" in res["error"]["message"] and "USB_P" in res["error"]["message"]
@@ -399,12 +400,11 @@ def test_pin_claimed_by_two_nets_is_rejected(tmp_path, demo_pins):
     cfg = config_of(script("build_esp32c3.js"))
     lib = pinlib_for(cfg, demo_pins)
     lib["C51118"] = [{"pinNumber": "1", "pinName": "VIN"}, {"pinNumber": "2", "pinName": "GND"},
-                     {"pinNumber": "3", "pinName": "EN"}, {"pinNumber": "5", "pinName": "OUT"},
-                     {"pinNumber": "4", "pinName": "IN"}]     # IN 与 VIN 同网没事；下面再造一个真冲突
+                     {"pinNumber": "3", "pinName": "EN"}, {"pinNumber": "5", "pinName": "VOUT"},
+                     {"pinNumber": "4", "pinName": "VIN"}]    # 两个 VIN 同网没事；下面再造一个真冲突
     ok = run_mock(tmp_path, script("build_esp32c3.js"), args={"allowUnverified": True}, pinlib=lib)
     assert ok["ok"], ok.get("error")
-    lib["C2838502"].append({"pinNumber": "S50", "pinName": "IO2"})
-    lib["C2838502"] = [dict(p, pinName="GPIO2") if p["pinName"] == "IO2" else p for p in lib["C2838502"]]
+    lib["C2838502"].append({"pinNumber": "S50", "pinName": "GND"})
     assert run_mock(tmp_path, script("build_esp32c3.js"), args={"allowUnverified": True}, pinlib=lib)["ok"]
     js = tmp_path / "two_nets.js"                 # 改一份副本：让同一个脚被两条规则分到不同网络
     js.write_text(read(script("build_tp4056.js")).replace('["name", "CE", "VBUS"]', '["name", "CE", "VBUS"], ["num", "8", "GND"]'), encoding="utf8")

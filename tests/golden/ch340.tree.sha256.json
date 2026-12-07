@@ -1,0 +1,15 @@
+{
+ "algo": "sha256",
+ "files": {
+  "PINMAP.md": "2da4f55ce637c1f999866ee0b56a020d1151dfde6551f6f649a05456c9629030",
+  "ch340.eprj3": "d4dae8f27d3ca4f12e089090af0862194c5f09b4dbd1bc97dc7ef8574541c203",
+  "panel/Panel1.epan2": "8814e2e451be6490687549f81d6fb3e47c0f0fcd932fda7d07dcb018cf0ba948",
+  "pcb/PCB1.epcb2": "3247f202f200ff2e8280c1498c983d7571682b53129dedadc2d1c43a373fc34b",
+  "sch/Schematic1/P1.esch2": "de8fdfa1f30f2785b5a1b4e029e911e7fa9a8efc027b38062a7489b9dbfde66f",
+  "sch/Schematic1/Schematic1.ecfg": "f164d7783a381b1aa381a00efe2c43f7a5bd67d4722ba8309320e99dfa6d6e73"
+ },
+ "fixture": "ch340",
+ "ignored": [
+  ".DS_Store"
+ ]
+}

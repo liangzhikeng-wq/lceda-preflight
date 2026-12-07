@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lceda-preflight"
-version = "0.1.0"
+version = "0.2.0"
 description = "出板前哨：嘉立创EDA 专业版原理图出板前自检（13 条确定性规则）"
 readme = "README.md"
 requires-python = ">=3.9"

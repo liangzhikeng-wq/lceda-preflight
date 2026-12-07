@@ -5,15 +5,7 @@
 // 核实状态：VERIFIED_DEMO555 = 料号和引脚名能在 fixtures/demo555 真工程里读到（测试会逐条对）；
 //           VERIFIED_DUMP    = 已用 dump_pins_batch.js 真机实测并写进 fixtures/<name>/PINMAP.md；
 //           TODO_VERIFY      = 只是猜测/候选，没上过真机。
-// !!! TODO_VERIFY：本文件还有 7 个器件没核实，脚本默认拒绝建图（TODO_VERIFY_BLOCK）。清单：
-//   - TODO_VERIFY U2 C6186 AMS1117-3.3 LDO：蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。SOT-223 的散热片脚（4 脚）通常也是 VOUT，符号里有没有、叫什么要 dump
-//   - TODO_VERIFY U1 C8734 STM32F103C8T6（LQFP-48）：蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。电源脚很可能叫 VDD_1/VSS_1（蓝图 §2.5 风险项）；芯片的 VBAT 脚按常规接到 3V3 网络；BOOT1(PB2) 蓝图没列，留空
-//   - TODO_VERIFY C7 C15849 1uF：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY Y1 C12674 8MHz 晶振：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准；若实际是 4 脚晶振，引脚映射要重写
-//   - TODO_VERIFY C9 C1648 20pF：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY C10 C1648 20pF：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY H1 C492404 5P 排针 2.54mm（SWD）：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-// 核实办法：跑 dump_pins_batch.js → 对照真实引脚名改下面 CONFIG → 把状态改成 VERIFIED_DUMP 并补 PINMAP.md。
+// 本文件没有 TODO_VERIFY：全部器件已完成真机 dump（fixtures/stm32/PINMAP.md）或沿用 demo555 已验证料号。
 
 // ==== CONFIG_BEGIN（严格 JSON：不许写注释/尾逗号，测试会直接解析这一段）====
 const CONFIG = {
@@ -45,23 +37,23 @@ const CONFIG = {
     {"ref": "J1", "lcsc": "C165948", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "Type-C 16P 座", "x": 150, "y": 1100, "pins": [["name", "VBUS", "VBUS"], ["name", "GND", "GND"], ["name", "CC1", "CC1"], ["name", "CC2", "CC2"]]},
     {"ref": "R1", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 400, "y": 1160, "pins": [["num", "1", "CC1"], ["num", "2", "GND"]]},
     {"ref": "R2", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 540, "y": 1160, "pins": [["num", "1", "CC2"], ["num", "2", "GND"]]},
-    {"ref": "U2", "lcsc": "C6186", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "AMS1117-3.3 LDO", "x": 150, "y": 800, "pins": [["name~", "^(VIN|IN|INPUT)$", "VBUS", ["VIN"]], ["name~", "^(VOUT|OUT|OUTPUT)$", "3V3", ["VOUT"]], ["name~", "^(GND|ADJ|GND/ADJ|ADJ/GND)$", "GND", ["GND"]]], "note": "蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。SOT-223 的散热片脚（4 脚）通常也是 VOUT，符号里有没有、叫什么要 dump"},
+    {"ref": "U2", "lcsc": "C6186", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "AMS1117-3.3 LDO", "x": 150, "y": 800, "pins": [["name", "VIN", "VBUS"], ["name", "VOUT", "3V3"], ["name", "GND", "GND"]]},
     {"ref": "C1", "lcsc": "C19702", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10uF", "x": 400, "y": 800, "pins": [["num", "1", "VBUS"], ["num", "2", "GND"]]},
     {"ref": "C2", "lcsc": "C19702", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10uF", "x": 540, "y": 800, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
-    {"ref": "U1", "lcsc": "C8734", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "STM32F103C8T6（LQFP-48）", "x": 1000, "y": 700, "pins": [["name~", "^VDD(_\\d+)?$", "3V3", ["VDD_1", "VDD_2", "VDD_3"]], ["name~", "^VSS(_\\d+)?$", "GND", ["VSS_1", "VSS_2", "VSS_3"]], ["name~", "^VDDA$", "3V3", ["VDDA"]], ["name~", "^VSSA$", "GND", ["VSSA"]], ["name~", "^VBAT$", "3V3", ["VBAT"]], ["name~", "^NRST$", "NRST", ["NRST"]], ["name~", "^BOOT0$", "BOOT0", ["BOOT0"]], ["name~", "OSC_?IN", "OSC_IN", ["PD0-OSC_IN"]], ["name~", "OSC_?OUT", "OSC_OUT", ["PD1-OSC_OUT"]], ["name~", "^PA13(\\W|$)", "SWDIO", ["PA13"]], ["name~", "^PA14(\\W|$)", "SWCLK", ["PA14"]], ["name~", "^PC13(\\W|$)", "PC13", ["PC13-TAMPER-RTC"]]], "note": "蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。电源脚很可能叫 VDD_1/VSS_1（蓝图 §2.5 风险项）；芯片的 VBAT 脚按常规接到 3V3 网络；BOOT1(PB2) 蓝图没列，留空"},
+    {"ref": "U1", "lcsc": "C8734", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "STM32F103C8T6（LQFP-48）", "x": 1000, "y": 700, "pins": [["name~", "^VDD_\\d+$", "3V3", ["VDD_1", "VDD_2", "VDD_3"]], ["name~", "^VSS_\\d+$", "GND", ["VSS_1", "VSS_2", "VSS_3"]], ["name", "VDDA", "3V3"], ["name", "VSSA", "GND"], ["name", "VBAT", "3V3"], ["name", "NRST", "NRST"], ["name", "BOOT0", "BOOT0"], ["name", "PD0-OSC_IN", "OSC_IN"], ["name", "PD1-OSC_OUT", "OSC_OUT"], ["name", "PA13", "SWDIO"], ["name", "PA14", "SWCLK"], ["name", "PC13-TAMPER-RTC", "PC13"]]},
     {"ref": "C3", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1500, "y": 1000, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "C4", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1640, "y": 1000, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "C5", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1780, "y": 1000, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "C6", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1500, "y": 880, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
-    {"ref": "C7", "lcsc": "C15849", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "1uF", "x": 1640, "y": 880, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
+    {"ref": "C7", "lcsc": "C15849", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "1uF", "x": 1640, "y": 880, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "C8", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1500, "y": 760, "pins": [["num", "1", "NRST"], ["num", "2", "GND"]]},
     {"ref": "R3", "lcsc": "C25804", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10kΩ", "x": 1640, "y": 760, "pins": [["num", "1", "BOOT0"], ["num", "2", "GND"]]},
-    {"ref": "Y1", "lcsc": "C12674", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "8MHz 晶振", "x": 1500, "y": 640, "pins": [["num", "1", "OSC_IN"], ["num", "2", "OSC_OUT"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准；若实际是 4 脚晶振，引脚映射要重写"},
-    {"ref": "C9", "lcsc": "C1648", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "20pF", "x": 1640, "y": 640, "pins": [["num", "1", "OSC_IN"], ["num", "2", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
-    {"ref": "C10", "lcsc": "C1648", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "20pF", "x": 1780, "y": 640, "pins": [["num", "1", "OSC_OUT"], ["num", "2", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
+    {"ref": "Y1", "lcsc": "C12674", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "8MHz 晶振", "x": 1500, "y": 640, "pins": [["num", "1", "OSC_IN"], ["num", "2", "OSC_OUT"]]},
+    {"ref": "C9", "lcsc": "C1648", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "20pF", "x": 1640, "y": 640, "pins": [["num", "1", "OSC_IN"], ["num", "2", "GND"]]},
+    {"ref": "C10", "lcsc": "C1648", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "20pF", "x": 1780, "y": 640, "pins": [["num", "1", "OSC_OUT"], ["num", "2", "GND"]]},
     {"ref": "R4", "lcsc": "C21190", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "1kΩ", "x": 1500, "y": 520, "pins": [["num", "1", "3V3"], ["num", "2", "LA1"]]},
     {"ref": "D1", "lcsc": "C2286", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "LED", "x": 1640, "y": 520, "pins": [["name", "A", "LA1"], ["name", "K", "PC13"]]},
-    {"ref": "H1", "lcsc": "C492404", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "5P 排针 2.54mm（SWD）", "x": 1000, "y": 200, "pins": [["num", "1", "3V3"], ["num", "2", "SWDIO"], ["num", "3", "SWCLK"], ["num", "4", "NRST"], ["num", "5", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"}
+    {"ref": "H1", "lcsc": "C492404", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "5P 排针 2.54mm（SWD）", "x": 1000, "y": 200, "pins": [["num", "1", "3V3"], ["num", "2", "SWDIO"], ["num", "3", "SWCLK"], ["num", "4", "NRST"], ["num", "5", "GND"]]}
   ]
 };
 // ==== CONFIG_END ====

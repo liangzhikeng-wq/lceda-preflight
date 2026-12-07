@@ -5,10 +5,7 @@
 // 核实状态：VERIFIED_DEMO555 = 料号和引脚名能在 fixtures/demo555 真工程里读到（测试会逐条对）；
 //           VERIFIED_DUMP    = 已用 dump_pins_batch.js 真机实测并写进 fixtures/<name>/PINMAP.md；
 //           TODO_VERIFY      = 只是猜测/候选，没上过真机。
-// !!! TODO_VERIFY：本文件还有 2 个器件没核实，脚本默认拒绝建图（TODO_VERIFY_BLOCK）。清单：
-//   - TODO_VERIFY U1 C84681 CH340C（SOP-16）：蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。CH340G 备选 C14267 同样待核实；V3 脚接 100nF 后网络名按蓝图叫 3V3；CTS#/DTR# 等调制解调脚留空
-//   - TODO_VERIFY H1 C124378 4P 排针 2.54mm：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-// 核实办法：跑 dump_pins_batch.js → 对照真实引脚名改下面 CONFIG → 把状态改成 VERIFIED_DUMP 并补 PINMAP.md。
+// 本文件没有 TODO_VERIFY：全部器件已完成真机 dump（fixtures/ch340/PINMAP.md）或沿用 demo555 已验证料号。
 
 // ==== CONFIG_BEGIN（严格 JSON：不许写注释/尾逗号，测试会直接解析这一段）====
 const CONFIG = {
@@ -34,12 +31,12 @@ const CONFIG = {
   ],
   "parts": [
     {"ref": "J1", "lcsc": "C165948", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "Type-C 16P 座", "x": 150, "y": 700, "pins": [["name", "VBUS", "VBUS"], ["name", "GND", "GND"], ["name", "CC1", "CC1"], ["name", "CC2", "CC2"], ["name", "DP1", "USB_DP"], ["name", "DP2", "USB_DP"], ["name", "DN1", "USB_DN"], ["name", "DN2", "USB_DN"]]},
-    {"ref": "U1", "lcsc": "C84681", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "CH340C（SOP-16）", "x": 500, "y": 700, "pins": [["name~", "^(VCC|VDD)$", "VBUS", ["VCC"]], ["name~", "^GND$", "GND", ["GND"]], ["name~", "^V3$", "3V3", ["V3"]], ["name~", "^(UD\\+|D\\+)$", "USB_DP", ["UD+"]], ["name~", "^(UD-|D-)$", "USB_DN", ["UD-"]], ["name~", "^TXD$", "TXD", ["TXD"]], ["name~", "^RXD$", "RXD", ["RXD"]]], "note": "蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。CH340G 备选 C14267 同样待核实；V3 脚接 100nF 后网络名按蓝图叫 3V3；CTS#/DTR# 等调制解调脚留空"},
+    {"ref": "U1", "lcsc": "C84681", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "CH340C（SOP-16）", "x": 500, "y": 700, "pins": [["name", "VCC", "VBUS"], ["name", "GND", "GND"], ["name", "V3", "3V3"], ["name", "D+", "USB_DP"], ["name", "D-", "USB_DN"], ["name", "TXD", "TXD"], ["name", "RXD", "RXD"]]},
     {"ref": "R1", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 800, "y": 760, "pins": [["num", "1", "CC1"], ["num", "2", "GND"]]},
     {"ref": "R2", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 940, "y": 760, "pins": [["num", "1", "CC2"], ["num", "2", "GND"]]},
     {"ref": "C1", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 800, "y": 640, "pins": [["num", "1", "VBUS"], ["num", "2", "GND"]]},
     {"ref": "C2", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 940, "y": 640, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
-    {"ref": "H1", "lcsc": "C124378", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "4P 排针 2.54mm", "x": 500, "y": 400, "pins": [["num", "1", "VBUS"], ["num", "2", "TXD"], ["num", "3", "RXD"], ["num", "4", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"}
+    {"ref": "H1", "lcsc": "C124378", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "4P 排针 2.54mm", "x": 500, "y": 400, "pins": [["num", "1", "VBUS"], ["num", "2", "TXD"], ["num", "3", "RXD"], ["num", "4", "GND"]]}
   ]
 };
 // ==== CONFIG_END ====

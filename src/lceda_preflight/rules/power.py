@@ -165,7 +165,7 @@ def r09_rail_short(ir):
                 continue
             if is_ground_pin_name(p.name):
                 gd.add((ref, p.name))
-            elif is_power_pin_name(p.name) and not is_connector(c) and re.match(r"^(VCC|VDD|VBAT|VIN|VBUS)", p.name, re.I):
+            elif is_power_pin_name(p.name) and not is_connector(c) and re.match(r"^(VCC|VDD|AVDD|DVDD|VBAT|VIN|VBUS|VSYS|3V3|5V)", p.name, re.I):
                 pw.add((ref, p.name))
         if pw and gd:
             out.append(Finding("R09", ERROR, "网络 %s 上同时有电源脚和地脚" % net.name,

@@ -5,15 +5,7 @@
 // 核实状态：VERIFIED_DEMO555 = 料号和引脚名能在 fixtures/demo555 真工程里读到（测试会逐条对）；
 //           VERIFIED_DUMP    = 已用 dump_pins_batch.js 真机实测并写进 fixtures/<name>/PINMAP.md；
 //           TODO_VERIFY      = 只是猜测/候选，没上过真机。
-// !!! TODO_VERIFY：本文件还有 7 个器件没核实，脚本默认拒绝建图（TODO_VERIFY_BLOCK）。清单：
-//   - TODO_VERIFY U2 C51118 AP2112K-3.3 LDO：蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump
-//   - TODO_VERIFY U1 C2838502 ESP32-C3-MINI-1 模组：蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。SDA/SCL 放在 IO4/IO5 是我选的普通 GPIO，不是官方固定脚
-//   - TODO_VERIFY C5 C15849 1uF：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY SW1 C318884 轻触按键：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准；按键常是 4 脚两两相通，哪两脚是一对必须看 dump
-//   - TODO_VERIFY R7 C23162 4.7kΩ：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY R8 C23162 4.7kΩ：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-//   - TODO_VERIFY H1 C124378 4P 排针 2.54mm：料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准
-// 核实办法：跑 dump_pins_batch.js → 对照真实引脚名改下面 CONFIG → 把状态改成 VERIFIED_DUMP 并补 PINMAP.md。
+// 本文件没有 TODO_VERIFY：全部器件已完成真机 dump（fixtures/esp32c3/PINMAP.md）或沿用 demo555 已验证料号。
 
 // ==== CONFIG_BEGIN（严格 JSON：不许写注释/尾逗号，测试会直接解析这一段）====
 const CONFIG = {
@@ -32,6 +24,8 @@ const CONFIG = {
     "GND",
     "CC1",
     "CC2",
+    "USB_DP",
+    "USB_DN",
     "EN",
     "IO9",
     "IO2",
@@ -40,24 +34,24 @@ const CONFIG = {
     "SCL"
   ],
   "parts": [
-    {"ref": "J1", "lcsc": "C165948", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "Type-C 16P 座", "x": 150, "y": 900, "pins": [["name", "VBUS", "VBUS"], ["name", "GND", "GND"], ["name", "CC1", "CC1"], ["name", "CC2", "CC2"]]},
+    {"ref": "J1", "lcsc": "C165948", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "Type-C 16P 座", "x": 150, "y": 900, "pins": [["name", "VBUS", "VBUS"], ["name", "GND", "GND"], ["name", "CC1", "CC1"], ["name", "CC2", "CC2"], ["name", "DP1", "USB_DP"], ["name", "DP2", "USB_DP"], ["name", "DN1", "USB_DN"], ["name", "DN2", "USB_DN"]]},
     {"ref": "R1", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 400, "y": 960, "pins": [["num", "1", "CC1"], ["num", "2", "GND"]]},
     {"ref": "R2", "lcsc": "C23186", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "5.1kΩ", "x": 540, "y": 960, "pins": [["num", "1", "CC2"], ["num", "2", "GND"]]},
-    {"ref": "U2", "lcsc": "C51118", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "AP2112K-3.3 LDO", "x": 150, "y": 600, "pins": [["name~", "^(VIN|IN)$", "VBUS", ["VIN"]], ["name~", "^(VOUT|OUT)$", "3V3", ["VOUT"]], ["name~", "^(EN|CE)$", "VBUS", ["EN"]], ["name~", "^GND$", "GND", ["GND"]]], "note": "蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump"},
+    {"ref": "U2", "lcsc": "C51118", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "AP2112K-3.3 LDO", "x": 150, "y": 600, "pins": [["name", "VIN", "VBUS"], ["name", "VOUT", "3V3"], ["name", "EN", "VBUS"], ["name", "GND", "GND"]]},
     {"ref": "C1", "lcsc": "C19702", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10uF", "x": 400, "y": 600, "pins": [["num", "1", "VBUS"], ["num", "2", "GND"]]},
     {"ref": "C2", "lcsc": "C19702", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10uF", "x": 540, "y": 600, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
-    {"ref": "U1", "lcsc": "C2838502", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "ESP32-C3-MINI-1 模组", "x": 900, "y": 600, "pins": [["name~", "^3V3$", "3V3", ["3V3"]], ["name~", "^(GND|EPAD|EP)$", "GND", ["GND", "EPAD"]], ["name~", "^EN$", "EN", ["EN"]], ["name~", "^(IO|GPIO)9$", "IO9", ["IO9"]], ["name~", "^(IO|GPIO)2$", "IO2", ["IO2"]], ["name~", "^(IO|GPIO)8$", "IO8", ["IO8"]], ["name~", "^(IO|GPIO)4$", "SDA", ["IO4"]], ["name~", "^(IO|GPIO)5$", "SCL", ["IO5"]]], "note": "蓝图给的候选料号；引脚名按数据手册猜的，库里符号实际叫什么要 dump。SDA/SCL 放在 IO4/IO5 是我选的普通 GPIO，不是官方固定脚"},
+    {"ref": "U1", "lcsc": "C2838502", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "ESP32-C3-MINI-1 模组", "x": 900, "y": 600, "pins": [["name", "3V3", "3V3"], ["name", "GND", "GND"], ["name", "EN", "EN"], ["name", "IO9", "IO9"], ["name", "IO2", "IO2"], ["name", "IO8", "IO8"], ["name", "IO4", "SDA"], ["name", "IO5", "SCL"], ["name", "IO19", "USB_DP"], ["name", "IO18", "USB_DN"]]},
     {"ref": "C3", "lcsc": "C19702", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10uF", "x": 1300, "y": 760, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "C4", "lcsc": "C14663", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "100nF", "x": 1440, "y": 760, "pins": [["num", "1", "3V3"], ["num", "2", "GND"]]},
     {"ref": "R3", "lcsc": "C25804", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10kΩ", "x": 1300, "y": 640, "pins": [["num", "1", "3V3"], ["num", "2", "EN"]]},
-    {"ref": "C5", "lcsc": "C15849", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "1uF", "x": 1440, "y": 640, "pins": [["num", "1", "EN"], ["num", "2", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
+    {"ref": "C5", "lcsc": "C15849", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "1uF", "x": 1440, "y": 640, "pins": [["num", "1", "EN"], ["num", "2", "GND"]]},
     {"ref": "R4", "lcsc": "C25804", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10kΩ", "x": 1300, "y": 520, "pins": [["num", "1", "3V3"], ["num", "2", "IO9"]]},
-    {"ref": "SW1", "lcsc": "C318884", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "轻触按键", "x": 1440, "y": 520, "pins": [["num", "1", "IO9"], ["num", "2", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准；按键常是 4 脚两两相通，哪两脚是一对必须看 dump"},
+    {"ref": "SW1", "lcsc": "C318884", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "轻触按键", "x": 1440, "y": 520, "pins": [["num", "1", "IO9"], ["num", "2", "IO9"], ["num", "3", "GND"], ["num", "4", "GND"]]},
     {"ref": "R5", "lcsc": "C25804", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10kΩ", "x": 1300, "y": 400, "pins": [["num", "1", "3V3"], ["num", "2", "IO2"]]},
     {"ref": "R6", "lcsc": "C25804", "lcscStatus": "VERIFIED_DEMO555", "pinStatus": "VERIFIED_DEMO555", "desc": "10kΩ", "x": 1440, "y": 400, "pins": [["num", "1", "3V3"], ["num", "2", "IO8"]]},
-    {"ref": "R7", "lcsc": "C23162", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "4.7kΩ", "x": 1300, "y": 280, "pins": [["num", "1", "3V3"], ["num", "2", "SDA"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
-    {"ref": "R8", "lcsc": "C23162", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "4.7kΩ", "x": 1440, "y": 280, "pins": [["num", "1", "3V3"], ["num", "2", "SCL"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"},
-    {"ref": "H1", "lcsc": "C124378", "lcscStatus": "TODO_VERIFY", "pinStatus": "TODO_VERIFY", "desc": "4P 排针 2.54mm", "x": 900, "y": 200, "pins": [["num", "1", "3V3"], ["num", "2", "SDA"], ["num", "3", "SCL"], ["num", "4", "GND"]], "note": "料号凭记忆给的候选，蓝图里没有；dump 后以真机返回的名称/值为准"}
+    {"ref": "R7", "lcsc": "C23162", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "4.7kΩ", "x": 1300, "y": 280, "pins": [["num", "1", "3V3"], ["num", "2", "SDA"]]},
+    {"ref": "R8", "lcsc": "C23162", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "4.7kΩ", "x": 1440, "y": 280, "pins": [["num", "1", "3V3"], ["num", "2", "SCL"]]},
+    {"ref": "H1", "lcsc": "C124378", "lcscStatus": "VERIFIED_DUMP", "pinStatus": "VERIFIED_DUMP", "desc": "4P 排针 2.54mm", "x": 900, "y": 200, "pins": [["num", "1", "3V3"], ["num", "2", "SDA"], ["num", "3", "SCL"], ["num", "4", "GND"]]}
   ]
 };
 // ==== CONFIG_END ====

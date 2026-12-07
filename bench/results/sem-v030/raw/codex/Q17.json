@@ -1,0 +1,94 @@
+{
+  "id": "Q17",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 24.618,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "R3 接在 U1 的 PROG 与 GND 之间，标注值为 10kΩ，对应恒流充电电流约 120",
+      "message": "R3 接在 U1 的 PROG 与 GND 之间，标注值为 10kΩ，对应恒流充电电流约 120mA，低于需求下限 500mA。其器件描述却标为 1.2kΩ，与标注值冲突，实际装配阻值尚不确定。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 阻值及物料信息统一为 1.2kΩ，对应约 1000mA；出板前确认采购及装配均使用该阻值。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 10000
+          },
+          "claimed_result": 120,
+          "recomputed": 120.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "1.2kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "title",
+            "quoted": "0603WAF1201T5E"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项问题：按 R3 标注值计算，充电电流仅约 120mA，不满足 500～1000mA 要求；同时存在阻值与物料描述不一致，需统一确认。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"R3\"],\n      \"nets\": [\"PROG\", \"GND\"],\n      \"claim\": \"R3 接在 U1 的 PROG 与 GND 之间，标注值为 10kΩ，对应恒流充电电流约 120mA，低于需求下限 500mA。其器件描述却标为 1.2kΩ，与标注值冲突，实际装配阻值尚不确定。\",\n      \"suggestion\": \"将 R3 阻值及物料信息统一为 1.2kΩ，对应约 1000mA；出板前确认采购及装配均使用该阻值。\",\n      \"evidence\": [\n        {\"ref\": \"R3\", \"field\": \"value\", \"quoted\": \"10kΩ\"},\n        {\"ref\": \"R3\", \"field\": \"title\", \"quoted\": \"0603WAF1201T5E\"},\n        {\"ref\": \"R3\", \"field\": \"net\", \"quoted\": \"PROG\"},\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"TP4056-42-ESOP8\"}\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\"rprog_ohm\": 10000},\n        \"claimed_result\": 120\n      },\n      \"fix\": {\"ref\": \"R3\", \"field\": \"value\", \"new\": \"1.2kΩ\"}\n    }\n  ],\n  \"summary\": \"发现 1 项问题：按 R3 标注值计算，充电电流仅约 120mA，不满足 500～1000mA 要求；同时存在阻值与物料描述不一致，需统一确认。\"\n}\nJSON>>>"
+}

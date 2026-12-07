@@ -1,0 +1,129 @@
+{
+  "id": "Q13",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 79.008,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-PIN",
+      "severity": "ERROR",
+      "title": "R3为10kΩ，一端接BOOT0、另一端接3V3，上电BOOT0被拉高",
+      "message": "R3为10kΩ，一端接BOOT0、另一端接3V3，上电BOOT0被拉高。STM32F103在BOOT0=1时进入系统存储器bootloader，不能按需求从主Flash启动。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "BOOT0",
+        "3V3"
+      ],
+      "suggestion": "把R3从3V3改接到GND，保留约10kΩ下拉，使BOOT0上电为低，从主Flash启动。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "BOOT0"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1标称负载电容20pF，C9与C10各为20pF",
+      "message": "Y1标称负载电容20pF，C9与C10各为20pF。按Ceq=C1*C2/(C1+C2)+3pF得13pF，比标称低7pF，HSE频率会偏离。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9和C10改为33pF或36pF（约2×(20pF−3pF)），使等效负载接近20pF。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "fix": {
+          "ref": "C9",
+          "field": "value",
+          "new": "33pF"
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "BOOT0经R3上拉到3.3V，上电不能从主Flash启动，必须改为下拉到GND。8MHz晶振负载电容等效约13pF，低于标称20pF，建议把两只负载电容改为33pF量级。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-BOOT-PIN\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"R3\"],\"nets\":[\"BOOT0\",\"3V3\"],\"claim\":\"R3为10kΩ，一端接BOOT0、另一端接3V3，上电BOOT0被拉高。STM32F103在BOOT0=1时进入系统存储器bootloader，不能按需求从主Flash启动。\",\"suggestion\":\"把R3从3V3改接到GND，保留约10kΩ下拉，使BOOT0上电为低，从主Flash启动。\",\"evidence\":[{\"ref\":\"R3\",\"field\":\"value\",\"quoted\":\"10kΩ\"},{\"ref\":\"R3\",\"field\":\"net\",\"quoted\":\"3V3\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"BOOT0\"}]},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1标称负载电容20pF，C9与C10各为20pF。按Ceq=C1*C2/(C1+C2)+3pF得13pF，比标称低7pF，HSE频率会偏离。\",\"suggestion\":\"将C9和C10改为33pF或36pF（约2×(20pF−3pF)），使等效负载接近20pF。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13},\"fix\":{\"ref\":\"C9\",\"field\":\"value\",\"new\":\"33pF\"}}],\"summary\":\"BOOT0经R3上拉到3.3V，上电不能从主Flash启动，必须改为下拉到GND。8MHz晶振负载电容等效约13pF，低于标称20pF，建议把两只负载电容改为33pF量级。\"}\nJSON>>>\n"
+}

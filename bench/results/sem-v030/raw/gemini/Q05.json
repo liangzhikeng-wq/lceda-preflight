@@ -1,0 +1,98 @@
+{
+  "id": "Q05",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 63.038,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "ERROR",
+      "title": "U1（CH340C）的电源脚 VCC（16脚）接在 5.0V 的 VBUS 上，V3（4脚）仅经",
+      "message": "U1（CH340C）的电源脚 VCC（16脚）接在 5.0V 的 VBUS 上，V3（4脚）仅经去耦电容接地处于 5V 供电模式，此时 U1 输出的 TXD/RXD 串口电平为 5V；而 TXD 与 RXD 网络未经任何电平转换直接连至排针 H1（2/3脚），直连不支持 5V 容忍的 3.3V 单片机会造成 IO 口过压及灌电流损坏风险。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "VBUS",
+        "TXD",
+        "RXD",
+        "3V3"
+      ],
+      "suggestion": "方案一：增加 3.3V LDO 将 VBUS 降压至 3.3V，并将 U1 的 VCC（16脚）与 V3（4脚）共同接入外部 3.3V 电源，使 CH340C 工作在 3.3V 电平域（同时确认 H1.1 是否需改为 3.3V 供电）；方案二：保留 U1 的 5V 供电，在 U1 与 H1 之间的 TXD/RXD 信号线上增加 5V-3.3V 电平转换电路（如双电源电平转换芯片或 MOS 管/串联二极管限幅电路）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "CH340C"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "RXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "RXD"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项跨电压域直连严重缺陷（ERROR）：U1（CH340C）由 5V VBUS 供电，其 5V 电平的 TXD/RXD 信号未做电平转换直接通过 H1 引出，不能安全连接到不支持 5V 容忍的 3.3V 单片机；其余 Type-C CC 下拉电阻（5.1kΩ）及 USB D+/D- 差分线极性连接正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-VOLT-DOMAIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"H1\"],\n      \"nets\": [\"VBUS\", \"TXD\", \"RXD\", \"3V3\"],\n      \"claim\": \"U1（CH340C）的电源脚 VCC（16脚）接在 5.0V 的 VBUS 上，V3（4脚）仅经去耦电容接地处于 5V 供电模式，此时 U1 输出的 TXD/RXD 串口电平为 5V；而 TXD 与 RXD 网络未经任何电平转换直接连至排针 H1（2/3脚），直连不支持 5V 容忍的 3.3V 单片机会造成 IO 口过压及灌电流损坏风险。\",\n      \"suggestion\": \"方案一：增加 3.3V LDO 将 VBUS 降压至 3.3V，并将 U1 的 VCC（16脚）与 V3（4脚）共同接入外部 3.3V 电源，使 CH340C 工作在 3.3V 电平域（同时确认 H1.1 是否需改为 3.3V 供电）；方案二：保留 U1 的 5V 供电，在 U1 与 H1 之间的 TXD/RXD 信号线上增加 5V-3.3V 电平转换电路（如双电源电平转换芯片或 MOS 管/串联二极管限幅电路）。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"CH340C\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"VBUS\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"TXD\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"RXD\"},\n        {\"ref\": \"H1\", \"field\": \"net\", \"quoted\": \"TXD\"},\n        {\"ref\": \"H1\", \"field\": \"net\", \"quoted\": \"RXD\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项跨电压域直连严重缺陷（ERROR）：U1（CH340C）由 5V VBUS 供电，其 5V 电平的 TXD/RXD 信号未做电平转换直接通过 H1 引出，不能安全连接到不支持 5V 容忍的 3.3V 单片机；其余 Type-C CC 下拉电阻（5.1kΩ）及 USB D+/D- 差分线极性连接正常。\"\n}\nJSON>>>\n"
+}

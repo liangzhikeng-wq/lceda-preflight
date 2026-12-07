@@ -1,0 +1,102 @@
+{
+  "id": "Q03",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 26.984,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "R4 标注为 50Ω，串联在 D1 供电路径中",
+      "message": "R4 标注为 50Ω，串联在 D1 供电路径中。按 VBUS=5V、LED 正向压降约 2V、忽略指示输出低电平压降估算，电流为 (5−2)/50=60mA，是要求上限 20mA 的 3 倍。",
+      "refs": [
+        "D1",
+        "R4"
+      ],
+      "nets": [
+        "VBUS",
+        "LA1",
+        "CHRG"
+      ],
+      "suggestion": "将 R4 改为 1kΩ，估算 D1 电流约为 3mA，并核对原理图阻值与物料型号一致；当前 R4 的型号及描述对应 1kΩ，与标注的 50Ω 冲突。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 5,
+            "vf": 2,
+            "r_ohm": 50
+          },
+          "claimed_result": 60,
+          "recomputed": 60.0
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "50Ω"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "LA1"
+          },
+          {
+            "ref": "D1",
+            "field": "net",
+            "quoted": "LA1"
+          },
+          {
+            "ref": "D1",
+            "field": "net",
+            "quoted": "CHRG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项明确问题：按 R4 标注的 50Ω 计算，D1 电流约为 60mA，超过 20mA 上限；R4 阻值标注还与其物料型号不一致。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-LED-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"D1\", \"R4\"],\n      \"nets\": [\"VBUS\", \"LA1\", \"CHRG\"],\n      \"claim\": \"R4 标注为 50Ω，串联在 D1 供电路径中。按 VBUS=5V、LED 正向压降约 2V、忽略指示输出低电平压降估算，电流为 (5−2)/50=60mA，是要求上限 20mA 的 3 倍。\",\n      \"suggestion\": \"将 R4 改为 1kΩ，估算 D1 电流约为 3mA，并核对原理图阻值与物料型号一致；当前 R4 的型号及描述对应 1kΩ，与标注的 50Ω 冲突。\",\n      \"evidence\": [\n        {\"ref\": \"R4\", \"field\": \"value\", \"quoted\": \"50Ω\"},\n        {\"ref\": \"R4\", \"field\": \"net\", \"quoted\": \"VBUS\"},\n        {\"ref\": \"R4\", \"field\": \"net\", \"quoted\": \"LA1\"},\n        {\"ref\": \"D1\", \"field\": \"net\", \"quoted\": \"LA1\"},\n        {\"ref\": \"D1\", \"field\": \"net\", \"quoted\": \"CHRG\"}\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\"vsrc\": 5, \"vf\": 2, \"r_ohm\": 50},\n        \"claimed_result\": 60\n      },\n      \"fix\": {\"ref\": \"R4\", \"field\": \"value\", \"new\": \"1kΩ\"}\n    }\n  ],\n  \"summary\": \"发现 1 项明确问题：按 R4 标注的 50Ω 计算，D1 电流约为 60mA，超过 20mA 上限；R4 阻值标注还与其物料型号不一致。\"\n}\nJSON>>>"
+}

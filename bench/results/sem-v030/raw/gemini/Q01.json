@@ -1,0 +1,89 @@
+{
+  "id": "Q01",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 60.139,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "充电芯片 U1（TP4056-42-ESOP8）的 PROG 引脚通过 R3（1.2kΩ）接地，",
+      "message": "充电芯片 U1（TP4056-42-ESOP8）的 PROG 引脚通过 R3（1.2kΩ）接地，按 I=1200V/Rprog 计算设定充电电流为 1000mA，超出 500mAh 电池要求的不超过 500mA 上限（达到 2C 充电倍率），存在损伤电芯与发热风险。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 阻值由 1.2kΩ 更换为 2.4kΩ（对应 500mA）或 2.7kΩ/3kΩ（约 444mA/400mA，留出余量），使充电电流满足 ≤500mA 的设计需求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 1200
+          },
+          "claimed_result": 1000,
+          "recomputed": 1000.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "2.4kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          },
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "1.2kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷：TP4056 编程电阻 R3 为 1.2kΩ，导致充电电流设定为 1000mA，超出 500mAh 电池 ≤500mA 的充电电流要求；其余 Type-C CC 下拉电阻（R1/R2）、状态指示灯限流电路（D1/D2/R4/R5）及去耦电容（C1/C2）连接正确。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"R3\"],\n      \"nets\": [\"PROG\", \"GND\"],\n      \"claim\": \"充电芯片 U1（TP4056-42-ESOP8）的 PROG 引脚通过 R3（1.2kΩ）接地，按 I=1200V/Rprog 计算设定充电电流为 1000mA，超出 500mAh 电池要求的不超过 500mA 上限（达到 2C 充电倍率），存在损伤电芯与发热风险。\",\n      \"suggestion\": \"将 R3 阻值由 1.2kΩ 更换为 2.4kΩ（对应 500mA）或 2.7kΩ/3kΩ（约 444mA/400mA，留出余量），使充电电流满足 ≤500mA 的设计需求。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"TP4056-42-ESOP8\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"1.2kΩ\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"PROG\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\n          \"rprog_ohm\": 1200\n        },\n        \"claimed_result\": 1000\n      },\n      \"fix\": {\n        \"ref\": \"R3\",\n        \"field\": \"value\",\n        \"new\": \"2.4kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷：TP4056 编程电阻 R3 为 1.2kΩ，导致充电电流设定为 1000mA，超出 500mAh 电池 ≤500mA 的充电电流要求；其余 Type-C CC 下拉电阻（R1/R2）、状态指示灯限流电路（D1/D2/R4/R5）及去耦电容（C1/C2）连接正确。\"\n}\nJSON>>>\n"
+}

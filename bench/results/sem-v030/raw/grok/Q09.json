@@ -1,0 +1,82 @@
+{
+  "id": "Q09",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 43.264,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-STRAP",
+      "severity": "ERROR",
+      "title": "ESP32-C3 的 IO9（U1.23）经 R4=10kΩ 下拉到 GND，上电为低电平，会进",
+      "message": "ESP32-C3 的 IO9（U1.23）经 R4=10kΩ 下拉到 GND，上电为低电平，会进入联合下载模式而无法直接运行 Flash 固件；内部约 45kΩ 上拉与 10kΩ 下拉分压约 0.6V，仍低于高电平阈值。SW1 按下也只是把 IO9 再短到 GND。",
+      "refs": [
+        "U1",
+        "R4",
+        "SW1"
+      ],
+      "nets": [
+        "IO9",
+        "GND"
+      ],
+      "suggestion": "把 R4 改为上拉：一端接 IO9，另一端改接到 3V3（保留 10kΩ）。SW1 维持 IO9 对 GND，仅在按住上电时才进入下载模式。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "IO9"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "ESP32-C3-MINI-1-N4"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "启动配置不合格：IO9 被 10kΩ 下拉为低，上电会进下载模式，不能直接跑 Flash 固件。应把 R4 改到 3V3 上拉。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-BOOT-STRAP\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"R4\",\"SW1\"],\"nets\":[\"IO9\",\"GND\"],\"claim\":\"ESP32-C3 的 IO9（U1.23）经 R4=10kΩ 下拉到 GND，上电为低电平，会进入联合下载模式而无法直接运行 Flash 固件；内部约 45kΩ 上拉与 10kΩ 下拉分压约 0.6V，仍低于高电平阈值。SW1 按下也只是把 IO9 再短到 GND。\",\"suggestion\":\"把 R4 改为上拉：一端接 IO9，另一端改接到 3V3（保留 10kΩ）。SW1 维持 IO9 对 GND，仅在按住上电时才进入下载模式。\",\"evidence\":[{\"ref\":\"R4\",\"field\":\"value\",\"quoted\":\"10kΩ\"},{\"ref\":\"R4\",\"field\":\"net\",\"quoted\":\"GND\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"IO9\"},{\"ref\":\"U1\",\"field\":\"title\",\"quoted\":\"ESP32-C3-MINI-1-N4\"}]}],\"summary\":\"启动配置不合格：IO9 被 10kΩ 下拉为低，上电会进下载模式，不能直接跑 Flash 固件。应把 R4 改到 3V3 上拉。\"}\nJSON>>>\n"
+}

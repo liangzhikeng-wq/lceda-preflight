@@ -22,6 +22,7 @@ from .ir import check_manifest, find_schematic_files, load_project, project_dir
 from .report import build_report, to_markdown
 from .report_md import to_audit_markdown
 from .rules import RULES, run_rules
+from .semantic.runner import run_l2
 
 EXIT_FINDINGS = 1
 
@@ -190,6 +191,20 @@ def _parser():
     c.add_argument("--rules", metavar="R01,R02", help="只跑指定规则（逗号分隔）")
     c.add_argument("--fail-on", choices=("error", "warn", "never"), default="error",
                    help="发现该级别及以上问题时退出码为 1（默认 error）")
+    c.add_argument("--req", action="append", default=[], metavar="TEXT",
+                   help="附加设计需求约束（可多次传入），例如 --req '充电电流≤500mA'")
+    c.add_argument("--req-file", metavar="FILE", dest="req_file",
+                   help="从 UTF-8 文本文件读取需求约束（每行一条）")
+    c.add_argument("--model", metavar="SPEC",
+                   help="启用 L2 语义审查并指定模型通道（auto / claude / gemini / grok / codex / local / local:fast / local:brain / local-qwen / openai-compat:<model> / mock-good / mock-bad / mock-fab）")
+    c.add_argument("--no-llm", action="store_true", dest="no_llm",
+                   help="禁用 LLM 语义审查，仅运行确定性规则与计算核")
+    c.add_argument("--llm-timeout", type=int, default=90, dest="llm_timeout",
+                   help="单次 LLM 调用超时秒数（默认 90）")
+    c.add_argument("--llm-retries", type=int, default=2, dest="llm_retries",
+                   help="LLM 失败或 Schema 校验不通过时的最大重试次数（默认 2，总计最多 3 次）")
+    c.add_argument("--sem-calc", choices=("on", "off"), default="on", dest="sem_calc",
+                   help="确定性计算核语义规则开关（默认 on）")
     sub.add_parser("rules", help="列出全部规则")
     return p
 
@@ -202,9 +217,34 @@ def _print_summary(rep, out):
     if cc:
         out.write("客户端网表交叉校验：%s（%d 网络 / %d 引脚）\n"
                   % ("一致" if cc["match"] else "不一致", cc["nets_client"], cc["pins_client"]))
+    llm = rep.get("llm")
+    if llm and llm.get("enabled"):
+        if llm.get("degraded"):
+            out.write("语义审查（L2）：LLM 降级 — %s（尝试 %d 次）\n"
+                      % (llm.get("reason") or "通道不可用", llm.get("attempts", 0)))
+        else:
+            out.write("语义审查（L2）：%s/%s · 保留 %d/%d 条 · 上报编造 %d\n"
+                      % (llm.get("provider"), llm.get("family"),
+                         llm.get("findings_kept", 0), llm.get("findings_raw", 0),
+                         llm.get("fabricated_reported", 0)))
     out.write("规则 %d 条 → ERROR %d · WARN %d\n" % (s["rules_run"], s["errors"], s["warnings"]))
     for f in rep["findings"]:
         out.write("  [%s] %s %s — %s\n" % (f["severity"], f["rule"], f["title"], f["message"]))
+
+
+def _load_req_text(args):
+    parts = [s.strip() for s in (getattr(args, "req", None) or []) if s and s.strip()]
+    rf = getattr(args, "req_file", None)
+    if rf:
+        try:
+            with open(rf, encoding="utf-8") as f:
+                for line in f:
+                    s = line.strip()
+                    if s:
+                        parts.append(s)
+        except OSError as exc:
+            raise EnvError("无法读取 --req-file %s：%s" % (rf, exc))
+    return "\n".join(parts) if parts else None
 
 
 def _check(args, client=None, out=None, err=None):
@@ -218,6 +258,7 @@ def _check(args, client=None, out=None, err=None):
         err.write("输出路径冲突：%s。没有写任何文件。\n" % bad)
         return EXIT_ENV
 
+    req_text = _load_req_text(args)                   # --req-file 读不到 → 2，不写任何文件
     check_manifest(path)                              # 清单坏 → 3
     cli_nets = drc = ver = None
     mode = "offline"
@@ -230,14 +271,33 @@ def _check(args, client=None, out=None, err=None):
     ir = load_project(path)                            # 离线解析（坏文件 → 3，含行号）
     findings, ran = run_rules(ir, only)
 
+    l2 = run_l2(
+        ir,
+        req=req_text,
+        model_spec=getattr(args, "model", None),
+        no_llm=bool(getattr(args, "no_llm", False)),
+        offline=bool(args.offline),
+        timeout=int(getattr(args, "llm_timeout", 90)),
+        retries=int(getattr(args, "llm_retries", 2)),
+        use_calc=(getattr(args, "sem_calc", "on") == "on" and only is None),
+    )
+    all_findings = list(findings) + list(l2.findings)
+
     cc = None
-    degraded = False
+    cc_degraded = False
     if mode == "online":
         res = client.extract_netlist(project_dir(path), os.path.basename(_manifest_file(path)), with_drc=args.drc)
         cc = crosscheck(ir, res["netlist"])
-        degraded = not cc["match"]
+        cc_degraded = not cc["match"]
         drc = res.get("drc")
-    rep = build_report(ir, findings, ran, mode, crosscheck=cc, drc=drc, client_version=ver, source=os.path.abspath(path))
+
+    include_llm = l2.llm_enabled or bool(getattr(args, "model", None)) or bool(req_text)
+    rep = build_report(
+        ir, all_findings, ran, mode,
+        crosscheck=cc, drc=drc, client_version=ver, source=os.path.abspath(path),
+        llm=l2.to_dict() if include_llm else None,
+        req=req_text,
+    )
 
     if args.json:
         import json
@@ -253,8 +313,13 @@ def _check(args, client=None, out=None, err=None):
         return EXIT_FINDINGS
     if args.fail_on == "warn" and (s["errors"] or s["warnings"]):
         return EXIT_FINDINGS
-    if degraded:
-        err.write("警告：本工具的网表与客户端网表不一致，结果仅供参考（退出码 10）。\n")
+    if cc_degraded or l2.degraded:
+        reasons = []
+        if cc_degraded:
+            reasons.append("网表与客户端不一致")
+        if l2.degraded:
+            reasons.append("LLM 降级（%s）" % (l2.reason or "通道不可用"))
+        err.write("警告：%s，结果仅供参考（退出码 10）。\n" % "；".join(reasons))
         return EXIT_WARN
     return EXIT_OK
 

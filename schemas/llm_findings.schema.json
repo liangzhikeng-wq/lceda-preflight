@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LCEDA-Preflight L2 Semantic Findings",
+  "type": "object",
+  "required": ["findings", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "severity", "refs", "nets", "claim", "suggestion"],
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "enum": [
+              "SEM-CHG-CURRENT",
+              "SEM-LDO-DROPOUT",
+              "SEM-LED-CURRENT",
+              "SEM-555-FREQ",
+              "SEM-VOLT-DOMAIN",
+              "SEM-USB-DP-SWAP",
+              "SEM-CRYSTAL-MISSING",
+              "SEM-RESET-EN",
+              "SEM-BOOT-STRAP",
+              "SEM-PWR-BUDGET",
+              "SEM-I2C-PULLUP",
+              "SEM-RESET-NRST",
+              "SEM-BOOT-PIN",
+              "SEM-CRYSTAL-LOAD",
+              "SEM-USB-DP-PULLUP",
+              "SEM-DIV-RATIO",
+              "SEM-USB-CC-ROLE",
+              "SEM-REQ-CONFLICT",
+              "SEM-BAT-PROTECT",
+              "SEM-THERMAL",
+              "SEM-OTHER"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["ERROR", "WARN", "INFO"]
+          },
+          "refs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "nets": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 8
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["ref", "field", "quoted"],
+              "additionalProperties": false,
+              "properties": {
+                "ref": { "type": "string", "minLength": 1 },
+                "field": { "type": "string", "enum": ["value", "footprint", "net", "pin", "lcsc", "title"] },
+                "quoted": { "type": "string" }
+              }
+            }
+          },
+          "calc": {
+            "type": "object",
+            "required": ["fn", "args", "claimed_result"],
+            "additionalProperties": false,
+            "properties": {
+              "fn": {
+                "type": "string",
+                "enum": [
+                  "tp4056_ichg_mA",
+                  "ldo_headroom_V",
+                  "led_current_mA",
+                  "divider_vout",
+                  "crystal_cl_pF",
+                  "astable555_hz",
+                  "rc_tau_s",
+                  "pullup_current_mA"
+                ]
+              },
+              "args": { "type": "object" },
+              "claimed_result": { "type": "number" }
+            }
+          },
+          "suggestion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "object",
+            "required": ["ref", "field", "new"],
+            "additionalProperties": false,
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "field": { "type": "string", "enum": ["value"] },
+              "new": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

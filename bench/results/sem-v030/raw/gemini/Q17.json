@@ -1,0 +1,99 @@
+{
+  "id": "Q17",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 57.536,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "TP4056 充电芯片 U1 的 PROG 引脚通过 R3 接地设定充电电流，但 R3 的阻值（",
+      "message": "TP4056 充电芯片 U1 的 PROG 引脚通过 R3 接地设定充电电流，但 R3 的阻值（value）为 10kΩ，按 I=1200V/Rprog 计算恒流充电电流仅为 120mA，远低于用户要求的 500mA~1000mA 快充需求（且与 R3 所选型号 0603WAF1201T5E 的 1.2kΩ 标称值不一致）。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 的阻值修改为 1.2kΩ（对应 1000mA 充电电流，同时与现有料号 C22765 / 0603WAF1201T5E 一致），或根据散热需要选用 1.5kΩ（800mA）至 2.4kΩ（500mA）并同步更新物料型号。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 10000
+          },
+          "claimed_result": 120.0,
+          "recomputed": 120.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "1.2kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "PROG"
+          },
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "title",
+            "quoted": "0603WAF1201T5E"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 处严重语义问题：TP4056 充电电流设定电阻 R3 阻值为 10kΩ，导致充电电流仅 120mA，不满足 500mA~1000mA 快充需求；其余 Type-C CC 下拉、输入输出滤波电容及指示灯限流电路均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R3\"\n      ],\n      \"nets\": [\n        \"PROG\",\n        \"GND\"\n      ],\n      \"claim\": \"TP4056 充电芯片 U1 的 PROG 引脚通过 R3 接地设定充电电流，但 R3 的阻值（value）为 10kΩ，按 I=1200V/Rprog 计算恒流充电电流仅为 120mA，远低于用户要求的 500mA~1000mA 快充需求（且与 R3 所选型号 0603WAF1201T5E 的 1.2kΩ 标称值不一致）。\",\n      \"suggestion\": \"将 R3 的阻值修改为 1.2kΩ（对应 1000mA 充电电流，同时与现有料号 C22765 / 0603WAF1201T5E 一致），或根据散热需要选用 1.5kΩ（800mA）至 2.4kΩ（500mA）并同步更新物料型号。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"TP4056-42-ESOP8\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"PROG\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"title\",\n          \"quoted\": \"0603WAF1201T5E\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"PROG\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\n          \"rprog_ohm\": 10000\n        },\n        \"claimed_result\": 120.0\n      },\n      \"fix\": {\n        \"ref\": \"R3\",\n        \"field\": \"value\",\n        \"new\": \"1.2kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 处严重语义问题：TP4056 充电电流设定电阻 R3 阻值为 10kΩ，导致充电电流仅 120mA，不满足 500mA~1000mA 快充需求；其余 Type-C CC 下拉、输入输出滤波电容及指示灯限流电路均正常。\"\n}\nJSON>>>\n"
+}

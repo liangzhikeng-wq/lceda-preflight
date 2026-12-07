@@ -1,0 +1,78 @@
+{
+  "id": "Q09",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 10.618,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-STRAP",
+      "severity": "ERROR",
+      "title": "IO9 通过 R4(10kΩ) 下拉到 GND，上电时 IO9 为低电平，ESP32-C3 会进",
+      "message": "IO9 通过 R4(10kΩ) 下拉到 GND，上电时 IO9 为低电平，ESP32-C3 会进入下载模式而不是运行 Flash 固件，与上电直接运行的需求相反。",
+      "refs": [
+        "R4",
+        "SW1",
+        "U1"
+      ],
+      "nets": [
+        "IO9",
+        "GND",
+        "3V3"
+      ],
+      "suggestion": "把 R4 靠 GND 的一端(引脚1)改接 3V3，让它变成 10kΩ 上拉，上电时 IO9 为高电平。SW1 一端接 IO9、一端接 GND，可保留作按键进下载模式（按住 SW1 再复位或上电）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "IO9"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "主要问题是 IO9 被 R4 下拉到 GND，上电会进入下载模式，需改为上拉到 3V3。其余部分（EN 的 RC 复位、Type-C CC 的 5.1kΩ 下拉、I2C 4.7kΩ 上拉、AP2112K 稳压）未发现明确语义缺陷。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-BOOT-STRAP\",\"severity\":\"ERROR\",\"refs\":[\"R4\",\"SW1\",\"U1\"],\"nets\":[\"IO9\",\"GND\",\"3V3\"],\"claim\":\"IO9 通过 R4(10kΩ) 下拉到 GND，上电时 IO9 为低电平，ESP32-C3 会进入下载模式而不是运行 Flash 固件，与上电直接运行的需求相反。\",\"suggestion\":\"把 R4 靠 GND 的一端(引脚1)改接 3V3，让它变成 10kΩ 上拉，上电时 IO9 为高电平。SW1 一端接 IO9、一端接 GND，可保留作按键进下载模式（按住 SW1 再复位或上电）。\",\"evidence\":[{\"ref\":\"R4\",\"field\":\"value\",\"quoted\":\"10kΩ\"},{\"ref\":\"R4\",\"field\":\"net\",\"quoted\":\"GND\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"IO9\"}]}],\"summary\":\"主要问题是 IO9 被 R4 下拉到 GND，上电会进入下载模式，需改为上拉到 3V3。其余部分（EN 的 RC 复位、Type-C CC 的 5.1kΩ 下拉、I2C 4.7kΩ 上拉、AP2112K 稳压）未发现明确语义缺陷。\"}\nJSON>>>\n"
+}

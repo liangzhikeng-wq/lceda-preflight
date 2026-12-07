@@ -1,0 +1,97 @@
+{
+  "id": "Q16",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 14.161,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-CC-ROLE",
+      "severity": "ERROR",
+      "title": "R1(5.1kΩ)一端接 CC1，另一端接在 VBUS(5V) 上，是上拉而不是下拉到 GND",
+      "message": "R1(5.1kΩ)一端接 CC1，另一端接在 VBUS(5V) 上，是上拉而不是下拉到 GND。需求要求 Sink 端 CC1 必须经 5.1kΩ 下拉到 GND，这样对端会把它识别成 Source 的上拉异常，无法正确供电握手。",
+      "refs": [
+        "J1",
+        "R1"
+      ],
+      "nets": [
+        "CC1",
+        "VBUS"
+      ],
+      "suggestion": "把 R1 的 pin2 从 VBUS 改接到 GND，使 CC1 和 CC2 都各经 5.1kΩ 下拉到 GND。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "R1",
+            "field": "value",
+            "quoted": "5.1kΩ"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "NE555 的 VCC 接 VBAT，单节锂电池电压范围约 3.0~4.2V，而器件手册标注的供",
+      "message": "NE555 的 VCC 接 VBAT，单节锂电池电压范围约 3.0~4.2V，而器件手册标注的供电范围是 4.5V~16V，电池电压全程都低于最低工作电压，555 可能无法可靠工作，频率和输出幅度也不可靠。",
+      "refs": [
+        "U2",
+        "J2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "换成支持 3V 供电的 CMOS 版 555（如 TLC555/LMC555），或者把 555 改由升压后的电压供电。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "最严重的问题是 R1 把 CC1 上拉到了 VBUS，应改为下拉到 GND；R2 对 CC2 的下拉是正确的。另外 NE555 用单节锂电池供电，低于其 4.5V 最低供电电压，建议换低压版 555。TP4056 的 PROG 电阻 1.2kΩ 对应约 1A 充电电流，在芯片上限内；LED 限流电阻没有发现超限。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-USB-CC-ROLE\",\"severity\":\"ERROR\",\"refs\":[\"J1\",\"R1\"],\"nets\":[\"CC1\",\"VBUS\"],\"claim\":\"R1(5.1kΩ)一端接 CC1，另一端接在 VBUS(5V) 上，是上拉而不是下拉到 GND。需求要求 Sink 端 CC1 必须经 5.1kΩ 下拉到 GND，这样对端会把它识别成 Source 的上拉异常，无法正确供电握手。\",\"suggestion\":\"把 R1 的 pin2 从 VBUS 改接到 GND，使 CC1 和 CC2 都各经 5.1kΩ 下拉到 GND。\",\"evidence\":[{\"ref\":\"R1\",\"field\":\"net\",\"quoted\":\"VBUS\"},{\"ref\":\"R1\",\"field\":\"value\",\"quoted\":\"5.1kΩ\"}]},{\"rule_id\":\"SEM-OTHER\",\"severity\":\"WARN\",\"refs\":[\"U2\",\"J2\"],\"nets\":[\"VBAT\"],\"claim\":\"NE555 的 VCC 接 VBAT，单节锂电池电压范围约 3.0~4.2V，而器件手册标注的供电范围是 4.5V~16V，电池电压全程都低于最低工作电压，555 可能无法可靠工作，频率和输出幅度也不可靠。\",\"suggestion\":\"换成支持 3V 供电的 CMOS 版 555（如 TLC555/LMC555），或者把 555 改由升压后的电压供电。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"}]}],\"summary\":\"最严重的问题是 R1 把 CC1 上拉到了 VBUS，应改为下拉到 GND；R2 对 CC2 的下拉是正确的。另外 NE555 用单节锂电池供电，低于其 4.5V 最低供电电压，建议换低压版 555。TP4056 的 PROG 电阻 1.2kΩ 对应约 1A 充电电流，在芯片上限内；LED 限流电阻没有发现超限。\"}\nJSON>>>\n"
+}

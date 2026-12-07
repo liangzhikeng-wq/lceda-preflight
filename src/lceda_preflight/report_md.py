@@ -105,6 +105,16 @@ def _source_lines(rep):
         lines.append("- **客户端网表交叉校验**：没有拿到结果。")
     if rep.get("drc") is not None:
         lines.append("- **客户端 DRC**：已随本次检查运行，原始结果在 JSON 输出的 `drc` 字段里。")
+    llm = rep.get("llm")
+    if llm and llm.get("enabled"):
+        if llm.get("degraded"):
+            lines.append("- **语义审查（L2）**：**LLM 降级**（%s；尝试 %d 次，仅保留确定性规则与计算核结果）。"
+                         % (md_escape(llm.get("reason") or "通道不可用或未通过 Schema 校验"), llm.get("attempts", 0)))
+        else:
+            lines.append("- **语义审查（L2）**：已运行（通道 %s / 家族 %s；尝试 %d 次；通过 Grounder %d/%d 条；上报编造数 %d）。"
+                         % (md_escape(llm.get("provider")), md_escape(llm.get("family")),
+                            llm.get("attempts", 0), llm.get("findings_kept", 0), llm.get("findings_raw", 0),
+                            llm.get("fabricated_reported", 0)))
     lines.append("")
     return lines
 
@@ -167,7 +177,12 @@ def to_audit_markdown(rep):
 
     if rep.get("notes"):
         lines += ["## 抽取提示", ""] + ["- " + md_escape(n) for n in rep["notes"]] + [""]
-    lines += ["---", "",
-              "由 preflight %s 生成。规则是确定性的：同一份工程每次结果相同，不调用大模型。"
-              "各规则的触发与不报条件见 docs/RULES\\_CATALOG.md。" % md_escape(rep.get("version")), ""]
+    llm = rep.get("llm")
+    if llm and llm.get("enabled"):
+        footer = ("由 preflight %s 生成。L1 规则与计算核确定性运行，L2 语义发现均经零编造 Grounder 校验。"
+                  "各规则的触发与不报条件见 docs/RULES\\_CATALOG.md。" % md_escape(rep.get("version")))
+    else:
+        footer = ("由 preflight %s 生成。规则是确定性的：同一份工程每次结果相同，不调用大模型。"
+                  "各规则的触发与不报条件见 docs/RULES\\_CATALOG.md。" % md_escape(rep.get("version")))
+    lines += ["---", "", footer, ""]
     return "\n".join(lines)

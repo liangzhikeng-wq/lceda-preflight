@@ -1,0 +1,102 @@
+{
+  "id": "Q03",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 60.307,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "充电指示灯 D1（KT-0603R）串联限流电阻 R4 的阻值为 50Ω，在 VBUS=5V、L",
+      "message": "充电指示灯 D1（KT-0603R）串联限流电阻 R4 的阻值为 50Ω，在 VBUS=5V、LED 正向压降 Vf≈2V 且 U1 的 CHRG# 拉低导通时，工作电流约为 60mA，远超需求限制的 20mA 及 D1 额定正向电流，同时导致 R4 功耗约 180mW 超出 0603 封装 100mW 额定功率。",
+      "refs": [
+        "D1",
+        "R4"
+      ],
+      "nets": [
+        "VBUS",
+        "LA1",
+        "CHRG"
+      ],
+      "suggestion": "将限流电阻 R4 的阻值修改为 1kΩ（此时工作电流约 3mA，且与其封装物料 C21190/0603WAF1001T5E 一致），或至少增大至 150Ω 以上以确保 D1 电流不超过 20mA。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 5.0,
+            "vf": 2.0,
+            "r_ohm": 50
+          },
+          "claimed_result": 60.0,
+          "recomputed": 60.0
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "50Ω"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "LA1"
+          },
+          {
+            "ref": "D1",
+            "field": "title",
+            "quoted": "KT-0603R"
+          },
+          {
+            "ref": "D1",
+            "field": "net",
+            "quoted": "CHRG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义错误：充电指示灯 D1 的限流电阻 R4 阻值仅 50Ω，导致 VBUS=5V 时电流达 60mA，远超 20mA 需求上限；其余 TP4056 充电、Type-C CC 下拉及 D2/R5 指示电路均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-LED-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"D1\",\n        \"R4\"\n      ],\n      \"nets\": [\n        \"VBUS\",\n        \"LA1\",\n        \"CHRG\"\n      ],\n      \"claim\": \"充电指示灯 D1（KT-0603R）串联限流电阻 R4 的阻值为 50Ω，在 VBUS=5V、LED 正向压降 Vf≈2V 且 U1 的 CHRG# 拉低导通时，工作电流约为 60mA，远超需求限制的 20mA 及 D1 额定正向电流，同时导致 R4 功耗约 180mW 超出 0603 封装 100mW 额定功率。\",\n      \"suggestion\": \"将限流电阻 R4 的阻值修改为 1kΩ（此时工作电流约 3mA，且与其封装物料 C21190/0603WAF1001T5E 一致），或至少增大至 150Ω 以上以确保 D1 电流不超过 20mA。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R4\",\n          \"field\": \"value\",\n          \"quoted\": \"50Ω\"\n        },\n        {\n          \"ref\": \"R4\",\n          \"field\": \"net\",\n          \"quoted\": \"VBUS\"\n        },\n        {\n          \"ref\": \"R4\",\n          \"field\": \"net\",\n          \"quoted\": \"LA1\"\n        },\n        {\n          \"ref\": \"D1\",\n          \"field\": \"title\",\n          \"quoted\": \"KT-0603R\"\n        },\n        {\n          \"ref\": \"D1\",\n          \"field\": \"net\",\n          \"quoted\": \"CHRG\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\n          \"vsrc\": 5.0,\n          \"vf\": 2.0,\n          \"r_ohm\": 50\n        },\n        \"claimed_result\": 60.0\n      },\n      \"fix\": {\n        \"ref\": \"R4\",\n        \"field\": \"value\",\n        \"new\": \"1kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义错误：充电指示灯 D1 的限流电阻 R4 阻值仅 50Ω，导致 VBUS=5V 时电流达 60mA，远超 20mA 需求上限；其余 TP4056 充电、Type-C CC 下拉及 D2/R5 指示电路均正常。\"\n}\nJSON>>>\n"
+}

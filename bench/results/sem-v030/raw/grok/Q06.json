@@ -1,0 +1,111 @@
+{
+  "id": "Q06",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 56.709,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-DP-SWAP",
+      "severity": "ERROR",
+      "title": "U1 CH340C 引脚5（D+）接到 USB_DN，引脚6（D-）接到 USB_DP；J1 的",
+      "message": "U1 CH340C 引脚5（D+）接到 USB_DN，引脚6（D-）接到 USB_DP；J1 的 DP1/DP2 在 USB_DP、DN1/DN2 在 USB_DN，差分极性交叉反接，USB 无法枚举。",
+      "refs": [
+        "U1",
+        "J1"
+      ],
+      "nets": [
+        "USB_DP",
+        "USB_DN"
+      ],
+      "suggestion": "将 U1 引脚5（D+）改接到 USB_DP，引脚6（D-）改接到 USB_DN，使芯片 D+ 对接 J1 的 DP1/DP2、D- 对接 DN1/DN2。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "D+"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "D-"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DP"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DP1"
+          },
+          {
+            "ref": "J1",
+            "field": "net",
+            "quoted": "USB_DP"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DN1"
+          },
+          {
+            "ref": "J1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DP2"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DN2"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "J1 的 DP1/DP2 同在 USB_DP、DN1/DN2 同在 USB_DN，插座侧配对正确；交叉发生在 U1：D+ 接到 USB_DN、D- 接到 USB_DP，出板前必须对调这两根线。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-USB-DP-SWAP\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"J1\"],\"nets\":[\"USB_DP\",\"USB_DN\"],\"claim\":\"U1 CH340C 引脚5（D+）接到 USB_DN，引脚6（D-）接到 USB_DP；J1 的 DP1/DP2 在 USB_DP、DN1/DN2 在 USB_DN，差分极性交叉反接，USB 无法枚举。\",\"suggestion\":\"将 U1 引脚5（D+）改接到 USB_DP，引脚6（D-）改接到 USB_DN，使芯片 D+ 对接 J1 的 DP1/DP2、D- 对接 DN1/DN2。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"D+\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"USB_DN\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"D-\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"USB_DP\"},{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DP1\"},{\"ref\":\"J1\",\"field\":\"net\",\"quoted\":\"USB_DP\"},{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DN1\"},{\"ref\":\"J1\",\"field\":\"net\",\"quoted\":\"USB_DN\"},{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DP2\"},{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DN2\"}]}],\"summary\":\"J1 的 DP1/DP2 同在 USB_DP、DN1/DN2 同在 USB_DN，插座侧配对正确；交叉发生在 U1：D+ 接到 USB_DN、D- 接到 USB_DP，出板前必须对调这两根线。\"}\nJSON>>>\n"
+}

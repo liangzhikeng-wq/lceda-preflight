@@ -1,0 +1,87 @@
+{
+  "id": "Q15",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 122.193,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 1,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1负载电容标称20pF，外接C9与C10各20pF，按Ceq=C1*C2/(C1+C2)+3p",
+      "message": "Y1负载电容标称20pF，外接C9与C10各20pF，按Ceq=C1*C2/(C1+C2)+3pF得13pF，比标称CL低约7pF，频偏会偏大。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9和C10都改为33pF，使Ceq≈19.5pF，靠近晶振标称CL 20pF。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "指示灯限流电阻R4按33Ω计算约39.4mA，超过15mA需求及LED/PC13电流上限；8MHz晶振外接两只20pF后等效负载约13pF，与标称20pF失配。BOOT0下拉、Type-C CC 5.1k下拉及AMS1117从5V到3.3V的压差未见语义错误。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-LED-CURRENT\",\"severity\":\"ERROR\",\"refs\":[\"D1\",\"R4\",\"U1\"],\"nets\":[\"3V3\",\"LA1\",\"PC13\"],\"claim\":\"R4标称33Ω串在3.3V与D1之间，按Vf≈2V计算电流约39.4mA，超过需求上限15mA，也超过D1正向电流20mA与PC13灌电流20mA。\",\"suggestion\":\"将R4改为1kΩ（与料号0603WAF1001T5E及描述中的1kΩ一致）。Vf=2V时电流约1.3mA；若按Vf最低1.8V仍要≤15mA，阻值不得低于100Ω。\",\"evidence\":[{\"ref\":\"R4\",\"field\":\"value\",\"quoted\":\"33Ω\"},{\"ref\":\"D1\",\"field\":\"pin\",\"quoted\":\"PC13\"},{\"ref\":\"R4\",\"field\":\"net\",\"quoted\":\"3V3\"}],\"calc\":{\"fn\":\"led_current_mA\",\"args\":{\"vsrc\":3.3,\"vf\":2.0,\"r_ohm\":33},\"claimed_result\":39.39},\"fix\":{\"ref\":\"R4\",\"field\":\"value\",\"new\":\"1kΩ\"}},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1负载电容标称20pF，外接C9与C10各20pF，按Ceq=C1*C2/(C1+C2)+3pF得13pF，比标称CL低约7pF，频偏会偏大。\",\"suggestion\":\"将C9和C10都改为33pF，使Ceq≈19.5pF，靠近晶振标称CL 20pF。\",\"evidence\":[{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"指示灯限流电阻R4按33Ω计算约39.4mA，超过15mA需求及LED/PC13电流上限；8MHz晶振外接两只20pF后等效负载约13pF，与标称20pF失配。BOOT0下拉、Type-C CC 5.1k下拉及AMS1117从5V到3.3V的压差未见语义错误。\"}\nJSON>>>\n"
+}

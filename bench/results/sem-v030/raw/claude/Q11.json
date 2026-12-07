@@ -1,0 +1,96 @@
+{
+  "id": "Q11",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 9.886,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "SDA/SCL 上拉电阻 R7、R8 在原理图中标注为 100Ω，3.3V 下开漏灌电流约 33",
+      "message": "SDA/SCL 上拉电阻 R7、R8 在原理图中标注为 100Ω，3.3V 下开漏灌电流约 33mA，远超需求的 3mA 上限；而其料号 0603WAF4701 和描述均为 4.7kΩ，value 字段与器件实际不符。",
+      "refs": [
+        "R7",
+        "R8"
+      ],
+      "nets": [
+        "SDA",
+        "SCL",
+        "3V3"
+      ],
+      "suggestion": "把 R7、R8 的 value 改为 4.7kΩ（与 C23162 料号一致），灌电流约 0.7mA，落在 2.2kΩ~10kΩ 推荐范围内。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33,
+          "recomputed": 33.0
+        },
+        "fix": {
+          "ref": "R7",
+          "field": "value",
+          "new": "4.7kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R8",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "SDA"
+          },
+          {
+            "ref": "R8",
+            "field": "net",
+            "quoted": "SCL"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "其余部分（USB-C CC 下拉 5.1kΩ、AP2112K 3.3V 稳压、EN 上拉加电容、IO9 上拉加按键、USB 差分线极性）未发现问题。唯一问题是 I2C 上拉 R7/R8 标成了 100Ω，灌电流约 33mA，需改为 4.7kΩ。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-I2C-PULLUP\",\"severity\":\"ERROR\",\"refs\":[\"R7\",\"R8\"],\"nets\":[\"SDA\",\"SCL\",\"3V3\"],\"claim\":\"SDA/SCL 上拉电阻 R7、R8 在原理图中标注为 100Ω，3.3V 下开漏灌电流约 33mA，远超需求的 3mA 上限；而其料号 0603WAF4701 和描述均为 4.7kΩ，value 字段与器件实际不符。\",\"suggestion\":\"把 R7、R8 的 value 改为 4.7kΩ（与 C23162 料号一致），灌电流约 0.7mA，落在 2.2kΩ~10kΩ 推荐范围内。\",\"evidence\":[{\"ref\":\"R7\",\"field\":\"value\",\"quoted\":\"100Ω\"},{\"ref\":\"R8\",\"field\":\"value\",\"quoted\":\"100Ω\"},{\"ref\":\"R7\",\"field\":\"net\",\"quoted\":\"SDA\"},{\"ref\":\"R8\",\"field\":\"net\",\"quoted\":\"SCL\"}],\"calc\":{\"fn\":\"pullup_current_mA\",\"args\":{\"vcc\":3.3,\"r_ohm\":100},\"claimed_result\":33},\"fix\":{\"ref\":\"R7\",\"field\":\"value\",\"new\":\"4.7kΩ\"}}],\"summary\":\"其余部分（USB-C CC 下拉 5.1kΩ、AP2112K 3.3V 稳压、EN 上拉加电容、IO9 上拉加按键、USB 差分线极性）未发现问题。唯一问题是 I2C 上拉 R7/R8 标成了 100Ω，灌电流约 33mA，需改为 4.7kΩ。\"}\nJSON>>>\n"
+}

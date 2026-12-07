@@ -1,0 +1,87 @@
+{
+  "id": "Q08",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 57.7,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-EN",
+      "severity": "ERROR",
+      "title": "ESP32-C3-MINI-1-N4（U1）的使能脚 EN（Pin 8）所在网络 EN 仅连接了",
+      "message": "ESP32-C3-MINI-1-N4（U1）的使能脚 EN（Pin 8）所在网络 EN 仅连接了 1uF 对地电容 C5，缺少连接至 3V3 电源轨的上拉电阻，无法构成有效的 RC 上电复位与高电平使能电路，会导致模组上电后 EN 脚无法拉高而无法自动启动。",
+      "refs": [
+        "U1",
+        "C5"
+      ],
+      "nets": [
+        "EN",
+        "3V3",
+        "GND"
+      ],
+      "suggestion": "在网络 EN 与 3V3 之间增加一颗 10kΩ 上拉电阻，与现有 1uF 对地电容 C5 组成标准 RC 上电延时复位电路（时间常数约 10ms），以确保 U1 上电可靠自动启动。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "ESP32-C3-MINI-1-N4"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "EN"
+          },
+          {
+            "ref": "C5",
+            "field": "value",
+            "quoted": "1uF"
+          },
+          {
+            "ref": "C5",
+            "field": "net",
+            "quoted": "EN"
+          },
+          {
+            "ref": "C5",
+            "field": "net",
+            "quoted": "GND"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷：ESP32-C3 模组 U1 的 EN 使能网络仅接了 1uF 接地电容 C5，缺失至 3V3 的上拉电阻，将导致无法上电自动启动；其余启动配置脚（IO2/IO8/IO9）、电源稳压、USB 与 I2C 上拉配置均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-EN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"C5\"],\n      \"nets\": [\"EN\", \"3V3\", \"GND\"],\n      \"claim\": \"ESP32-C3-MINI-1-N4（U1）的使能脚 EN（Pin 8）所在网络 EN 仅连接了 1uF 对地电容 C5，缺少连接至 3V3 电源轨的上拉电阻，无法构成有效的 RC 上电复位与高电平使能电路，会导致模组上电后 EN 脚无法拉高而无法自动启动。\",\n      \"suggestion\": \"在网络 EN 与 3V3 之间增加一颗 10kΩ 上拉电阻，与现有 1uF 对地电容 C5 组成标准 RC 上电延时复位电路（时间常数约 10ms），以确保 U1 上电可靠自动启动。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"ESP32-C3-MINI-1-N4\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"EN\"},\n        {\"ref\": \"C5\", \"field\": \"value\", \"quoted\": \"1uF\"},\n        {\"ref\": \"C5\", \"field\": \"net\", \"quoted\": \"EN\"},\n        {\"ref\": \"C5\", \"field\": \"net\", \"quoted\": \"GND\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷：ESP32-C3 模组 U1 的 EN 使能网络仅接了 1uF 接地电容 C5，缺失至 3V3 的上拉电阻，将导致无法上电自动启动；其余启动配置脚（IO2/IO8/IO9）、电源稳压、USB 与 I2C 上拉配置均正常。\"\n}\nJSON>>>\n"
+}

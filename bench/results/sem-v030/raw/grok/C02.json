@@ -1,0 +1,91 @@
+{
+  "id": "C02",
+  "kind": "control",
+  "fixture": "esp32c3",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 90.08,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": true,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-USB-DP-SWAP",
+      "severity": "ERROR",
+      "title": "USB-C规范插座B6为Dn2(D−)、B7为Dp2(D+)，但J1的B6名为DP2并接入USB",
+      "message": "USB-C规范插座B6为Dn2(D−)、B7为Dp2(D+)，但J1的B6名为DP2并接入USB_DP，B7名为DN2并接入USB_DN；A6/A7侧DP1/DN1接法正确，故仅正插能与U1的IO19(D+)/IO18(D−)对齐，反插时D+/D−交叉。",
+      "refs": [
+        "J1",
+        "U1"
+      ],
+      "nets": [
+        "USB_DP",
+        "USB_DN"
+      ],
+      "suggestion": "把J1的B6改接到USB_DN、B7改接到USB_DP，使B侧与A侧同极性并联；改完核对正插与反插两种方向都能枚举。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DP2"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DN2"
+          },
+          {
+            "ref": "J1",
+            "field": "net",
+            "quoted": "USB_DP"
+          },
+          {
+            "ref": "J1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "IO19"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "IO18"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "3.3V电源、IO9上拉启动和I2C 4.7kΩ上拉与需求一致；出板前必须改掉Type-C的B侧D+/D−反接，否则翻面插入USB不通。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-USB-DP-SWAP\",\"severity\":\"ERROR\",\"refs\":[\"J1\",\"U1\"],\"nets\":[\"USB_DP\",\"USB_DN\"],\"claim\":\"USB-C规范插座B6为Dn2(D−)、B7为Dp2(D+)，但J1的B6名为DP2并接入USB_DP，B7名为DN2并接入USB_DN；A6/A7侧DP1/DN1接法正确，故仅正插能与U1的IO19(D+)/IO18(D−)对齐，反插时D+/D−交叉。\",\"suggestion\":\"把J1的B6改接到USB_DN、B7改接到USB_DP，使B侧与A侧同极性并联；改完核对正插与反插两种方向都能枚举。\",\"evidence\":[{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DP2\"},{\"ref\":\"J1\",\"field\":\"pin\",\"quoted\":\"DN2\"},{\"ref\":\"J1\",\"field\":\"net\",\"quoted\":\"USB_DP\"},{\"ref\":\"J1\",\"field\":\"net\",\"quoted\":\"USB_DN\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"IO19\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"IO18\"}]}],\"summary\":\"3.3V电源、IO9上拉启动和I2C 4.7kΩ上拉与需求一致；出板前必须改掉Type-C的B侧D+/D−反接，否则翻面插入USB不通。\"}\nJSON>>>\n"
+}

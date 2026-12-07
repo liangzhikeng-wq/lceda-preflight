@@ -1,0 +1,120 @@
+{
+  "id": "Q13",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 27.141,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-PIN",
+      "severity": "ERROR",
+      "title": "R3 为 10kΩ，连接 BOOT0 与 3V3，将 U1 的 BOOT0 上拉至 3.3V，违",
+      "message": "R3 为 10kΩ，连接 BOOT0 与 3V3，将 U1 的 BOOT0 上拉至 3.3V，违反要求的接地下拉，导致上电启动配置不选择主 Flash。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "BOOT0",
+        "3V3"
+      ],
+      "suggestion": "保留 R3 的 10kΩ 阻值，将其第 2 脚从 3V3 改接 GND，使 BOOT0 默认保持低电平。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "BOOT0"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容为 20pF，但 C9、C10 均为 20pF；按寄生电容 3pF 估算，等效",
+      "message": "Y1 标称负载电容为 20pF，但 C9、C10 均为 20pF；按寄生电容 3pF 估算，等效负载为 13pF，比标称低 7pF，可能造成振荡频率偏移。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT",
+        "GND"
+      ],
+      "suggestion": "按实际寄生电容重新匹配 C9、C10；若寄生电容为 3pF，两侧相等时理论上各需约 34pF，并核验起振及频率。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项错误和 1 项警告：BOOT0 被上拉，不满足默认从主 Flash 启动的要求；晶振负载电容按给定模型估算存在失配。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BOOT-PIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"R3\"],\n      \"nets\": [\"BOOT0\", \"3V3\"],\n      \"claim\": \"R3 为 10kΩ，连接 BOOT0 与 3V3，将 U1 的 BOOT0 上拉至 3.3V，违反要求的接地下拉，导致上电启动配置不选择主 Flash。\",\n      \"suggestion\": \"保留 R3 的 10kΩ 阻值，将其第 2 脚从 3V3 改接 GND，使 BOOT0 默认保持低电平。\",\n      \"evidence\": [\n        {\"ref\": \"R3\", \"field\": \"value\", \"quoted\": \"10kΩ\"},\n        {\"ref\": \"R3\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"BOOT0\"}\n      ]\n    },\n    {\n      \"rule_id\": \"SEM-CRYSTAL-LOAD\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"Y1\", \"C9\", \"C10\"],\n      \"nets\": [\"OSC_IN\", \"OSC_OUT\", \"GND\"],\n      \"claim\": \"Y1 标称负载电容为 20pF，但 C9、C10 均为 20pF；按寄生电容 3pF 估算，等效负载为 13pF，比标称低 7pF，可能造成振荡频率偏移。\",\n      \"suggestion\": \"按实际寄生电容重新匹配 C9、C10；若寄生电容为 3pF，两侧相等时理论上各需约 34pF，并核验起振及频率。\",\n      \"evidence\": [\n        {\"ref\": \"C9\", \"field\": \"value\", \"quoted\": \"20pF\"},\n        {\"ref\": \"C10\", \"field\": \"value\", \"quoted\": \"20pF\"}\n      ],\n      \"calc\": {\n        \"fn\": \"crystal_cl_pF\",\n        \"args\": {\"c1_pF\": 20, \"c2_pF\": 20, \"cstray_pF\": 3},\n        \"claimed_result\": 13\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项错误和 1 项警告：BOOT0 被上拉，不满足默认从主 Flash 启动的要求；晶振负载电容按给定模型估算存在失配。\"\n}\nJSON>>>"
+}

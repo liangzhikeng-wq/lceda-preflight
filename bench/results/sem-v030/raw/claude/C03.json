@@ -1,0 +1,87 @@
+{
+  "id": "C03",
+  "kind": "control",
+  "fixture": "stm32",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 12.138,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": true,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容 20pF，但 C9、C10 各为 20pF，按杂散电容 3pF 估算等效负载",
+      "message": "Y1 标称负载电容 20pF，但 C9、C10 各为 20pF，按杂散电容 3pF 估算等效负载约 20*20/40+3=13pF，比 20pF 小约 7pF，振荡频率会偏高，起振裕量也变小。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "把 C9、C10 都改为 33pF（约 34pF 最理想），等效负载约 19.5pF；或换成标称负载电容 12pF 左右的 8MHz 晶振。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电源、复位、启动脚、指示灯和 USB CC 电阻均符合需求：AMS1117 压差余量够；3.3V 输出带 150mA，功耗约 0.26W；BOOT0 经 10kΩ 下拉；NRST 接 100nF；D1 电流约 1.2mA，低于 15mA；CC1、CC2 各有 5.1kΩ 下拉。唯一问题是晶振负载电容失配，等效约 13pF，晶振标称 20pF，建议改为 33pF 电容。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1 标称负载电容 20pF，但 C9、C10 各为 20pF，按杂散电容 3pF 估算等效负载约 20*20/40+3=13pF，比 20pF 小约 7pF，振荡频率会偏高，起振裕量也变小。\",\"suggestion\":\"把 C9、C10 都改为 33pF（约 34pF 最理想），等效负载约 19.5pF；或换成标称负载电容 12pF 左右的 8MHz 晶振。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"电源、复位、启动脚、指示灯和 USB CC 电阻均符合需求：AMS1117 压差余量够；3.3V 输出带 150mA，功耗约 0.26W；BOOT0 经 10kΩ 下拉；NRST 接 100nF；D1 电流约 1.2mA，低于 15mA；CC1、CC2 各有 5.1kΩ 下拉。唯一问题是晶振负载电容失配，等效约 13pF，晶振标称 20pF，建议改为 33pF 电容。\"}\nJSON>>>\n"
+}

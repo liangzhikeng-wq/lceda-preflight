@@ -1,0 +1,86 @@
+{
+  "id": "Q03",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 10.578,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "D1 的限流电阻 R4 在 IR 中标为 50Ω，按 VBUS=5V、Vf≈2V 计算，LED ",
+      "message": "D1 的限流电阻 R4 在 IR 中标为 50Ω，按 VBUS=5V、Vf≈2V 计算，LED 电流约 (5-2)/50=60mA，超过需求上限 20mA，也超过 D1 额定 20mA。R4 的料号 C21190 实为 1kΩ，位号 value 与料号描述不一致，疑似填值错误。",
+      "refs": [
+        "R4",
+        "D1"
+      ],
+      "nets": [
+        "VBUS",
+        "LA1"
+      ],
+      "suggestion": "把 R4 的 value 改为 1kΩ，与料号 C21190 一致，此时电流约 3mA，在 20mA 以内。若想更亮可改用 330Ω，电流约 9mA。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 5.0,
+            "vf": 2.0,
+            "r_ohm": 50
+          },
+          "claimed_result": 60.0,
+          "recomputed": 60.0
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "50Ω"
+          },
+          {
+            "ref": "R4",
+            "field": "lcsc",
+            "quoted": "C21190"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "需求是 D1 工作电流不超过 20mA。R4 标 50Ω 会使 D1 电流约 60mA，超限，需改为 1kΩ。其余部分未发现需要上报的语义问题：TP4056 的 PROG 电阻 R3 为 1.2kΩ，对应约 1A 充电电流，在芯片上限内，需求也未对充电电流提出限制；Type-C 的 CC1/CC2 通过 5.1kΩ 接地，接法正确；D2 通过 1kΩ 接 VBUS，电流约 1.7mA，偏暗但不会超限。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-LED-CURRENT\",\"severity\":\"ERROR\",\"refs\":[\"R4\",\"D1\"],\"nets\":[\"VBUS\",\"LA1\"],\"claim\":\"D1 的限流电阻 R4 在 IR 中标为 50Ω，按 VBUS=5V、Vf≈2V 计算，LED 电流约 (5-2)/50=60mA，超过需求上限 20mA，也超过 D1 额定 20mA。R4 的料号 C21190 实为 1kΩ，位号 value 与料号描述不一致，疑似填值错误。\",\"evidence\":[{\"ref\":\"R4\",\"field\":\"value\",\"quoted\":\"50Ω\"},{\"ref\":\"R4\",\"field\":\"lcsc\",\"quoted\":\"C21190\"}],\"calc\":{\"fn\":\"led_current_mA\",\"args\":{\"vsrc\":5.0,\"vf\":2.0,\"r_ohm\":50},\"claimed_result\":60.0},\"suggestion\":\"把 R4 的 value 改为 1kΩ，与料号 C21190 一致，此时电流约 3mA，在 20mA 以内。若想更亮可改用 330Ω，电流约 9mA。\",\"fix\":{\"ref\":\"R4\",\"field\":\"value\",\"new\":\"1kΩ\"}}],\"summary\":\"需求是 D1 工作电流不超过 20mA。R4 标 50Ω 会使 D1 电流约 60mA，超限，需改为 1kΩ。其余部分未发现需要上报的语义问题：TP4056 的 PROG 电阻 R3 为 1.2kΩ，对应约 1A 充电电流，在芯片上限内，需求也未对充电电流提出限制；Type-C 的 CC1/CC2 通过 5.1kΩ 接地，接法正确；D2 通过 1kΩ 接 VBUS，电流约 1.7mA，偏暗但不会超限。\"}\nJSON>>>\n"
+}

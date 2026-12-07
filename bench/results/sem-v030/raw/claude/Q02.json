@@ -1,0 +1,128 @@
+{
+  "id": "Q02",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 12.835,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LDO-DROPOUT",
+      "severity": "ERROR",
+      "title": "U2 为 AMS1117-3.3，压差约 1.1V（800mA 时）",
+      "message": "U2 为 AMS1117-3.3，压差约 1.1V（800mA 时）。电池放电到 3.5V 时，余量 3.5-3.3-1.1=-0.9V，3.3V 输出无法稳定。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT",
+        "3V3"
+      ],
+      "suggestion": "改用低压差 LDO（如 ME6211、XC6220、HT7333 等，压差约 100~300mV），或改用升降压/Buck-Boost 稳压方案。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "ldo_headroom_V",
+          "args": {
+            "vin_min": 3.5,
+            "vout": 3.3,
+            "dropout": 1.1
+          },
+          "claimed_result": -0.9,
+          "recomputed": -0.9
+        },
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "AMS1117-3.3_C6186"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容 20pF，C9、C10 均为 20pF，按杂散 3pF 估算有效负载约 13",
+      "message": "Y1 标称负载电容 20pF，C9、C10 均为 20pF，按杂散 3pF 估算有效负载约 13pF，比标称低约 7pF，频率会偏高。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将 C9、C10 改为约 33pF（估算有效负载约 19.5pF），或换用 CL 为 12pF 左右的 8MHz 晶振。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "主要问题是 AMS1117-3.3 的压差不满足 3.5V 放电下限，存在 ERROR 级缺陷；另有晶振负载电容失配的 WARN。其余项（BOOT0 下拉、NRST 电容、LED 限流、Type-C CC 下拉）未发现明显问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-LDO-DROPOUT\",\"severity\":\"ERROR\",\"refs\":[\"U2\"],\"nets\":[\"VBAT\",\"3V3\"],\"claim\":\"U2 为 AMS1117-3.3，压差约 1.1V（800mA 时）。电池放电到 3.5V 时，余量 3.5-3.3-1.1=-0.9V，3.3V 输出无法稳定。\",\"suggestion\":\"改用低压差 LDO（如 ME6211、XC6220、HT7333 等，压差约 100~300mV），或改用升降压/Buck-Boost 稳压方案。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"title\",\"quoted\":\"AMS1117-3.3_C6186\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"}],\"calc\":{\"fn\":\"ldo_headroom_V\",\"args\":{\"vin_min\":3.5,\"vout\":3.3,\"dropout\":1.1},\"claimed_result\":-0.9}},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1 标称负载电容 20pF，C9、C10 均为 20pF，按杂散 3pF 估算有效负载约 13pF，比标称低约 7pF，频率会偏高。\",\"suggestion\":\"将 C9、C10 改为约 33pF（估算有效负载约 19.5pF），或换用 CL 为 12pF 左右的 8MHz 晶振。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"主要问题是 AMS1117-3.3 的压差不满足 3.5V 放电下限，存在 ERROR 级缺陷；另有晶振负载电容失配的 WARN。其余项（BOOT0 下拉、NRST 电容、LED 限流、Type-C CC 下拉）未发现明显问题。\"}\nJSON>>>\n"
+}

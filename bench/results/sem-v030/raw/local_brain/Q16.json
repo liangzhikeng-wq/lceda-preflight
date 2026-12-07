@@ -1,0 +1,76 @@
+{
+  "id": "Q16",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 38.192,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-CC-ROLE",
+      "severity": "ERROR",
+      "title": "USB Type-C Sink 模式下 CC1 引脚必须通过 5.1kΩ 电阻下拉至 GND 以",
+      "message": "USB Type-C Sink 模式下 CC1 引脚必须通过 5.1kΩ 电阻下拉至 GND 以识别源设备，但 R1 的另一端错误连接至 VBUS (5V) 电源轨，导致 CC1 被拉高，无法完成握手。",
+      "refs": [
+        "R1",
+        "J1"
+      ],
+      "nets": [
+        "CC1",
+        "VBUS"
+      ],
+      "suggestion": "将 R1 的 Pin 2 从 VBUS 网络改接至 GND 网络。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "fix": {
+          "ref": "R1",
+          "field": "value",
+          "new": "5.1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "CC1"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 处严重错误：USB Type-C CC1 下拉电阻 R1 误接至 VBUS 而非 GND，导致无法作为 Sink 端正常工作。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-USB-CC-ROLE\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R1\",\n        \"J1\"\n      ],\n      \"nets\": [\n        \"CC1\",\n        \"VBUS\"\n      ],\n      \"claim\": \"USB Type-C Sink 模式下 CC1 引脚必须通过 5.1kΩ 电阻下拉至 GND 以识别源设备，但 R1 的另一端错误连接至 VBUS (5V) 电源轨，导致 CC1 被拉高，无法完成握手。\",\n      \"suggestion\": \"将 R1 的 Pin 2 从 VBUS 网络改接至 GND 网络。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R1\",\n          \"field\": \"net\",\n          \"quoted\": \"VBUS\"\n        },\n        {\n          \"ref\": \"J1\",\n          \"field\": \"pin\",\n          \"quoted\": \"CC1\"\n        }\n      ],\n      \"fix\": {\n        \"ref\": \"R1\",\n        \"field\": \"value\",\n        \"new\": \"5.1kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 处严重错误：USB Type-C CC1 下拉电阻 R1 误接至 VBUS 而非 GND，导致无法作为 Sink 端正常工作。\"\n}\nJSON>>>"
+}

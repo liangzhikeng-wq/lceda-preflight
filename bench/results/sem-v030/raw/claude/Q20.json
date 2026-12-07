@@ -1,0 +1,70 @@
+{
+  "id": "Q20",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 10.071,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-THERMAL",
+      "severity": "ERROR",
+      "title": "U2(AMS1117-3.3)输入 12V、输出 3.3V、负载 500mA,线性稳压器功耗 P",
+      "message": "U2(AMS1117-3.3)输入 12V、输出 3.3V、负载 500mA,线性稳压器功耗 P=(12-3.3)×0.5=4.35W,远超要求的 1.5W,也远超 SOT-223 封装常规散热能力(约 1W 左右),会严重过热并触发热关断或损坏。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "12V",
+        "3V3"
+      ],
+      "suggestion": "改用降压型开关电源(如 12V 转 3.3V 的 Buck 模块或 MP1584、TPS54331 等),或先用 Buck 降到 5V 再接 AMS1117,使 LDO 功耗降到 1.5W 以下(例如 5V 输入时 P=(5-3.3)×0.5=0.85W)。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "12V"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "U2 在 12V 输入、500mA 负载下功耗约 4.35W,超出 1.5W 要求,存在严重发热风险,建议改用开关降压方案。其余部分(晶振负载、BOOT0 下拉、NRST 电容、CC 下拉)未发现明确语义缺陷。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-THERMAL\",\"severity\":\"ERROR\",\"refs\":[\"U2\"],\"nets\":[\"12V\",\"3V3\"],\"claim\":\"U2(AMS1117-3.3)输入 12V、输出 3.3V、负载 500mA,线性稳压器功耗 P=(12-3.3)×0.5=4.35W,远超要求的 1.5W,也远超 SOT-223 封装常规散热能力(约 1W 左右),会严重过热并触发热关断或损坏。\",\"suggestion\":\"改用降压型开关电源(如 12V 转 3.3V 的 Buck 模块或 MP1584、TPS54331 等),或先用 Buck 降到 5V 再接 AMS1117,使 LDO 功耗降到 1.5W 以下(例如 5V 输入时 P=(5-3.3)×0.5=0.85W)。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"12V\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"3V3\"}]}],\"summary\":\"U2 在 12V 输入、500mA 负载下功耗约 4.35W,超出 1.5W 要求,存在严重发热风险,建议改用开关降压方案。其余部分(晶振负载、BOOT0 下拉、NRST 电容、CC 下拉)未发现明确语义缺陷。\"}\nJSON>>>\n"
+}

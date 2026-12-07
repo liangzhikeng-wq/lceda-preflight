@@ -1,0 +1,71 @@
+{
+  "id": "C03",
+  "kind": "control",
+  "fixture": "stm32",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 22.628,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": true,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容为 20pF，C9、C10 均为 20pF；按寄生电容 3pF 估算，等效负载",
+      "message": "Y1 标称负载电容为 20pF，C9、C10 均为 20pF；按寄生电容 3pF 估算，等效负载仅为 13pF，比标称低 35%，可能导致振荡频率偏移。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT",
+        "GND"
+      ],
+      "suggestion": "按实际寄生电容重新选择 C9、C10；若寄生电容为 3pF，两只电容各约 34pF 才匹配 20pF 负载，并应实测频率及起振情况。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        }
+      }
+    }
+  ],
+  "summary": "发现 1 项晶振负载匹配风险。其余明确需求符合：稳压压差及额定电流充足，BOOT0 经 10kΩ 下拉，NRST 配有 100nF 电容，D1 按最低正向压降估算电流约 1.5mA，低于 15mA。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CRYSTAL-LOAD\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"Y1\", \"C9\", \"C10\"],\n      \"nets\": [\"OSC_IN\", \"OSC_OUT\", \"GND\"],\n      \"claim\": \"Y1 标称负载电容为 20pF，C9、C10 均为 20pF；按寄生电容 3pF 估算，等效负载仅为 13pF，比标称低 35%，可能导致振荡频率偏移。\",\n      \"suggestion\": \"按实际寄生电容重新选择 C9、C10；若寄生电容为 3pF，两只电容各约 34pF 才匹配 20pF 负载，并应实测频率及起振情况。\",\n      \"calc\": {\n        \"fn\": \"crystal_cl_pF\",\n        \"args\": {\n          \"c1_pF\": 20,\n          \"c2_pF\": 20,\n          \"cstray_pF\": 3\n        },\n        \"claimed_result\": 13\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项晶振负载匹配风险。其余明确需求符合：稳压压差及额定电流充足，BOOT0 经 10kΩ 下拉，NRST 配有 100nF 电容，D1 按最低正向压降估算电流约 1.5mA，低于 15mA。\"\n}\nJSON>>>"
+}

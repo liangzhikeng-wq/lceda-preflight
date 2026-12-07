@@ -1,0 +1,74 @@
+{
+  "id": "Q04",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 64.178,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 1,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "WARN",
+      "title": "TP4056 充电电流由 PROG 电阻决定，当前 1.2kΩ 对应约 1A 充电电流，若电池容",
+      "message": "TP4056 充电电流由 PROG 电阻决定，当前 1.2kΩ 对应约 1A 充电电流，若电池容量较小或需求为慢充则电流过高。",
+      "refs": [
+        "R3",
+        "U1"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "根据电池容量调整 R3 阻值。例如若需 500mA 充电电流，应将 R3 改为 2.4kΩ。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 1200
+          },
+          "claimed_result": 1000,
+          "recomputed": 1000.0
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "1.2kΩ"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 NE555 闪烁频率严重低于需求（0.014Hz vs 0.5-5Hz），以及 TP4056 充电电流可能过高（1A）的问题。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-555-FREQ\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R6\",\n        \"R7\",\n        \"C1\"\n      ],\n      \"nets\": [\n        \"DIS\",\n        \"TIM\",\n        \"GND\"\n      ],\n      \"claim\": \"NE555 无稳态电路频率计算约为 0.014Hz，远低于需求要求的 0.5Hz~5Hz 范围，导致闪烁频率严重偏离。\",\n      \"suggestion\": \"减小 R6、R7 阻值或 C1 容值。例如将 R6 改为 1kΩ，R7 改为 10kΩ，C1 改为 10uF，可使频率接近 1Hz。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R6\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        },\n        {\n          \"ref\": \"R7\",\n          \"field\": \"value\",\n          \"quoted\": \"100kΩ\"\n        },\n        {\n          \"ref\": \"C1\",\n          \"field\": \"value\",\n          \"quoted\": \"10uF\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"astable555_hz\",\n        \"args\": {\n          \"r1_ohm\": 10000,\n          \"r2_ohm\": 100000,\n          \"c_F\": 1e-05\n        },\n        \"claimed_result\": 0.014\n      }\n    },\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"WARN\",\n      \"refs\": [\n        \"R3\",\n        \"U1\"\n      ],\n      \"nets\": [\n        \"PROG\",\n        \"GND\"\n      ],\n      \"claim\": \"TP4056 充电电流由 PROG 电阻决定，当前 1.2kΩ 对应约 1A 充电电流，若电池容量较小或需求为慢充则电流过高。\",\n      \"suggestion\": \"根据电池容量调整 R3 阻值。例如若需 500mA 充电电流，应将 R3 改为 2.4kΩ。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"1.2kΩ\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\n          \"rprog_ohm\": 1200\n        },\n        \"claimed_result\": 1000\n      }\n    }\n  ],\n  \"summary\": \"发现 NE555 闪烁频率严重低于需求（0.014Hz vs 0.5-5Hz），以及 TP4056 充电电流可能过高（1A）的问题。\"\n}\nJSON>>>"
+}

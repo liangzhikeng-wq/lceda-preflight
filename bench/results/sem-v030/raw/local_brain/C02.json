@@ -1,0 +1,117 @@
+{
+  "id": "C02",
+  "kind": "control",
+  "fixture": "esp32c3",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 59.909,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": true,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-RESET-EN",
+      "severity": "ERROR",
+      "title": "ESP32-C3 EN 引脚缺少标准 RC 复位电路，仅通过 10kΩ 电阻上拉，无法保证上电复",
+      "message": "ESP32-C3 EN 引脚缺少标准 RC 复位电路，仅通过 10kΩ 电阻上拉，无法保证上电复位时序及手动复位功能。",
+      "refs": [
+        "U1",
+        "R3",
+        "C5"
+      ],
+      "nets": [
+        "EN",
+        "3V3",
+        "GND"
+      ],
+      "suggestion": "在 EN 引脚与 GND 之间增加 100nF 电容，并增加一个按下接地的复位按键，构成标准 RC 复位电路。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "C5",
+            "field": "value",
+            "quoted": "1uF"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-BOOT-STRAP",
+      "severity": "ERROR",
+      "title": "SW1 按键引脚 A/B 均连接至 IO9，C/D 均连接至 GND，导致 IO9 被永久拉低，",
+      "message": "SW1 按键引脚 A/B 均连接至 IO9，C/D 均连接至 GND，导致 IO9 被永久拉低，ESP32-C3 将始终处于下载模式，无法从 Flash 启动。",
+      "refs": [
+        "SW1",
+        "U1",
+        "R4"
+      ],
+      "nets": [
+        "IO9",
+        "3V3",
+        "GND"
+      ],
+      "suggestion": "修改 SW1 连接，使其仅在按下时将 IO9 拉低（例如一端接 IO9，另一端接 GND），松开时 IO9 由 R4 上拉至高电平。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "SW1",
+            "field": "pin",
+            "quoted": "A"
+          },
+          {
+            "ref": "SW1",
+            "field": "pin",
+            "quoted": "B"
+          },
+          {
+            "ref": "SW1",
+            "field": "pin",
+            "quoted": "C"
+          },
+          {
+            "ref": "SW1",
+            "field": "pin",
+            "quoted": "D"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 2 处严重设计错误：1. ESP32-C3 EN 引脚复位电路不完整，缺少必要的 RC 时序；2. IO9 启动配置脚被按键错误地永久拉低，导致芯片无法从 Flash 正常启动。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-EN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R3\",\n        \"C5\"\n      ],\n      \"nets\": [\n        \"EN\",\n        \"3V3\",\n        \"GND\"\n      ],\n      \"claim\": \"ESP32-C3 EN 引脚缺少标准 RC 复位电路，仅通过 10kΩ 电阻上拉，无法保证上电复位时序及手动复位功能。\",\n      \"suggestion\": \"在 EN 引脚与 GND 之间增加 100nF 电容，并增加一个按下接地的复位按键，构成标准 RC 复位电路。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        },\n        {\n          \"ref\": \"C5\",\n          \"field\": \"value\",\n          \"quoted\": \"1uF\"\n        }\n      ]\n    },\n    {\n      \"rule_id\": \"SEM-BOOT-STRAP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"SW1\",\n        \"U1\",\n        \"R4\"\n      ],\n      \"nets\": [\n        \"IO9\",\n        \"3V3\",\n        \"GND\"\n      ],\n      \"claim\": \"SW1 按键引脚 A/B 均连接至 IO9，C/D 均连接至 GND，导致 IO9 被永久拉低，ESP32-C3 将始终处于下载模式，无法从 Flash 启动。\",\n      \"suggestion\": \"修改 SW1 连接，使其仅在按下时将 IO9 拉低（例如一端接 IO9，另一端接 GND），松开时 IO9 由 R4 上拉至高电平。\",\n      \"evidence\": [\n        {\n          \"ref\": \"SW1\",\n          \"field\": \"pin\",\n          \"quoted\": \"A\"\n        },\n        {\n          \"ref\": \"SW1\",\n          \"field\": \"pin\",\n          \"quoted\": \"B\"\n        },\n        {\n          \"ref\": \"SW1\",\n          \"field\": \"pin\",\n          \"quoted\": \"C\"\n        },\n        {\n          \"ref\": \"SW1\",\n          \"field\": \"pin\",\n          \"quoted\": \"D\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 2 处严重设计错误：1. ESP32-C3 EN 引脚复位电路不完整，缺少必要的 RC 时序；2. IO9 启动配置脚被按键错误地永久拉低，导致芯片无法从 Flash 正常启动。\"\n}\nJSON>>>"
+}

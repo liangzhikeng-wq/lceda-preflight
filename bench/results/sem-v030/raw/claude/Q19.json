@@ -1,0 +1,77 @@
+{
+  "id": "Q19",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 11.151,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BAT-PROTECT",
+      "severity": "ERROR",
+      "title": "需求要求电池座J2具备防反接保护，但J2的1脚直接接VBAT、2脚直接接GND，并直连U1的BA",
+      "message": "需求要求电池座J2具备防反接保护，但J2的1脚直接接VBAT、2脚直接接GND，并直连U1的BAT脚和C2，回路中没有防反接MOSFET或二极管，用户插反电池会直接反接到充电芯片和电容上",
+      "refs": [
+        "J2",
+        "U1",
+        "C2"
+      ],
+      "nets": [
+        "VBAT",
+        "GND"
+      ],
+      "suggestion": "在J2与VBAT网络之间增加防反接器件：优先在负极(GND)侧串联N-MOSFET，或在正极侧串联P-MOSFET（栅极接GND、源极接电池侧）。若可接受压降，也可串联低压降肖特基二极管，但会降低电池充电电压并影响满充精度，不推荐用于充电回路。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "充电电流（R3=1.2kΩ约1A）、Type-C的CC下拉（5.1kΩ）、LED限流（1kΩ，约2~3mA）均无问题；唯一缺陷是电池座J2没有防反接保护器件，与需求不符，应补加。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-BAT-PROTECT\",\"severity\":\"ERROR\",\"refs\":[\"J2\",\"U1\",\"C2\"],\"nets\":[\"VBAT\",\"GND\"],\"claim\":\"需求要求电池座J2具备防反接保护，但J2的1脚直接接VBAT、2脚直接接GND，并直连U1的BAT脚和C2，回路中没有防反接MOSFET或二极管，用户插反电池会直接反接到充电芯片和电容上\",\"suggestion\":\"在J2与VBAT网络之间增加防反接器件：优先在负极(GND)侧串联N-MOSFET，或在正极侧串联P-MOSFET（栅极接GND、源极接电池侧）。若可接受压降，也可串联低压降肖特基二极管，但会降低电池充电电压并影响满充精度，不推荐用于充电回路。\",\"evidence\":[{\"ref\":\"J2\",\"field\":\"net\",\"quoted\":\"VBAT\"},{\"ref\":\"J2\",\"field\":\"net\",\"quoted\":\"GND\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"VBAT\"}]}],\"summary\":\"充电电流（R3=1.2kΩ约1A）、Type-C的CC下拉（5.1kΩ）、LED限流（1kΩ，约2~3mA）均无问题；唯一缺陷是电池座J2没有防反接保护器件，与需求不符，应补加。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "Q07",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 22.601,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-MISSING",
+      "severity": "ERROR",
+      "title": "U1 的实际型号字段为 CH340G，按需求必须外接 12MHz 晶振；完整 IR 中没有晶振器",
+      "message": "U1 的实际型号字段为 CH340G，按需求必须外接 12MHz 晶振；完整 IR 中没有晶振器件，也没有 XI/XO 引脚及其连接，缺少 USB 正常枚举所需的时钟条件。",
+      "refs": [
+        "U1"
+      ],
+      "nets": [],
+      "suggestion": "将 U1 符号核对为 CH340G 并补齐 XI/XO 引脚，在两脚之间连接 12MHz 晶振，按晶振负载要求配置电容，同时核对封装引脚映射。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "value",
+            "quoted": "CH340G"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项阻断问题：CH340G 缺少必需的 12MHz 外部晶振及连接，目前不具备完整的 USB 正常枚举条件。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CRYSTAL-MISSING\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\"],\n      \"nets\": [],\n      \"claim\": \"U1 的实际型号字段为 CH340G，按需求必须外接 12MHz 晶振；完整 IR 中没有晶振器件，也没有 XI/XO 引脚及其连接，缺少 USB 正常枚举所需的时钟条件。\",\n      \"suggestion\": \"将 U1 符号核对为 CH340G 并补齐 XI/XO 引脚，在两脚之间连接 12MHz 晶振，按晶振负载要求配置电容，同时核对封装引脚映射。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"value\",\n          \"quoted\": \"CH340G\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项阻断问题：CH340G 缺少必需的 12MHz 外部晶振及连接，目前不具备完整的 USB 正常枚举条件。\"\n}\nJSON>>>"
+}

@@ -1,0 +1,109 @@
+{
+  "id": "Q18",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 133.702,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-REQ-CONFLICT",
+      "severity": "ERROR",
+      "title": "NE555 (U2) 的 VCC 引脚直接连接 VBAT，且 R6/R7/C1 构成无休眠机制的",
+      "message": "NE555 (U2) 的 VCC 引脚直接连接 VBAT，且 R6/R7/C1 构成无休眠机制的无稳态振荡电路。在电池长期待机状态下，NE555 持续工作消耗电流（典型值 4-5mA），远超需求规定的 <1mA 待机电流限制。",
+      "refs": [
+        "U2",
+        "R6",
+        "R7",
+        "C1"
+      ],
+      "nets": [
+        "VBAT",
+        "DIS",
+        "TIM"
+      ],
+      "suggestion": "增加电源开关或使能控制电路，在待机模式下切断 NE555 的 VCC 供电；或改用低功耗定时器芯片；或修改电路逻辑使其在待机时进入休眠状态。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "pin",
+            "quoted": "8"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-REQ-CONFLICT",
+      "severity": "ERROR",
+      "title": "LED D3 通过限流电阻 R10 (330Ω) 直接连接 VBAT，并由 Q1 控制",
+      "message": "LED D3 通过限流电阻 R10 (330Ω) 直接连接 VBAT，并由 Q1 控制。若 Q1 基极 (BASE) 在待机时未明确拉低或存在漏电流，LED 可能常亮或半亮，导致静态功耗超标。即使 Q1 截止，若 BASE 悬空或受干扰，也可能导致 LED 微亮，违反 <1mA 待机要求。",
+      "refs": [
+        "R10",
+        "D3",
+        "Q1"
+      ],
+      "nets": [
+        "VBAT",
+        "LEDA",
+        "LEDK",
+        "BASE"
+      ],
+      "suggestion": "确保 Q1 基极在待机模式下可靠接地（通过下拉电阻或控制信号）；或增加硬件开关切断 LED 回路；或改用更小的限流电阻配合 PWM 控制以降低平均功耗（但需确保待机时完全关闭）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R10",
+            "field": "value",
+            "quoted": "330Ω"
+          },
+          {
+            "ref": "R10",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电路存在两处严重违反低功耗待机需求的问题：1. NE555 定时器直接由 VBAT 供电且无休眠机制，持续消耗约 5mA 电流；2. LED 指示灯回路直接挂在 VBAT 上，若控制信号未可靠拉低可能导致常亮或漏电流。建议增加电源管理开关或使能控制逻辑以满足 <1mA 待机要求。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-REQ-CONFLICT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U2\",\n        \"R6\",\n        \"R7\",\n        \"C1\"\n      ],\n      \"nets\": [\n        \"VBAT\",\n        \"DIS\",\n        \"TIM\"\n      ],\n      \"claim\": \"NE555 (U2) 的 VCC 引脚直接连接 VBAT，且 R6/R7/C1 构成无休眠机制的无稳态振荡电路。在电池长期待机状态下，NE555 持续工作消耗电流（典型值 4-5mA），远超需求规定的 <1mA 待机电流限制。\",\n      \"suggestion\": \"增加电源开关或使能控制电路，在待机模式下切断 NE555 的 VCC 供电；或改用低功耗定时器芯片；或修改电路逻辑使其在待机时进入休眠状态。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U2\",\n          \"field\": \"pin\",\n          \"quoted\": \"8\"\n        },\n        {\n          \"ref\": \"U2\",\n          \"field\": \"net\",\n          \"quoted\": \"VBAT\"\n        }\n      ]\n    },\n    {\n      \"rule_id\": \"SEM-REQ-CONFLICT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R10\",\n        \"D3\",\n        \"Q1\"\n      ],\n      \"nets\": [\n        \"VBAT\",\n        \"LEDA\",\n        \"LEDK\",\n        \"BASE\"\n      ],\n      \"claim\": \"LED D3 通过限流电阻 R10 (330Ω) 直接连接 VBAT，并由 Q1 控制。若 Q1 基极 (BASE) 在待机时未明确拉低或存在漏电流，LED 可能常亮或半亮，导致静态功耗超标。即使 Q1 截止，若 BASE 悬空或受干扰，也可能导致 LED 微亮，违反 <1mA 待机要求。\",\n      \"suggestion\": \"确保 Q1 基极在待机模式下可靠接地（通过下拉电阻或控制信号）；或增加硬件开关切断 LED 回路；或改用更小的限流电阻配合 PWM 控制以降低平均功耗（但需确保待机时完全关闭）。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R10\",\n          \"field\": \"value\",\n          \"quoted\": \"330Ω\"\n        },\n        {\n          \"ref\": \"R10\",\n          \"field\": \"net\",\n          \"quoted\": \"VBAT\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"电路存在两处严重违反低功耗待机需求的问题：1. NE555 定时器直接由 VBAT 供电且无休眠机制，持续消耗约 5mA 电流；2. LED 指示灯回路直接挂在 VBAT 上，若控制信号未可靠拉低可能导致常亮或漏电流。建议增加电源管理开关或使能控制逻辑以满足 <1mA 待机要求。\"\n}\nJSON>>>"
+}

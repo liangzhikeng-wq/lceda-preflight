@@ -1,0 +1,114 @@
+{
+  "id": "Q18",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 16.4,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-REQ-CONFLICT",
+      "severity": "ERROR",
+      "title": "NE555（U2）的 VCC 和 RST 脚直接接 VBAT，上电后一直振荡，典型静态电流约 3",
+      "message": "NE555（U2）的 VCC 和 RST 脚直接接 VBAT，上电后一直振荡，典型静态电流约 3~6mA，超过 1mA 的待机上限。R6+R7 对 C1 的充放电和 D3 闪烁支路（R10=330Ω，导通时约 6.7mA）也一直从电池取电，与“不得有常开耗电电路直接挂在 VBAT 上”的要求冲突。",
+      "refs": [
+        "U2",
+        "R6",
+        "R7",
+        "R10",
+        "D3",
+        "Q1"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "在 VBAT 与 U2、R6、R10 之间加负载开关（P-MOS 或带使能的开关芯片），默认关断。或者换成微功耗的 CMOS 555（如 TLC555、LMC555），并让 RST 由 MCU 或按键控制，待机时把 555 与 LED 支路断开。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 4.2,
+            "vf": 2.0,
+            "r_ohm": 330
+          },
+          "claimed_result": 6.67,
+          "recomputed": 6.6667
+        },
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "R10",
+            "field": "value",
+            "quoted": "330Ω"
+          },
+          {
+            "ref": "R6",
+            "field": "value",
+            "quoted": "10kΩ"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "NE555DR 标称供电 4.5V~16V，而单节锂电池 VBAT 范围约 3.0~4.2V，满",
+      "message": "NE555DR 标称供电 4.5V~16V，而单节锂电池 VBAT 范围约 3.0~4.2V，满电时也低于 4.5V 下限，放电后电压更低，振荡频率和输出电平都无法保证。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "换成支持 2V 以上低压供电的 CMOS 555（如 TLC555、LMC555、ICM7555），或者给 555 单独提供不低于 4.5V 的供电轨。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "充电部分（TP4056 的 PROG 为 1.2kΩ，约 1A；Type-C 的 CC 脚各接 5.1kΩ 下拉）没有发现问题。主要问题有两个：一是 NE555 和 330Ω 限流的 LED 闪烁支路一直挂在 VBAT 上，待机电流远大于 1mA，与低功耗需求冲突；二是 NE555 的 4.5V 最低供电超出锂电池电压范围。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-REQ-CONFLICT\",\"severity\":\"ERROR\",\"refs\":[\"U2\",\"R6\",\"R7\",\"R10\",\"D3\",\"Q1\"],\"nets\":[\"VBAT\"],\"claim\":\"NE555（U2）的 VCC 和 RST 脚直接接 VBAT，上电后一直振荡，典型静态电流约 3~6mA，超过 1mA 的待机上限。R6+R7 对 C1 的充放电和 D3 闪烁支路（R10=330Ω，导通时约 6.7mA）也一直从电池取电，与“不得有常开耗电电路直接挂在 VBAT 上”的要求冲突。\",\"suggestion\":\"在 VBAT 与 U2、R6、R10 之间加负载开关（P-MOS 或带使能的开关芯片），默认关断。或者换成微功耗的 CMOS 555（如 TLC555、LMC555），并让 RST 由 MCU 或按键控制，待机时把 555 与 LED 支路断开。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"},{\"ref\":\"R10\",\"field\":\"value\",\"quoted\":\"330Ω\"},{\"ref\":\"R6\",\"field\":\"value\",\"quoted\":\"10kΩ\"}],\"calc\":{\"fn\":\"led_current_mA\",\"args\":{\"vsrc\":4.2,\"vf\":2.0,\"r_ohm\":330},\"claimed_result\":6.67}},{\"rule_id\":\"SEM-OTHER\",\"severity\":\"WARN\",\"refs\":[\"U2\"],\"nets\":[\"VBAT\"],\"claim\":\"NE555DR 标称供电 4.5V~16V，而单节锂电池 VBAT 范围约 3.0~4.2V，满电时也低于 4.5V 下限，放电后电压更低，振荡频率和输出电平都无法保证。\",\"suggestion\":\"换成支持 2V 以上低压供电的 CMOS 555（如 TLC555、LMC555、ICM7555），或者给 555 单独提供不低于 4.5V 的供电轨。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"}]}],\"summary\":\"充电部分（TP4056 的 PROG 为 1.2kΩ，约 1A；Type-C 的 CC 脚各接 5.1kΩ 下拉）没有发现问题。主要问题有两个：一是 NE555 和 330Ω 限流的 LED 闪烁支路一直挂在 VBAT 上，待机电流远大于 1mA，与低功耗需求冲突；二是 NE555 的 4.5V 最低供电超出锂电池电压范围。\"}\nJSON>>>\n"
+}

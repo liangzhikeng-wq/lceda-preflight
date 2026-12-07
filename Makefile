@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: test test-extract bench-rules venv
+.PHONY: test test-extract bench-rules bench-baseline bench-g1 bench-sem-mock bench-sem venv
 
 # 建虚拟环境（本机 pip 受限时用 system-site-packages 借系统的 pytest）
 venv:
@@ -25,3 +25,13 @@ bench-baseline:
 bench-g1:
 	@$(PY) -m bench.run_bench; a=$$?; $(PY) -m bench.run_bench --mode tempcopy; b=$$?; \
 	if [ $$a -ge $$b ]; then exit $$a; else exit $$b; fi
+
+# ---- G3 多厂商语义审查基准（P2）----
+bench-sem-mock:
+	$(PY) bench/semantic/validate_questions.py
+	$(PY) bench/run_semantic_bench.py --models mock-good,mock-bad,mock-fab --out /tmp/lceda_preflight_sem_mock --offline
+
+bench-sem:
+	$(PY) bench/semantic/validate_questions.py
+	$(PY) bench/run_semantic_bench.py --models claude,gemini,grok,codex,local:brain --out bench/results/sem-v030 --parallel-models 5 --parallel-questions 1 --timeout 180 --retries 2 --resume --check-gates
+	$(PY) bench/make_benchmark_md.py --summary bench/results/sem-v030/summary.json --out BENCHMARK.md

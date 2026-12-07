@@ -1,0 +1,77 @@
+{
+  "id": "Q05",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 35.199,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "ERROR",
+      "title": "CH340C (U1) 的 VCC 引脚连接至 5V 电源轨 (VBUS)，导致其 TXD/RX",
+      "message": "CH340C (U1) 的 VCC 引脚连接至 5V 电源轨 (VBUS)，导致其 TXD/RXD 串口信号电平为 5V。H1 接口直接连接至不支持 5V 容忍的 3.3V 单片机，5V 高电平信号将超出 3.3V MCU 引脚的绝对最大额定电压，存在烧毁风险。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "TXD",
+        "RXD",
+        "VBUS"
+      ],
+      "suggestion": "方案一：将 CH340C 的 VCC 引脚改接至 3.3V 电源轨，使串口电平匹配 3.3V；方案二：在 H1 接口与 MCU 之间增加电平转换电路（如 TXS0108E 或电阻分压/钳位电路，需注意驱动能力）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "16"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "TXD"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 个严重电平域冲突：CH340C 由 5V 供电，其串口输出 5V 电平直接连接至 3.3V 非 5V 容忍 MCU，需修改供电或增加电平转换。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-VOLT-DOMAIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"H1\"\n      ],\n      \"nets\": [\n        \"TXD\",\n        \"RXD\",\n        \"VBUS\"\n      ],\n      \"claim\": \"CH340C (U1) 的 VCC 引脚连接至 5V 电源轨 (VBUS)，导致其 TXD/RXD 串口信号电平为 5V。H1 接口直接连接至不支持 5V 容忍的 3.3V 单片机，5V 高电平信号将超出 3.3V MCU 引脚的绝对最大额定电压，存在烧毁风险。\",\n      \"suggestion\": \"方案一：将 CH340C 的 VCC 引脚改接至 3.3V 电源轨，使串口电平匹配 3.3V；方案二：在 H1 接口与 MCU 之间增加电平转换电路（如 TXS0108E 或电阻分压/钳位电路，需注意驱动能力）。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"16\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"VBUS\"\n        },\n        {\n          \"ref\": \"H1\",\n          \"field\": \"net\",\n          \"quoted\": \"TXD\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 个严重电平域冲突：CH340C 由 5V 供电，其串口输出 5V 电平直接连接至 3.3V 非 5V 容忍 MCU，需修改供电或增加电平转换。\"\n}\nJSON>>>"
+}

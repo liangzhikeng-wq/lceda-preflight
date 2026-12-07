@@ -1,0 +1,72 @@
+{
+  "id": "Q07",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 80.495,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-MISSING",
+      "severity": "ERROR",
+      "title": "U1 的 Value 与 Manufacturer Part 均为 CH340G（C84681）",
+      "message": "U1 的 Value 与 Manufacturer Part 均为 CH340G（C84681），该型号必须在 XI/XO 外接 12MHz 晶振才能产生 USB 时钟；原理图元件仅有 U1/J1/C1/C2/H1/R1/R2，引脚表只有 GND/TXD/RXD/V3/D+/D-/VCC，无晶振也无 XI/XO 网络，USB 无法枚举。",
+      "refs": [
+        "U1"
+      ],
+      "nets": [],
+      "suggestion": "按 CH340G 在 XI 与 XO 之间补 12MHz 无源晶振，两脚各对 GND 接与晶振 CL 匹配的负载电容（常见约 22pF，以晶振规格核算）；VCC 接 VBUS、V3 的 C2 100nF、D+/D- 极性可保留。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "value",
+            "quoted": "CH340G"
+          },
+          {
+            "ref": "U1",
+            "field": "lcsc",
+            "quoted": "C84681"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "CH340C"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "不满足 USB 枚举：CH340G（U1）缺少必需的 12MHz 外接晶振及 XI/XO 连接。Type-C 的 CC1/CC2 经 R1/R2 5.1kΩ 下拉到 GND，D+/D- 未交叉，V3 已有 100nF，这些不另报。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CRYSTAL-MISSING\",\"severity\":\"ERROR\",\"refs\":[\"U1\"],\"nets\":[],\"claim\":\"U1 的 Value 与 Manufacturer Part 均为 CH340G（C84681），该型号必须在 XI/XO 外接 12MHz 晶振才能产生 USB 时钟；原理图元件仅有 U1/J1/C1/C2/H1/R1/R2，引脚表只有 GND/TXD/RXD/V3/D+/D-/VCC，无晶振也无 XI/XO 网络，USB 无法枚举。\",\"suggestion\":\"按 CH340G 在 XI 与 XO 之间补 12MHz 无源晶振，两脚各对 GND 接与晶振 CL 匹配的负载电容（常见约 22pF，以晶振规格核算）；VCC 接 VBUS、V3 的 C2 100nF、D+/D- 极性可保留。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"value\",\"quoted\":\"CH340G\"},{\"ref\":\"U1\",\"field\":\"lcsc\",\"quoted\":\"C84681\"},{\"ref\":\"U1\",\"field\":\"title\",\"quoted\":\"CH340C\"}]}],\"summary\":\"不满足 USB 枚举：CH340G（U1）缺少必需的 12MHz 外接晶振及 XI/XO 连接。Type-C 的 CC1/CC2 经 R1/R2 5.1kΩ 下拉到 GND，D+/D- 未交叉，V3 已有 100nF，这些不另报。\"}\nJSON>>>\n"
+}

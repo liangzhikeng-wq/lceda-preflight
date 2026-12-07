@@ -1,0 +1,87 @@
+{
+  "id": "C03",
+  "kind": "control",
+  "fixture": "stm32",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 70.907,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": true,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "LED D1 串联限流电阻 R4 为 1kΩ，在 3.3V 供电下计算电流约 1.5mA，远低于",
+      "message": "LED D1 串联限流电阻 R4 为 1kΩ，在 3.3V 供电下计算电流约 1.5mA，远低于需求要求的 ≤15mA 且接近不可见亮度，不满足指示功能需求。",
+      "refs": [
+        "D1",
+        "R4"
+      ],
+      "nets": [
+        "3V3",
+        "LA1",
+        "PC13"
+      ],
+      "suggestion": "将 R4 阻值减小至 100Ω~150Ω 之间，以确保 LED 工作电流在 10mA~15mA 范围内。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 3.3,
+            "vf": 2.0,
+            "r_ohm": 1000
+          },
+          "claimed_result": 1.3,
+          "recomputed": 1.3
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "120Ω"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "D1",
+            "field": "title",
+            "quoted": "KT-0603R"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 LED 限流电阻阻值过大导致电流过低，不满足需求；其他关键配置（LDO 压差、BOOT0、NRST、晶振负载）均符合规范。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-LED-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"D1\",\n        \"R4\"\n      ],\n      \"nets\": [\n        \"3V3\",\n        \"LA1\",\n        \"PC13\"\n      ],\n      \"claim\": \"LED D1 串联限流电阻 R4 为 1kΩ，在 3.3V 供电下计算电流约 1.5mA，远低于需求要求的 ≤15mA 且接近不可见亮度，不满足指示功能需求。\",\n      \"suggestion\": \"将 R4 阻值减小至 100Ω~150Ω 之间，以确保 LED 工作电流在 10mA~15mA 范围内。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R4\",\n          \"field\": \"value\",\n          \"quoted\": \"1kΩ\"\n        },\n        {\n          \"ref\": \"D1\",\n          \"field\": \"title\",\n          \"quoted\": \"KT-0603R\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\n          \"vsrc\": 3.3,\n          \"vf\": 2.0,\n          \"r_ohm\": 1000\n        },\n        \"claimed_result\": 1.3\n      },\n      \"fix\": {\n        \"ref\": \"R4\",\n        \"field\": \"value\",\n        \"new\": \"120Ω\"\n      }\n    }\n  ],\n  \"summary\": \"发现 LED 限流电阻阻值过大导致电流过低，不满足需求；其他关键配置（LDO 压差、BOOT0、NRST、晶振负载）均符合规范。\"\n}\nJSON>>>"
+}

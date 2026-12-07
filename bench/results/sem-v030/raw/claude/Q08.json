@@ -1,0 +1,80 @@
+{
+  "id": "Q08",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 11.959,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-EN",
+      "severity": "ERROR",
+      "title": "EN 网络上只有 C5(1uF)接地和 U1 的 EN 脚(8号脚)，没有任何上拉电阻接到 3V",
+      "message": "EN 网络上只有 C5(1uF)接地和 U1 的 EN 脚(8号脚)，没有任何上拉电阻接到 3V3。上电时 EN 被电容拉在低电平且没有充电通路，ESP32-C3 无法自动使能启动，上电自启动与 EN 上拉电路不完整。",
+      "refs": [
+        "U1",
+        "C5"
+      ],
+      "nets": [
+        "EN",
+        "3V3"
+      ],
+      "suggestion": "在 3V3 与 EN 之间增加一颗 10kΩ 上拉电阻，与 C5(1uF)组成 RC 上电延时(τ≈10ms)；如需手动复位，可再在 EN 与 GND 之间加一个按键。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "rc_tau_s",
+          "args": {
+            "r_ohm": 10000,
+            "c_F": 1e-06
+          },
+          "claimed_result": 0.01,
+          "recomputed": 0.01
+        },
+        "evidence": [
+          {
+            "ref": "C5",
+            "field": "value",
+            "quoted": "1uF"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "EN"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "其余部分未发现明确问题：IO9 有 10kΩ 上拉加按键接地，可正常自启动并可手动进下载模式；IO2/IO8 有 10kΩ 上拉；USB 差分线极性正确；CC1/CC2 各有 5.1kΩ 下拉；AP2112K 压差与电流足够。唯一需修正的是 EN 缺少上拉电阻。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-RESET-EN\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"C5\"],\"nets\":[\"EN\",\"3V3\"],\"claim\":\"EN 网络上只有 C5(1uF)接地和 U1 的 EN 脚(8号脚)，没有任何上拉电阻接到 3V3。上电时 EN 被电容拉在低电平且没有充电通路，ESP32-C3 无法自动使能启动，上电自启动与 EN 上拉电路不完整。\",\"suggestion\":\"在 3V3 与 EN 之间增加一颗 10kΩ 上拉电阻，与 C5(1uF)组成 RC 上电延时(τ≈10ms)；如需手动复位，可再在 EN 与 GND 之间加一个按键。\",\"evidence\":[{\"ref\":\"C5\",\"field\":\"value\",\"quoted\":\"1uF\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"EN\"}],\"calc\":{\"fn\":\"rc_tau_s\",\"args\":{\"r_ohm\":10000,\"c_F\":0.000001},\"claimed_result\":0.01}}],\"summary\":\"其余部分未发现明确问题：IO9 有 10kΩ 上拉加按键接地，可正常自启动并可手动进下载模式；IO2/IO8 有 10kΩ 上拉；USB 差分线极性正确；CC1/CC2 各有 5.1kΩ 下拉；AP2112K 压差与电流足够。唯一需修正的是 EN 缺少上拉电阻。\"}\nJSON>>>\n"
+}

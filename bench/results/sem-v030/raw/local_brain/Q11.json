@@ -1,0 +1,85 @@
+{
+  "id": "Q11",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 42.16,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "I2C 上拉电阻 R7/R8 标称值为 100Ω，远小于需求推荐的 2.2kΩ~10kΩ 范围，",
+      "message": "I2C 上拉电阻 R7/R8 标称值为 100Ω，远小于需求推荐的 2.2kΩ~10kΩ 范围，导致总线灌电流过大（约 32mA），严重超出 3mA 限制。",
+      "refs": [
+        "R7",
+        "R8"
+      ],
+      "nets": [
+        "SDA",
+        "SCL"
+      ],
+      "suggestion": "将 R7 和 R8 的阻值修改为 4.7kΩ 或 10kΩ，以符合 I2C 标准模式的上拉要求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33.0,
+          "recomputed": 33.0
+        },
+        "fix": {
+          "ref": "R7",
+          "field": "value",
+          "new": "4.7kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R8",
+            "field": "value",
+            "quoted": "100Ω"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 I2C 上拉电阻阻值错误（100Ω 应为 kΩ 级），导致灌电流超标，需修正 R7/R8 阻值。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-I2C-PULLUP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R7\",\n        \"R8\"\n      ],\n      \"nets\": [\n        \"SDA\",\n        \"SCL\"\n      ],\n      \"claim\": \"I2C 上拉电阻 R7/R8 标称值为 100Ω，远小于需求推荐的 2.2kΩ~10kΩ 范围，导致总线灌电流过大（约 32mA），严重超出 3mA 限制。\",\n      \"suggestion\": \"将 R7 和 R8 的阻值修改为 4.7kΩ 或 10kΩ，以符合 I2C 标准模式的上拉要求。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R7\",\n          \"field\": \"value\",\n          \"quoted\": \"100Ω\"\n        },\n        {\n          \"ref\": \"R8\",\n          \"field\": \"value\",\n          \"quoted\": \"100Ω\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"pullup_current_mA\",\n        \"args\": {\n          \"vcc\": 3.3,\n          \"r_ohm\": 100\n        },\n        \"claimed_result\": 33.0\n      },\n      \"fix\": {\n        \"ref\": \"R7\",\n        \"field\": \"value\",\n        \"new\": \"4.7kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 I2C 上拉电阻阻值错误（100Ω 应为 kΩ 级），导致灌电流超标，需修正 R7/R8 阻值。\"\n}\nJSON>>>"
+}

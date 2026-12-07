@@ -1,0 +1,142 @@
+{
+  "id": "Q18",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 93.508,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-REQ-CONFLICT",
+      "severity": "ERROR",
+      "title": "双极型定时器 U2（NE555DR，VCC 与 RST 脚均直连 VBAT）及定时充放电电阻 R",
+      "message": "双极型定时器 U2（NE555DR，VCC 与 RST 脚均直连 VBAT）及定时充放电电阻 R6（10kΩ）、LED 驱动支路 R10（330Ω）-D3-Q1 直接常挂在单节锂电池网络 VBAT（4.2V）上且无电源开关或关断控制。双极型 NE555 自身静态电流通常达 3~6mA，且电路持续振荡驱动 D3 导通时 LED 支路电流约 6.67mA（按 VBAT=4.2V、Vf≈2.0V、R10=330Ω 估算），整机静态/待机电流远超需求规定的 <1mA 且违反不得在 VBAT 上直挂常开耗电电路的要求。",
+      "refs": [
+        "U2",
+        "R6",
+        "R10",
+        "D3",
+        "Q1"
+      ],
+      "nets": [
+        "VBAT",
+        "DIS",
+        "LEDA",
+        "LEDK",
+        "OUT555"
+      ],
+      "suggestion": "在 VBAT 与后级电路（U2、R6、R10）之间增加物理电源开关或低静态电流负载开关/MOS 关断电路；若需电池常供电低功耗待机，将双极型 U2（NE555DR）替换为微安级 CMOS 定时器（如 TLC555/LMC555）或低功耗休眠 MCU，并在待机状态下切断 R10/D3 及定时分压支路供电。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 4.2,
+            "vf": 2.0,
+            "r_ohm": 330
+          },
+          "claimed_result": 6.67,
+          "recomputed": 6.6667
+        },
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "NE555DR_C7593"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "R6",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R10",
+            "field": "value",
+            "quoted": "330Ω"
+          },
+          {
+            "ref": "R10",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "D3",
+            "field": "title",
+            "quoted": "KT-0603R"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "定时器 U2（NE555DR，C7593）标称供电电压范围为 4.5V~16V，但当前其 VCC",
+      "message": "定时器 U2（NE555DR，C7593）标称供电电压范围为 4.5V~16V，但当前其 VCC 与 RST 引脚直接连接到单节锂电池电源轨 VBAT（满电仅 4.2V，放电过程中更低），全工作区间均低于芯片最低工作电压 4.5V，存在欠压无法起振或工作异常的风险。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "将 U2 更换为支持 2V~5V 宽低压供电的 CMOS 555 定时器（如 TLC555、LMC555 或 ICM7555），或在 VBAT 后级增加升压电路满足 NE555DR 的 4.5V 以上供电要求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "NE555DR_C7593"
+          },
+          {
+            "ref": "U2",
+            "field": "lcsc",
+            "quoted": "C7593"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重需求冲突和 1 项供电欠压隐患：U2（NE555DR）及其驱动的 R10/D3/Q1 振荡指示电路无任何断电控制地直接常挂在 VBAT 上，导致待机功耗远超 <1mA 的极低功耗要求；同时 NE555DR 最低供电电压为 4.5V，直接由 4.2V 锂电池 VBAT 供电存在欠压失效风险。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-REQ-CONFLICT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U2\", \"R6\", \"R10\", \"D3\", \"Q1\"],\n      \"nets\": [\"VBAT\", \"DIS\", \"LEDA\", \"LEDK\", \"OUT555\"],\n      \"claim\": \"双极型定时器 U2（NE555DR，VCC 与 RST 脚均直连 VBAT）及定时充放电电阻 R6（10kΩ）、LED 驱动支路 R10（330Ω）-D3-Q1 直接常挂在单节锂电池网络 VBAT（4.2V）上且无电源开关或关断控制。双极型 NE555 自身静态电流通常达 3~6mA，且电路持续振荡驱动 D3 导通时 LED 支路电流约 6.67mA（按 VBAT=4.2V、Vf≈2.0V、R10=330Ω 估算），整机静态/待机电流远超需求规定的 <1mA 且违反不得在 VBAT 上直挂常开耗电电路的要求。\",\n      \"suggestion\": \"在 VBAT 与后级电路（U2、R6、R10）之间增加物理电源开关或低静态电流负载开关/MOS 关断电路；若需电池常供电低功耗待机，将双极型 U2（NE555DR）替换为微安级 CMOS 定时器（如 TLC555/LMC555）或低功耗休眠 MCU，并在待机状态下切断 R10/D3 及定时分压支路供电。\",\n      \"evidence\": [\n        {\"ref\": \"U2\", \"field\": \"title\", \"quoted\": \"NE555DR_C7593\"},\n        {\"ref\": \"U2\", \"field\": \"net\", \"quoted\": \"VBAT\"},\n        {\"ref\": \"R6\", \"field\": \"value\", \"quoted\": \"10kΩ\"},\n        {\"ref\": \"R10\", \"field\": \"value\", \"quoted\": \"330Ω\"},\n        {\"ref\": \"R10\", \"field\": \"net\", \"quoted\": \"VBAT\"},\n        {\"ref\": \"D3\", \"field\": \"title\", \"quoted\": \"KT-0603R\"}\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\"vsrc\": 4.2, \"vf\": 2.0, \"r_ohm\": 330},\n        \"claimed_result\": 6.67\n      }\n    },\n    {\n      \"rule_id\": \"SEM-OTHER\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"U2\"],\n      \"nets\": [\"VBAT\"],\n      \"claim\": \"定时器 U2（NE555DR，C7593）标称供电电压范围为 4.5V~16V，但当前其 VCC 与 RST 引脚直接连接到单节锂电池电源轨 VBAT（满电仅 4.2V，放电过程中更低），全工作区间均低于芯片最低工作电压 4.5V，存在欠压无法起振或工作异常的风险。\",\n      \"suggestion\": \"将 U2 更换为支持 2V~5V 宽低压供电的 CMOS 555 定时器（如 TLC555、LMC555 或 ICM7555），或在 VBAT 后级增加升压电路满足 NE555DR 的 4.5V 以上供电要求。\",\n      \"evidence\": [\n        {\"ref\": \"U2\", \"field\": \"title\", \"quoted\": \"NE555DR_C7593\"},\n        {\"ref\": \"U2\", \"field\": \"lcsc\", \"quoted\": \"C7593\"},\n        {\"ref\": \"U2\", \"field\": \"net\", \"quoted\": \"VBAT\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重需求冲突和 1 项供电欠压隐患：U2（NE555DR）及其驱动的 R10/D3/Q1 振荡指示电路无任何断电控制地直接常挂在 VBAT 上，导致待机功耗远超 <1mA 的极低功耗要求；同时 NE555DR 最低供电电压为 4.5V，直接由 4.2V 锂电池 VBAT 供电存在欠压失效风险。\"\n}\nJSON>>>\n"
+}

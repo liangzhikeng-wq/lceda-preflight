@@ -1,0 +1,72 @@
+{
+  "id": "C04",
+  "kind": "control",
+  "fixture": "ch340",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 34.806,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": true,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-USB-CC-ROLE",
+      "severity": "ERROR",
+      "title": "Type-C CC1/CC2 引脚通过 5.1kΩ 电阻下拉至 GND，符合 UFP 规范，但需",
+      "message": "Type-C CC1/CC2 引脚通过 5.1kΩ 电阻下拉至 GND，符合 UFP 规范，但需确认 CH340C 内部是否已集成 CC 下拉电阻，若集成则外部电阻可能导致 CC 电压过低或冲突。",
+      "refs": [
+        "R1",
+        "R2"
+      ],
+      "nets": [
+        "CC1",
+        "CC2",
+        "GND"
+      ],
+      "suggestion": "查阅 CH340C 数据手册，确认其内部是否已集成 CC 下拉电阻。若已集成，建议移除外部 R1/R2 或改为仅作为保护电阻（如 10kΩ 以上）；若未集成，当前设计正确。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R1",
+            "field": "value",
+            "quoted": "5.1kΩ"
+          },
+          {
+            "ref": "R2",
+            "field": "value",
+            "quoted": "5.1kΩ"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电路整体符合 USB Type-C 转 TTL 串口调试器需求。CH340C 选用内置晶振型号，无需外部晶振。VBUS 5V 供电，3V3 由芯片内部 LDO 产生并去耦。主要风险点在于 Type-C CC 引脚的下拉电阻配置，需确认是否与芯片内部电路冲突。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-USB-CC-ROLE\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R1\",\n        \"R2\"\n      ],\n      \"nets\": [\n        \"CC1\",\n        \"CC2\",\n        \"GND\"\n      ],\n      \"claim\": \"Type-C CC1/CC2 引脚通过 5.1kΩ 电阻下拉至 GND，符合 UFP 规范，但需确认 CH340C 内部是否已集成 CC 下拉电阻，若集成则外部电阻可能导致 CC 电压过低或冲突。\",\n      \"suggestion\": \"查阅 CH340C 数据手册，确认其内部是否已集成 CC 下拉电阻。若已集成，建议移除外部 R1/R2 或改为仅作为保护电阻（如 10kΩ 以上）；若未集成，当前设计正确。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R1\",\n          \"field\": \"value\",\n          \"quoted\": \"5.1kΩ\"\n        },\n        {\n          \"ref\": \"R2\",\n          \"field\": \"value\",\n          \"quoted\": \"5.1kΩ\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"电路整体符合 USB Type-C 转 TTL 串口调试器需求。CH340C 选用内置晶振型号，无需外部晶振。VBUS 5V 供电，3V3 由芯片内部 LDO 产生并去耦。主要风险点在于 Type-C CC 引脚的下拉电阻配置，需确认是否与芯片内部电路冲突。\"\n}\nJSON>>>"
+}

@@ -1,0 +1,91 @@
+{
+  "id": "Q12",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 56.34,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-NRST",
+      "severity": "ERROR",
+      "title": "U1 的 NRST（7脚）仅连接 H1 的4脚，未连接需求明确要求的100nF对地去耦电容，不满",
+      "message": "U1 的 NRST（7脚）仅连接 H1 的4脚，未连接需求明确要求的100nF对地去耦电容，不满足可靠上电复位的设计要求。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "NRST",
+        "GND"
+      ],
+      "suggestion": "在 NRST 与 GND 之间增加100nF电容，并靠近 U1 的7脚放置。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容为20pF，C9、C10均为20pF；按给定3pF杂散电容估算，等效负载为13",
+      "message": "Y1 标称负载电容为20pF，C9、C10均为20pF；按给定3pF杂散电容估算，等效负载为13pF，比标称低7pF，存在振荡频率偏移风险。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT",
+        "GND"
+      ],
+      "suggestion": "按实际杂散电容重新选择 C9、C10；若采用3pF估算，两侧各约34pF可匹配20pF标称负载，并应验证起振和频率。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        }
+      }
+    }
+  ],
+  "summary": "发现1项错误和1项警告：NRST缺少需求指定的100nF对地电容；晶振负载电容按给定模型估算偏低。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-NRST\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"H1\"],\n      \"nets\": [\"NRST\", \"GND\"],\n      \"claim\": \"U1 的 NRST（7脚）仅连接 H1 的4脚，未连接需求明确要求的100nF对地去耦电容，不满足可靠上电复位的设计要求。\",\n      \"suggestion\": \"在 NRST 与 GND 之间增加100nF电容，并靠近 U1 的7脚放置。\"\n    },\n    {\n      \"rule_id\": \"SEM-CRYSTAL-LOAD\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"Y1\", \"C9\", \"C10\"],\n      \"nets\": [\"OSC_IN\", \"OSC_OUT\", \"GND\"],\n      \"claim\": \"Y1 标称负载电容为20pF，C9、C10均为20pF；按给定3pF杂散电容估算，等效负载为13pF，比标称低7pF，存在振荡频率偏移风险。\",\n      \"suggestion\": \"按实际杂散电容重新选择 C9、C10；若采用3pF估算，两侧各约34pF可匹配20pF标称负载，并应验证起振和频率。\",\n      \"calc\": {\n        \"fn\": \"crystal_cl_pF\",\n        \"args\": {\n          \"c1_pF\": 20,\n          \"c2_pF\": 20,\n          \"cstray_pF\": 3\n        },\n        \"claimed_result\": 13\n      }\n    }\n  ],\n  \"summary\": \"发现1项错误和1项警告：NRST缺少需求指定的100nF对地电容；晶振负载电容按给定模型估算偏低。\"\n}\nJSON>>>"
+}

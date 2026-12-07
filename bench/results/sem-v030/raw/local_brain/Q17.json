@@ -1,0 +1,79 @@
+{
+  "id": "Q17",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 35.472,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "PROG 脚外接电阻 R3 标称值为 10kΩ，根据公式 I=1200V/Rprog 计算，充电",
+      "message": "PROG 脚外接电阻 R3 标称值为 10kΩ，根据公式 I=1200V/Rprog 计算，充电电流仅为 120mA，远低于需求要求的 ≥500mA 快充标准。",
+      "refs": [
+        "R3",
+        "U1"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 更换为 1.2kΩ 电阻，以将充电电流提升至 1000mA，满足快充需求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 10000
+          },
+          "claimed_result": 120,
+          "recomputed": 120.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "1.2kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现充电电流设置错误：R3 阻值过大导致充电电流仅 120mA，不满足 ≥500mA 的快充需求，需修改为 1.2kΩ。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"R3\",\n        \"U1\"\n      ],\n      \"nets\": [\n        \"PROG\",\n        \"GND\"\n      ],\n      \"claim\": \"PROG 脚外接电阻 R3 标称值为 10kΩ，根据公式 I=1200V/Rprog 计算，充电电流仅为 120mA，远低于需求要求的 ≥500mA 快充标准。\",\n      \"suggestion\": \"将 R3 更换为 1.2kΩ 电阻，以将充电电流提升至 1000mA，满足快充需求。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\n          \"rprog_ohm\": 10000\n        },\n        \"claimed_result\": 120\n      },\n      \"fix\": {\n        \"ref\": \"R3\",\n        \"field\": \"value\",\n        \"new\": \"1.2kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现充电电流设置错误：R3 阻值过大导致充电电流仅 120mA，不满足 ≥500mA 的快充需求，需修改为 1.2kΩ。\"\n}\nJSON>>>"
+}

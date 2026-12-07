@@ -1,0 +1,124 @@
+{
+  "id": "Q04",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 18.998,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-555-FREQ",
+      "severity": "WARN",
+      "title": "R6、R7 的 value 字段均为 1kΩ，与其立创料号（C25804=10kΩ、C25803",
+      "message": "R6、R7 的 value 字段均为 1kΩ，与其立创料号（C25804=10kΩ、C25803=100kΩ）及 title 不一致。按 value 计算 f=1.44/((1k+2×1k)×10uF)≈48Hz，远超 0.5~5Hz 需求；按实际料号（10k/100k）约 0.69Hz 则符合。",
+      "refs": [
+        "R6",
+        "R7",
+        "C1",
+        "U2"
+      ],
+      "nets": [
+        "VBAT",
+        "DIS",
+        "TIM"
+      ],
+      "suggestion": "统一 value 与料号：把 R6 的 value 改为 10kΩ、R7 的 value 改为 100kΩ，避免 BOM 或仿真按 1kΩ 取值导致闪烁过快。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "astable555_hz",
+          "args": {
+            "r1_ohm": 1000,
+            "r2_ohm": 1000,
+            "c_F": 1e-05
+          },
+          "claimed_result": 48,
+          "recomputed": 48.0
+        },
+        "fix": {
+          "ref": "R6",
+          "field": "value",
+          "new": "10kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R6",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "R6",
+            "field": "title",
+            "quoted": "0603WAF1002T5E"
+          },
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "R7",
+            "field": "title",
+            "quoted": "0603WAF1003T5E"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "NE555DR 标称供电 4.5V~16V，但 VCC 接单节锂电池 VBAT（约 3.0~4.",
+      "message": "NE555DR 标称供电 4.5V~16V，但 VCC 接单节锂电池 VBAT（约 3.0~4.2V），电压低于器件最低工作电压，电池供电时振荡和输出不可靠。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "改用支持低压的 CMOS 版 555（如 TLC555/LMC555/ICM7555，可 2V~15V 工作），或为 555 增加升压供电。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "555 的 R6/R7 的 value 字段与实际料号阻值不符（按 value 约 48Hz，按料号约 0.69Hz），需统一；另外 NE555DR 最低供电 4.5V，高于单节锂电池电压范围，建议换低压 555。TP4056、Type-C CC 电阻与 LED 限流未发现明显问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-555-FREQ\",\"severity\":\"WARN\",\"refs\":[\"R6\",\"R7\",\"C1\",\"U2\"],\"nets\":[\"VBAT\",\"DIS\",\"TIM\"],\"claim\":\"R6、R7 的 value 字段均为 1kΩ，与其立创料号（C25804=10kΩ、C25803=100kΩ）及 title 不一致。按 value 计算 f=1.44/((1k+2×1k)×10uF)≈48Hz，远超 0.5~5Hz 需求；按实际料号（10k/100k）约 0.69Hz 则符合。\",\"suggestion\":\"统一 value 与料号：把 R6 的 value 改为 10kΩ、R7 的 value 改为 100kΩ，避免 BOM 或仿真按 1kΩ 取值导致闪烁过快。\",\"evidence\":[{\"ref\":\"R6\",\"field\":\"value\",\"quoted\":\"1kΩ\"},{\"ref\":\"R6\",\"field\":\"title\",\"quoted\":\"0603WAF1002T5E\"},{\"ref\":\"R7\",\"field\":\"value\",\"quoted\":\"1kΩ\"},{\"ref\":\"R7\",\"field\":\"title\",\"quoted\":\"0603WAF1003T5E\"}],\"calc\":{\"fn\":\"astable555_hz\",\"args\":{\"r1_ohm\":1000,\"r2_ohm\":1000,\"c_F\":0.00001},\"claimed_result\":48},\"fix\":{\"ref\":\"R6\",\"field\":\"value\",\"new\":\"10kΩ\"}},{\"rule_id\":\"SEM-OTHER\",\"severity\":\"WARN\",\"refs\":[\"U2\"],\"nets\":[\"VBAT\"],\"claim\":\"NE555DR 标称供电 4.5V~16V，但 VCC 接单节锂电池 VBAT（约 3.0~4.2V），电压低于器件最低工作电压，电池供电时振荡和输出不可靠。\",\"suggestion\":\"改用支持低压的 CMOS 版 555（如 TLC555/LMC555/ICM7555，可 2V~15V 工作），或为 555 增加升压供电。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"}]}],\"summary\":\"555 的 R6/R7 的 value 字段与实际料号阻值不符（按 value 约 48Hz，按料号约 0.69Hz），需统一；另外 NE555DR 最低供电 4.5V，高于单节锂电池电压范围，建议换低压 555。TP4056、Type-C CC 电阻与 LED 限流未发现明显问题。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "Q19",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 22.129,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BAT-PROTECT",
+      "severity": "ERROR",
+      "title": "需求要求电池座J2供用户自行插拔且必须有防反接器件，但J2引脚1经VBAT直连TP4056的BA",
+      "message": "需求要求电池座J2供用户自行插拔且必须有防反接器件，但J2引脚1经VBAT直连TP4056的BAT脚与C2，全板无串联防反接二极管或MOSFET，电池正负插反时VBAT被反向施加到充电芯片。",
+      "refs": [
+        "J2",
+        "U1",
+        "C2"
+      ],
+      "nets": [
+        "VBAT",
+        "GND"
+      ],
+      "suggestion": "在J2与U1 BAT之间串联防反接P沟道MOSFET（体二极管朝向电池、栅极接GND）或肖特基二极管，使反接时VBAT与芯片BAT断开；并保留C2紧靠BAT脚。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J2",
+            "field": "pin",
+            "quoted": "1"
+          },
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "BAT"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "C2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电池座J2的VBAT直连TP4056 BAT脚，缺少需求强制的防反接二极管或MOSFET，反接会打到充电芯片。充电电流、指示灯与Type-C CC下拉未发现与需求冲突的语义问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-BAT-PROTECT\",\"severity\":\"ERROR\",\"refs\":[\"J2\",\"U1\",\"C2\"],\"nets\":[\"VBAT\",\"GND\"],\"claim\":\"需求要求电池座J2供用户自行插拔且必须有防反接器件，但J2引脚1经VBAT直连TP4056的BAT脚与C2，全板无串联防反接二极管或MOSFET，电池正负插反时VBAT被反向施加到充电芯片。\",\"suggestion\":\"在J2与U1 BAT之间串联防反接P沟道MOSFET（体二极管朝向电池、栅极接GND）或肖特基二极管，使反接时VBAT与芯片BAT断开；并保留C2紧靠BAT脚。\",\"evidence\":[{\"ref\":\"J2\",\"field\":\"pin\",\"quoted\":\"1\"},{\"ref\":\"J2\",\"field\":\"net\",\"quoted\":\"VBAT\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"BAT\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"VBAT\"},{\"ref\":\"C2\",\"field\":\"net\",\"quoted\":\"VBAT\"}]}],\"summary\":\"电池座J2的VBAT直连TP4056 BAT脚，缺少需求强制的防反接二极管或MOSFET，反接会打到充电芯片。充电电流、指示灯与Type-C CC下拉未发现与需求冲突的语义问题。\"}\nJSON>>>\n"
+}

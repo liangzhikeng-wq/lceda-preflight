@@ -1,0 +1,80 @@
+{
+  "id": "Q12",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 72.712,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-NRST",
+      "severity": "ERROR",
+      "title": "U1（STM32F103C8T6）的第 7 脚 NRST 所在网络 NRST 仅连接至 SWD ",
+      "message": "U1（STM32F103C8T6）的第 7 脚 NRST 所在网络 NRST 仅连接至 SWD 排针 H1 第 4 脚，缺少对 GND 的 100nF 去耦电容，不满足需求及 ST 硬件指南要求，存在上电复位不可靠和抗干扰能力差的风险。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "NRST"
+      ],
+      "suggestion": "在网络 NRST 与 GND 之间紧邻 U1 第 7 脚增加一颗 100nF 陶瓷去耦电容（可根据需要配合外接 10kΩ 上拉至 3V3 或复位按键），确保可靠上电复位与复位信号抗噪。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "STM32F103C8T6"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "NRST"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "NRST"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "NRST"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷：STM32F103C8T6（U1）的 NRST 复位网络仅引出至调试排针 H1，未按需求接 100nF 对地去耦电容，需补齐复位去耦电容后再出板；其余电源稳压、Type-C CC 下拉、BOOT0 下拉及 LED 限流电路均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-NRST\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"H1\"\n      ],\n      \"nets\": [\n        \"NRST\"\n      ],\n      \"claim\": \"U1（STM32F103C8T6）的第 7 脚 NRST 所在网络 NRST 仅连接至 SWD 排针 H1 第 4 脚，缺少对 GND 的 100nF 去耦电容，不满足需求及 ST 硬件指南要求，存在上电复位不可靠和抗干扰能力差的风险。\",\n      \"suggestion\": \"在网络 NRST 与 GND 之间紧邻 U1 第 7 脚增加一颗 100nF 陶瓷去耦电容（可根据需要配合外接 10kΩ 上拉至 3V3 或复位按键），确保可靠上电复位与复位信号抗噪。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"STM32F103C8T6\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"NRST\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"NRST\"\n        },\n        {\n          \"ref\": \"H1\",\n          \"field\": \"net\",\n          \"quoted\": \"NRST\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷：STM32F103C8T6（U1）的 NRST 复位网络仅引出至调试排针 H1，未按需求接 100nF 对地去耦电容，需补齐复位去耦电容后再出板；其余电源稳压、Type-C CC 下拉、BOOT0 下拉及 LED 限流电路均正常。\"\n}\nJSON>>>\n"
+}

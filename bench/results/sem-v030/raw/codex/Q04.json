@@ -1,0 +1,130 @@
+{
+  "id": "Q04",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 37.296,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-555-FREQ",
+      "severity": "ERROR",
+      "title": "按 R6、R7 的 value 均为 1kΩ、C1 为 10uF 计算，理论振荡频率为 48Hz",
+      "message": "按 R6、R7 的 value 均为 1kΩ、C1 为 10uF 计算，理论振荡频率为 48Hz，超过需求上限 5Hz。但 R6、R7 的型号及描述分别对应 10kΩ、100kΩ，按这组阻值计算约为 0.686Hz，符合要求；字段冲突使实际装配频率无法确定。",
+      "refs": [
+        "U2",
+        "R6",
+        "R7",
+        "C1"
+      ],
+      "nets": [
+        "VBAT",
+        "DIS",
+        "TIM",
+        "GND"
+      ],
+      "suggestion": "确认实际采购和装配阻值，将 R6 统一为 10kΩ、R7 统一为 100kΩ，并同步原理图阻值与物料清单；保留 C1 为 10uF。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "astable555_hz",
+          "args": {
+            "r1_ohm": 1000,
+            "r2_ohm": 1000,
+            "c_F": 1e-05
+          },
+          "claimed_result": 48,
+          "recomputed": 48.0
+        },
+        "evidence": [
+          {
+            "ref": "R6",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "R6",
+            "field": "title",
+            "quoted": "0603WAF1002T5E"
+          },
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "R7",
+            "field": "title",
+            "quoted": "0603WAF1003T5E"
+          },
+          {
+            "ref": "C1",
+            "field": "value",
+            "quoted": "10uF"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "U2 的供电接到 VBAT，IR 将该电源轨推定为 4.2V，低于 U2 标注的最低供电电压 4",
+      "message": "U2 的供电接到 VBAT，IR 将该电源轨推定为 4.2V，低于 U2 标注的最低供电电压 4.5V，差 0.3V；若该电压成立，芯片工作及振荡频率均无法保证。该电源轨标记为非显式，实际供电范围仍需确认。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "确认 VBAT 的完整工作电压范围；若使用单节锂电池，选择覆盖该范围且引脚兼容的低压定时器，并核对输出驱动能力。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "NE555DR_C7593"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "按标注阻值计算为 48Hz，不满足 0.5～5Hz 要求；定时电阻的阻值与型号存在冲突，且定时器供电可能低于规格下限，当前不能确认满足出板要求。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-555-FREQ\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U2\", \"R6\", \"R7\", \"C1\"],\n      \"nets\": [\"VBAT\", \"DIS\", \"TIM\", \"GND\"],\n      \"claim\": \"按 R6、R7 的 value 均为 1kΩ、C1 为 10uF 计算，理论振荡频率为 48Hz，超过需求上限 5Hz。但 R6、R7 的型号及描述分别对应 10kΩ、100kΩ，按这组阻值计算约为 0.686Hz，符合要求；字段冲突使实际装配频率无法确定。\",\n      \"suggestion\": \"确认实际采购和装配阻值，将 R6 统一为 10kΩ、R7 统一为 100kΩ，并同步原理图阻值与物料清单；保留 C1 为 10uF。\",\n      \"evidence\": [\n        {\"ref\": \"R6\", \"field\": \"value\", \"quoted\": \"1kΩ\"},\n        {\"ref\": \"R6\", \"field\": \"title\", \"quoted\": \"0603WAF1002T5E\"},\n        {\"ref\": \"R7\", \"field\": \"value\", \"quoted\": \"1kΩ\"},\n        {\"ref\": \"R7\", \"field\": \"title\", \"quoted\": \"0603WAF1003T5E\"},\n        {\"ref\": \"C1\", \"field\": \"value\", \"quoted\": \"10uF\"}\n      ],\n      \"calc\": {\n        \"fn\": \"astable555_hz\",\n        \"args\": {\"r1_ohm\": 1000, \"r2_ohm\": 1000, \"c_F\": 0.00001},\n        \"claimed_result\": 48\n      }\n    },\n    {\n      \"rule_id\": \"SEM-OTHER\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"U2\"],\n      \"nets\": [\"VBAT\"],\n      \"claim\": \"U2 的供电接到 VBAT，IR 将该电源轨推定为 4.2V，低于 U2 标注的最低供电电压 4.5V，差 0.3V；若该电压成立，芯片工作及振荡频率均无法保证。该电源轨标记为非显式，实际供电范围仍需确认。\",\n      \"suggestion\": \"确认 VBAT 的完整工作电压范围；若使用单节锂电池，选择覆盖该范围且引脚兼容的低压定时器，并核对输出驱动能力。\",\n      \"evidence\": [\n        {\"ref\": \"U2\", \"field\": \"title\", \"quoted\": \"NE555DR_C7593\"},\n        {\"ref\": \"U2\", \"field\": \"net\", \"quoted\": \"VBAT\"}\n      ]\n    }\n  ],\n  \"summary\": \"按标注阻值计算为 48Hz，不满足 0.5～5Hz 要求；定时电阻的阻值与型号存在冲突，且定时器供电可能低于规格下限，当前不能确认满足出板要求。\"\n}\nJSON>>>"
+}

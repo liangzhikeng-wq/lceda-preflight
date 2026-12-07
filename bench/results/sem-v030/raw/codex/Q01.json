@@ -1,0 +1,89 @@
+{
+  "id": "Q01",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 29.735,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "R3 为 1.2kΩ，连接 U1 的 PROG 脚与地，设定充电电流约为 1000mA，是需求上",
+      "message": "R3 为 1.2kΩ，连接 U1 的 PROG 脚与地，设定充电电流约为 1000mA，是需求上限 500mA 的两倍，不满足该 500mAh 电池的充电电流要求。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 增大至 2.7kΩ，标称充电电流约 444mA，并结合芯片电流设定误差和电阻公差确认最大充电电流不超过 500mA。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 1200
+          },
+          "claimed_result": 1000,
+          "recomputed": 1000.0
+        },
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          },
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "1.2kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "GND"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项明确语义缺陷：充电电流设定约 1000mA，超过要求的 500mA 上限。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"R3\"],\n      \"nets\": [\"PROG\", \"GND\"],\n      \"claim\": \"R3 为 1.2kΩ，连接 U1 的 PROG 脚与地，设定充电电流约为 1000mA，是需求上限 500mA 的两倍，不满足该 500mAh 电池的充电电流要求。\",\n      \"suggestion\": \"将 R3 增大至 2.7kΩ，标称充电电流约 444mA，并结合芯片电流设定误差和电阻公差确认最大充电电流不超过 500mA。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"TP4056-42-ESOP8\"},\n        {\"ref\": \"R3\", \"field\": \"value\", \"quoted\": \"1.2kΩ\"},\n        {\"ref\": \"R3\", \"field\": \"net\", \"quoted\": \"PROG\"},\n        {\"ref\": \"R3\", \"field\": \"net\", \"quoted\": \"GND\"}\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\"rprog_ohm\": 1200},\n        \"claimed_result\": 1000\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项明确语义缺陷：充电电流设定约 1000mA，超过要求的 500mA 上限。\"\n}\nJSON>>>"
+}

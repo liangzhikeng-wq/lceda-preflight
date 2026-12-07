@@ -2,7 +2,7 @@
 
 面向 **嘉立创EDA 专业版（`.eprj3`）** 的开源原理图出板前设计审查、防幻觉语义核对与只改副本自动修复 Agent（纯 Python 标准库，零外部运行时依赖，MIT 协议）。
 
-> 参赛项目：嘉立创EDA「AI驱动硬件开发 工具生态热身赛」AI Agent 赛道
+> 参赛项目：嘉立创EDA「AI驱动硬件开发 工具生态热身赛」AI Agent 赛道 · `#嘉立创EDA AI生态热身赛`
 > 提交直填材料见 [`docs/SUBMISSION_PACKAGE_V100.md`](docs/SUBMISSION_PACKAGE_V100.md) · 自评分见 [`docs/SELF_SCORE.md`](docs/SELF_SCORE.md)
 
 ## 核心能力（三层纵深架构）

@@ -1,0 +1,565 @@
+PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+USB-C_SMD-TYPE-C-31-M-12_1
+PARTTYPE
+TYPE-C-31-M-12
+DESCRIPTION
+连接器类型:Type-C;协议标准:-;公母:母;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:5A;工作温度:-30℃~+80℃;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+TYPE-C-31-M-12
+PCB Layer
+Default
+Symbol
+TYPE-C-31-M-12
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+连接器类型:Type-C;协议标准:-;公母:母;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:5A;工作温度:-30℃~+80℃;
+Name
+TYPE-C-31-M-12
+Operating Temperature
+-30℃~+80℃
+Length
+7.35mm
+Connect-Disconnect Life
+1万次
+Voltage Rating
+20V
+Current Rating-Power
+5A
+Number of Ports
+1
+Number of Contacts
+16P
+Mounting Type
+卧贴
+Gender
+母
+Protocol Standard
+-
+Connector Type
+Type-C
+3D Model Title
+USB-C_SMD-TYPE-C-31-M-12_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/TYPE-C-31-M-12/177331.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+SMD
+Manufacturer Part
+TYPE-C-31-M-12
+Manufacturer
+韩国韩荣
+Supplier Part
+C165948
+LCSC Part Name
+Type-C 母 卧贴
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+U1
+FOOTPRINT
+SOP-16_L10.0-W3.9-P1.27-LS6.0-BL
+PARTTYPE
+CH340C
+DESCRIPTION
+应用功能:收发器;USB协议版本:USB 2.0;通道数:-;数据速率:2Mbps;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+CH340C
+PCB Layer
+Default
+Name
+CH340C
+Designator
+U1
+Symbol
+CH340C
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+应用功能:收发器;USB协议版本:USB 2.0;通道数:-;数据速率:2Mbps;
+Features
+可编程波特率；内置时钟发生器；上电复位
+Quiescent Supply Current
+50uA
+Current - Supply
+7mA
+Operating Temperature
+-20℃~+70℃
+Data Rate
+2Mbps
+Voltage - Supply
+3.3V；5V
+Number of Channels
+-
+USB Protocol
+USB 2.0
+Applications Function
+收发器
+3D Model Title
+SOP-16_L9.9-W3.9-H1.5-LS6.0-P1.27
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/CH340C/85852.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+SOP-16
+Manufacturer Part
+CH340C
+Manufacturer
+WCH(沁恒)
+Supplier Part
+C84681
+LCSC Part Name
+USB转串口芯片
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+R1
+FOOTPRINT
+R0603
+PARTTYPE
+0603WAF5101T5E
+DESCRIPTION
+电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+0603WAF5101T5E
+PCB Layer
+Default
+Symbol
+0603WAF5101T5E
+Designator
+R1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
+Name
+5.1kΩ
+Operating Temperature
+-55℃~+155℃
+Temperature Coefficient
+±100ppm/℃
+Voltage-Supply(Max)
+75V
+Power(Watts)
+100mW
+Tolerance
+±1%
+Value
+5.1kΩ
+Type
+厚膜电阻
+3D Model Title
+R0603
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html
+JLCPCB Part Class
+Basic Part
+Supplier Footprint
+0603
+Manufacturer Part
+0603WAF5101T5E
+Manufacturer
+UNI-ROYAL(厚声)
+Supplier Part
+C23186
+LCSC Part Name
+厚膜电阻 5.1kΩ ±1%
+Unique ID
+gge3
+
+*
+]
+[
+DESIGNATOR
+R2
+FOOTPRINT
+R0603
+PARTTYPE
+0603WAF5101T5E
+DESCRIPTION
+电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+0603WAF5101T5E
+PCB Layer
+Default
+Symbol
+0603WAF5101T5E
+Designator
+R2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
+Name
+5.1kΩ
+Operating Temperature
+-55℃~+155℃
+Temperature Coefficient
+±100ppm/℃
+Voltage-Supply(Max)
+75V
+Power(Watts)
+100mW
+Tolerance
+±1%
+Value
+5.1kΩ
+Type
+厚膜电阻
+3D Model Title
+R0603
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html
+JLCPCB Part Class
+Basic Part
+Supplier Footprint
+0603
+Manufacturer Part
+0603WAF5101T5E
+Manufacturer
+UNI-ROYAL(厚声)
+Supplier Part
+C23186
+LCSC Part Name
+厚膜电阻 5.1kΩ ±1%
+Unique ID
+gge4
+
+*
+]
+[
+DESIGNATOR
+C1
+FOOTPRINT
+C0603
+PARTTYPE
+CC0603KRX7R9BB104
+DESCRIPTION
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+CC0603KRX7R9BB104
+PCB Layer
+Default
+Name
+CC0603KRX7R9BB104
+Designator
+C1
+Symbol
+CC0603KRX7R9BB104
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+Temperature Coefficient
+X7R
+Voltage Rating
+50V
+Tolerance
+±10%
+Value
+100nF
+3D Model Title
+C0603_L1.6-W0.8-H0.8
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
+JLCPCB Part Class
+Basic Part
+Supplier Footprint
+0603
+Manufacturer Part
+CC0603KRX7R9BB104
+Manufacturer
+YAGEO(国巨)
+Supplier Part
+C14663
+LCSC Part Name
+100nF ±10% 50V
+Unique ID
+gge5
+
+*
+]
+[
+DESIGNATOR
+C2
+FOOTPRINT
+C0603
+PARTTYPE
+CC0603KRX7R9BB104
+DESCRIPTION
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+CC0603KRX7R9BB104
+PCB Layer
+Default
+Name
+CC0603KRX7R9BB104
+Designator
+C2
+Symbol
+CC0603KRX7R9BB104
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+Temperature Coefficient
+X7R
+Voltage Rating
+50V
+Tolerance
+±10%
+Value
+100nF
+3D Model Title
+C0603_L1.6-W0.8-H0.8
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
+JLCPCB Part Class
+Basic Part
+Supplier Footprint
+0603
+Manufacturer Part
+CC0603KRX7R9BB104
+Manufacturer
+YAGEO(国巨)
+Supplier Part
+C14663
+LCSC Part Name
+100nF ±10% 50V
+Unique ID
+gge6
+
+*
+]
+[
+DESIGNATOR
+H1
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+B-2100S04P-A110
+DESCRIPTION
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+B-2100S04P-A110
+PCB Layer
+Default
+Symbol
+Header-Male-2.54_1x4
+Designator
+H1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x4P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:4P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+B-2100S04P-A110
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.54mm
+Length of Mating Pin
+6mm
+Voltage Rating (Max)
+250V
+Current Rating
+3A
+Number of Pins
+4P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x4P
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/B-2100S04P-A110/125653.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+B-2100S04P-A110
+Manufacturer
+Ckmtw(灿科盟)
+Supplier Part
+C124378
+LCSC Part Name
+1x4P 间距:2.54mm 方针 直插
+Unique ID
+gge7
+
+*
+]
+(
+GND 
+J1-A1B12 TYPE-C-31-M-12-GND Passive 
+J1-B1A12 TYPE-C-31-M-12-GND Passive 
+U1-1 CH340C-GND Passive 
+R1-2 0603WAF5101T5E-2 Input   
+R2-2 0603WAF5101T5E-2 Input   
+C1-2 CC0603KRX7R9BB104-2 Passive 
+C2-2 CC0603KRX7R9BB104-2 Passive 
+H1-4 B-2100S04P-A110-4 Passive 
+)
+(
+VBUS 
+J1-A4B9 TYPE-C-31-M-12-VBUS Passive 
+J1-B4A9 TYPE-C-31-M-12-VBUS Passive 
+U1-16 CH340C-VCC Passive 
+C1-1 CC0603KRX7R9BB104-1 Passive 
+H1-1 B-2100S04P-A110-1 Passive 
+)
+(
+CC1 
+J1-A5 TYPE-C-31-M-12-CC1 Passive 
+R1-1 0603WAF5101T5E-1 Input   
+)
+(
+USB_DN 
+J1-B7 TYPE-C-31-M-12-DN2 Passive 
+J1-A7 TYPE-C-31-M-12-DN1 Passive 
+U1-6 CH340C-D- Passive 
+)
+(
+USB_DP 
+J1-A6 TYPE-C-31-M-12-DP1 Passive 
+J1-B6 TYPE-C-31-M-12-DP2 Passive 
+U1-5 CH340C-D+ Passive 
+)
+(
+CC2 
+J1-B5 TYPE-C-31-M-12-CC2 Passive 
+R2-1 0603WAF5101T5E-1 Input   
+)
+(
+TXD 
+U1-2 CH340C-TXD Passive 
+H1-2 B-2100S04P-A110-2 Passive 
+)
+(
+RXD 
+U1-3 CH340C-RXD Passive 
+H1-3 B-2100S04P-A110-3 Passive 
+)
+(
+3V3 
+U1-4 CH340C-V3 Passive 
+C2-1 CC0603KRX7R9BB104-1 Passive 
+)

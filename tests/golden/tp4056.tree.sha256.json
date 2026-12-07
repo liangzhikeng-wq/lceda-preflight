@@ -1,0 +1,14 @@
+{
+ "algo": "sha256",
+ "files": {
+  "panel/Panel1.epan2": "60dfa77e1dc18ed2fefab916ca7b39dee9a760789d9ed8a6291f80e0ff1fcc75",
+  "pcb/PCB1.epcb2": "2ae4fa34176c95aa04bb8fa179f4196b62f1c5883c568d2451c35adf844e489c",
+  "sch/Schematic1/P1.esch2": "2b471330853cf05111c0c390c657676193d8c455d0fbd83a95cab71f65e4fa22",
+  "sch/Schematic1/Schematic1.ecfg": "6a696fbac4290010ebad48fffd42d81619f17a7a2796249ebda913aae958ef72",
+  "tp4056.eprj3": "ea16504f2788dba01941bee021da1916c1afdfbf7f185bf1b414ccc10b19da8b"
+ },
+ "fixture": "tp4056",
+ "ignored": [
+  ".DS_Store"
+ ]
+}

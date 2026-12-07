@@ -1,0 +1,216 @@
+{
+  "generated_at": "2026-12-06T22:50:55-08:00",
+  "fixtures": {
+    "demo555": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "summary": {
+        "components": 24,
+        "nets": 18,
+        "pins_total": 76,
+        "pins_connected": 66
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "format validate（内层 value.ok）",
+          "status": "PASS",
+          "detail": "1 个 .esch2 通过，客户端 4.1.123"
+        },
+        {
+          "step": 2,
+          "title": "客户端 Protel2 网表（副本上取）",
+          "status": "PASS",
+          "detail": "客户端网表与 golden 一致（18 网络）"
+        },
+        {
+          "step": 3,
+          "title": "IR vs golden 网表 100% 一致",
+          "status": "PASS",
+          "detail": "网络 18/18 · 引脚 66/66（IR/golden）"
+        },
+        {
+          "step": 4,
+          "title": "离线规则检查 0 ERROR",
+          "status": "PASS",
+          "detail": "规则 13 条 → ERROR 0 · WARN 0"
+        },
+        {
+          "step": 5,
+          "title": "原工程目录 SHA256 锁",
+          "status": "PASS",
+          "detail": "验收前后不变；与锁文件一致（5 个文件）"
+        }
+      ]
+    },
+    "tp4056": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "summary": {
+        "components": 12,
+        "nets": 10,
+        "pins_total": 45,
+        "pins_connected": 35
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "format validate（内层 value.ok）",
+          "status": "PASS",
+          "detail": "1 个 .esch2 通过，客户端 4.1.123"
+        },
+        {
+          "step": 2,
+          "title": "客户端 Protel2 网表（副本上取）",
+          "status": "PASS",
+          "detail": "客户端网表与 golden 一致（10 网络）"
+        },
+        {
+          "step": 3,
+          "title": "IR vs golden 网表 100% 一致",
+          "status": "PASS",
+          "detail": "网络 10/10 · 引脚 35/35（IR/golden）"
+        },
+        {
+          "step": 4,
+          "title": "离线规则检查 0 ERROR",
+          "status": "PASS",
+          "detail": "规则 13 条 → ERROR 0 · WARN 0"
+        },
+        {
+          "step": 5,
+          "title": "原工程目录 SHA256 锁",
+          "status": "PASS",
+          "detail": "验收前后不变；与锁文件一致（5 个文件）"
+        }
+      ]
+    },
+    "ch340": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "summary": {
+        "components": 7,
+        "nets": 9,
+        "pins_total": 44,
+        "pins_connected": 29
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "format validate（内层 value.ok）",
+          "status": "PASS",
+          "detail": "1 个 .esch2 通过，客户端 4.1.123"
+        },
+        {
+          "step": 2,
+          "title": "客户端 Protel2 网表（副本上取）",
+          "status": "PASS",
+          "detail": "客户端网表与 golden 一致（9 网络）"
+        },
+        {
+          "step": 3,
+          "title": "IR vs golden 网表 100% 一致",
+          "status": "PASS",
+          "detail": "网络 9/9 · 引脚 29/29（IR/golden）"
+        },
+        {
+          "step": 4,
+          "title": "离线规则检查 0 ERROR",
+          "status": "PASS",
+          "detail": "规则 13 条 → ERROR 0 · WARN 9"
+        },
+        {
+          "step": 5,
+          "title": "原工程目录 SHA256 锁",
+          "status": "PASS",
+          "detail": "验收前后不变；与锁文件一致（6 个文件）"
+        }
+      ]
+    },
+    "esp32c3": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "summary": {
+        "components": 18,
+        "nets": 13,
+        "pins_total": 108,
+        "pins_connected": 79
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "format validate（内层 value.ok）",
+          "status": "PASS",
+          "detail": "1 个 .esch2 通过，客户端 4.1.123"
+        },
+        {
+          "step": 2,
+          "title": "客户端 Protel2 网表（副本上取）",
+          "status": "PASS",
+          "detail": "客户端网表与 golden 一致（13 网络）"
+        },
+        {
+          "step": 3,
+          "title": "IR vs golden 网表 100% 一致",
+          "status": "PASS",
+          "detail": "网络 13/13 · 引脚 79/79（IR/golden）"
+        },
+        {
+          "step": 4,
+          "title": "离线规则检查 0 ERROR",
+          "status": "PASS",
+          "detail": "规则 13 条 → ERROR 0 · WARN 8"
+        },
+        {
+          "step": 5,
+          "title": "原工程目录 SHA256 锁",
+          "status": "PASS",
+          "detail": "验收前后不变；与锁文件一致（6 个文件）"
+        }
+      ]
+    },
+    "stm32": {
+      "verdict": "PASS",
+      "exit_code": 0,
+      "summary": {
+        "components": 20,
+        "nets": 13,
+        "pins_total": 105,
+        "pins_connected": 63
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "format validate（内层 value.ok）",
+          "status": "PASS",
+          "detail": "1 个 .esch2 通过，客户端 4.1.123"
+        },
+        {
+          "step": 2,
+          "title": "客户端 Protel2 网表（副本上取）",
+          "status": "PASS",
+          "detail": "客户端网表与 golden 一致（13 网络）"
+        },
+        {
+          "step": 3,
+          "title": "IR vs golden 网表 100% 一致",
+          "status": "PASS",
+          "detail": "网络 13/13 · 引脚 63/63（IR/golden）"
+        },
+        {
+          "step": 4,
+          "title": "离线规则检查 0 ERROR",
+          "status": "PASS",
+          "detail": "规则 13 条 → ERROR 0 · WARN 32"
+        },
+        {
+          "step": 5,
+          "title": "原工程目录 SHA256 锁",
+          "status": "PASS",
+          "detail": "验收前后不变；与锁文件一致（6 个文件）"
+        }
+      ]
+    }
+  },
+  "alive_cli_sessions": 0
+}

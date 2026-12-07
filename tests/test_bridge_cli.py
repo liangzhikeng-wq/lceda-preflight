@@ -204,7 +204,7 @@ def test_offline_never_touches_client_and_writes_reports(tmp_path):
     rc, out, _e = run_cli(["check", DEMO555, "--offline", "--json", str(jp), "--report", str(mp)])
     assert rc == 0 and "离线" in out
     rep = json.loads(jp.read_text(encoding="utf8"))
-    assert rep["mode"] == "offline" and rep["summary"]["rules_run"] == 12 and rep["findings"] == []
+    assert rep["mode"] == "offline" and rep["summary"]["rules_run"] == 13 and rep["findings"] == []
     md = mp.read_text(encoding="utf8")
     assert "没有发现问题" in md and "demo555" in md
 
@@ -245,7 +245,7 @@ def test_findings_exit_1_by_default_and_fail_on_never(proj, tmp_path):
 
 def test_rules_subcommand_and_unknown_rule():
     rc, out, _e = run_cli(["rules"])
-    assert rc == 0 and out.count("依据：") == 12
+    assert rc == 0 and out.count("依据：") == 13
     with pytest.raises(SystemExit) as ei:
         cli.main(["check", DEMO555, "--offline", "--rules", "R99"], err=io.StringIO())
     assert ei.value.code == 2

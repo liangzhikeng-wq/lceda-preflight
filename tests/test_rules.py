@@ -1,4 +1,4 @@
-"""R01–R12：每条规则至少 1 个正例（该报）+ 1 个反例（不该报）。"""
+"""R01–R13：每条规则至少 1 个正例（该报）+ 1 个反例（不该报）。"""
 import os
 
 import pytest
@@ -20,8 +20,8 @@ def titles(fs):
 
 
 # ------------------------------------------------------------------ 登记表
-def test_all_twelve_rules_registered():
-    assert list(RULES) == ["R%02d" % i for i in range(1, 13)]
+def test_all_thirteen_rules_registered():
+    assert list(RULES) == ["R%02d" % i for i in range(1, 14)]
     for spec in RULES.values():
         assert spec.source and spec.name and spec.severity in ("ERROR", "WARN")
 
@@ -30,14 +30,14 @@ def test_catalog_documents_every_rule():
     text = open(os.path.join(ROOT, "docs", "RULES_CATALOG.md"), encoding="utf8").read()
     for rid, spec in RULES.items():
         assert "## %s" % rid in text, "RULES_CATALOG.md 缺少 %s" % rid
-    assert text.count("依据") >= 12 and "ERROR" in text and "WARN" in text
+    assert text.count("依据") >= 13 and "ERROR" in text and "WARN" in text
 
 
 def test_rule_crash_is_isolated(monkeypatch):
     spec = RULES["R03"]
     monkeypatch.setattr(spec, "func", lambda ir: 1 / 0)
     f, ran = run_rules(make_ir([], {}))
-    assert "R03" in ran and len(ran) == 12
+    assert "R03" in ran and len(ran) == 13
     crashed = [x for x in f if x.rule == "R03"]
     assert len(crashed) == 1 and crashed[0].severity == "WARN" and crashed[0].evidence["internal_error"]
 

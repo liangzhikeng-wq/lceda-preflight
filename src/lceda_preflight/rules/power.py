@@ -1,10 +1,10 @@
-"""R03 IC 去耦 / R04 稳压器输入输出电容 / R09 电源短路 / R10 耐压余量。"""
+"""R03 IC 去耦 / R04 稳压器输入输出电容与方向 / R09 电源短路 / R10 耐压余量。"""
 import re
 
 from .. import units
 from . import ERROR, WARN, Finding, rule
-from .helpers import (caps_to_ground, is_connector, is_ground_net, is_ground_pin_name, is_ic, is_power_net,
-                      is_power_pin_name, net_voltage, other_pin, parse_range, text_blob)
+from .helpers import (caps_to_ground, is_connector, is_ground_net, is_ground_pin_name, is_ic, is_negative_net,
+                      is_power_net, is_power_pin_name, net_voltage, other_pin, parse_range, text_blob)
 
 # ---------------------------------------------------------------- R03
 @rule("R03", "每个 IC 的电源网络上要有去耦电容", WARN,
@@ -38,10 +38,23 @@ _REG_KEYS = ("LDO", "AMS1117", "LM1117", "LM317", "LM78", "78L0", "AP2112", "ME6
 _IN_RE = re.compile(r"^(?:VIN|IN|VI|VCCIN|INPUT|\+?VIN)$", re.I)
 _OUT_RE = re.compile(r"^(?:VOUT|OUT|VO|OUTPUT|\+?VOUT)$", re.I)
 _SW_RE = re.compile(r"^(?:SW|LX|PH|SWITCH)\d*$", re.I)
+# 电荷泵（TPS60150 / ICL7660 / MAX1044 …）没有 SW/LX 脚，外形和 LDO 一样是 IN/OUT/GND，但它能升压、能出负压，
+# 不归这条规则。认飞跨电容脚：CP+ CP- / C+ C- / C1+ C1- / CAP+ CAP- / FLY+ / CFLY1 / CPP CPN（减号兼容 − U+2212）。
+_FLY_PIN_RE = re.compile(r"^(?:C(?:P|AP|F|FLY)?\d*[+\-−]|C?FLY\d*[+\-−PN]?|CP[PN]\d*|C\d+[PN])$", re.I)
+_NOT_LINEAR_KEYS = ("CHARGE PUMP", "CHARGE-PUMP", "CHARGEPUMP", "SWITCHED CAP", "SWITCHED-CAP", "电荷泵", "充电泵",
+                    "倍压", "TPS601", "TPS602", "TPS603", "TPS604", "ICL7660", "MAX1044", "LTC1044", "TC7660",
+                    "LM2662", "LM2663", "LM2776", "BOOST", "STEP-UP", "STEP UP", "升压")
+
+
+def _is_charge_pump_or_boost(c):
+    if any(_FLY_PIN_RE.match(p.name or "") for p in c.pins):
+        return True
+    blob = text_blob(c)
+    return any(k in blob for k in _NOT_LINEAR_KEYS)
 
 
 def _is_linear_regulator(c):
-    if not is_ic(c) or any(_SW_RE.match(p.name) for p in c.pins):
+    if not is_ic(c) or any(_SW_RE.match(p.name) for p in c.pins) or _is_charge_pump_or_boost(c):
         return False
     names = [p.name for p in c.pins]
     keyed = any(k in text_blob(c) for k in _REG_KEYS)
@@ -51,6 +64,30 @@ def _is_linear_regulator(c):
     if keyed and has_out:                       # 型号/描述点名是 LDO，且有输出脚
         return True
     return has_in and has_out and has_gnd and len(c.pins) <= 6   # 否则只认典型 3–6 脚 IN/OUT/GND 形状
+
+
+def _reg_direction(c):
+    """LDO 输出网电压高于输入网 → [Finding]。只在两边电压都能从网名读出来时判。
+    ERROR 只给型号/描述点名是 LDO 的；只凭 IN/OUT/GND 外形认出来的（可能是没写描述的电荷泵/升压模块）降为 WARN。"""
+    out = []
+    keyed = any(k in text_blob(c) for k in _REG_KEYS)
+    ins = [p for p in c.pins if _IN_RE.match(p.name) and p.net]
+    outs = [p for p in c.pins if _OUT_RE.match(p.name) and p.net]
+    for pi in ins:
+        for po in outs:
+            if pi.net == po.net or is_negative_net(pi.net) or is_negative_net(po.net):
+                continue                               # 负压（-5V / SYS_-5V）：net_voltage 只有幅值，比不了高低，不判
+            vi, vo = net_voltage(pi.net), net_voltage(po.net)
+            if not vi or not vo or vo[0] <= vi[0] + 0.05:
+                continue
+            sev = ERROR if (keyed and vi[1] and vo[1]) else WARN  # 含 VBUS/VBAT 估值、或型号认不出，只给 WARN
+            out.append(Finding("R04", sev, "稳压器 %s 输入输出可能接反" % c.ref,
+                               "%s 的输入脚 %s 在 %s（%s%gV），输出脚 %s 在 %s（%s%gV）。线性稳压器只能降压，输出不可能高于输入。"
+                               % (c.ref, pi.name, pi.net, "" if vi[1] else "约 ", vi[0],
+                                  po.name, po.net, "" if vo[1] else "约 ", vo[0]),
+                               refs=[c.ref], nets=[pi.net, po.net],
+                               suggestion="核对 %s 的 VIN/VOUT 引脚，把两根线对调。" % c.ref))
+    return out
 
 
 @rule("R04", "线性稳压器输入、输出各需一颗对地电容", ERROR,
@@ -84,6 +121,7 @@ def r04_regulator_caps(ir):
                                        "%s 的%s网络 %s 最大对地电容只有 %s，低于 1µF 的常见下限。"
                                        % (c.ref, label, p.net, "%.3gµF" % (max(parsed) * 1e6)),
                                        refs=[c.ref] + [cc.ref for cc, _ in caps], nets=[p.net]))
+        out.extend(_reg_direction(c))
     return out
 
 
@@ -127,7 +165,7 @@ def r09_rail_short(ir):
                 continue
             if is_ground_pin_name(p.name):
                 gd.add((ref, p.name))
-            elif is_power_pin_name(p.name) and not is_connector(c) and re.match(r"^(VCC|VDD|VBAT|VIN|VBUS)", p.name, re.I):
+            elif is_power_pin_name(p.name) and not is_connector(c) and re.match(r"^(VCC|VDD|AVDD|DVDD|VBAT|VIN|VBUS|VSYS|3V3|5V)", p.name, re.I):
                 pw.add((ref, p.name))
         if pw and gd:
             out.append(Finding("R09", ERROR, "网络 %s 上同时有电源脚和地脚" % net.name,
@@ -145,6 +183,8 @@ def r09_rail_short(ir):
 
 # ---------------------------------------------------------------- R10
 _RATING_KEYS = ("Voltage Rating", "Voltage-Supply(Max)")
+# BAT（充电芯片的电池端）、V3（CH340 内部 3.3V 稳压输出）不是「供电输入脚」，不拿芯片供电范围去卡它们
+_NOT_SUPPLY_INPUT_RE = re.compile(r"^(?:BAT|V3)$", re.I)
 
 
 @rule("R10", "器件额定电压要有余量", ERROR,
@@ -178,7 +218,7 @@ def r10_voltage_margin(ir):
             rng = parse_range(c.props.get("Voltage - Supply") or c.props.get("Voltage-Supply"))
             if rng:
                 for p in c.pins:
-                    if p.net and is_power_pin_name(p.name):
+                    if p.net and is_power_pin_name(p.name) and not _NOT_SUPPLY_INPUT_RE.match(p.name):
                         nv = net_voltage(p.net)
                         if nv and nv[1] and nv[0] > rng[1]:
                             out.append(Finding("R10", ERROR, "%s 供电电压超过上限" % c.ref,

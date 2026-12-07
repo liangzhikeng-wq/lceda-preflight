@@ -1,5 +1,6 @@
 """R05 LED 限流 / R06 I²C 上拉 / R07 MCU 复位与启动脚 / R08 悬空与单端网络 / R11 晶振负载电容。"""
 import re
+from fractions import Fraction
 
 from .. import units
 from . import ERROR, WARN, Finding, rule
@@ -27,10 +28,10 @@ def r05_led_resistor(ir):
             continue
         sides = []
         for p in c.pins:
-            rs = [(r, rp, op) for r, rp, op in resistors_on_net(ir, p.net)] if p.net else []
+            is_rail = bool(p.net) and (is_ground_net(p.net) or is_power_net(p.net))
+            rs = resistors_on_net(ir, p.net) if (p.net and not is_rail) else []   # 电源/地网上的电阻不算串联
             has_active = any(oc.prefix in ("U", "IC", "Q") for oc, _ in peers(ir, c, p))
-            sides.append({"pin": p, "rail": bool(p.net) and (is_ground_net(p.net) or is_power_net(p.net)),
-                          "res": rs, "active": has_active})
+            sides.append({"pin": p, "rail": is_rail, "res": rs, "active": has_active})
         if any(s["pin"].net is None for s in sides):
             continue                  # 悬空归 R08
         if all(s["rail"] for s in sides):
@@ -117,6 +118,59 @@ _RST_RE = re.compile(r"^(?:EN|CHIP_PU|CHIP_EN|RST|NRST|RESET|NRESET|XRST|RSTN|RS
 _BOOT0_RE = re.compile(r"^BOOT0$", re.I)
 _IO0_RE = re.compile(r"^(?:IO0|GPIO0|GPIO_0)$", re.I)
 _GPIO_RE = re.compile(r"^(?:P[A-K]\d+|GPIO\d+|IO\d+|PB?\d+_\d+)$", re.I)
+# v0.2 补丁⑦：「接死」检查。纯 RST/RESET 不在低有效名单里（51 内核高有效复位的标准接法就是 10k 下拉）
+_RST_ACTIVE_LOW_RE = re.compile(r"^(?:EN|CHIP_PU|CHIP_EN|NRST|NRESET|XRST|RSTN|RST_N|RESETN)$", re.I)
+_IO9_RE = re.compile(r"^(?:IO9|GPIO9|GPIO_9)$", re.I)
+_ESP_KEYS = ("ESP32", "ESP8266", "ESP-")
+_ESP_NO_IO0_KEYS = ("ESP32-C", "ESP32C", "ESP32-H", "ESP32H", "ESP-C")     # 这些系列 GPIO0 不是启动脚
+_ESP_C3_KEYS = ("ESP32-C3", "ESP32C3", "ESP-C3", "ESP8685")
+_SWITCH_PREFIXES = ("SW", "S", "K", "KEY", "BTN", "PB")
+PULL_MAX_OHMS = 100_000
+# 「永久拉低」ERROR 只认强下拉（并联后 ≤10kΩ）或直接接地。理由：很多 MCU 的 NRST 自带内部上拉
+# （STM32F103 手册 §5.3.14：R_PU 30–50kΩ，V_IH(NRST) 最低 2V）。外部 ≤10k 时，就算内部上拉取最强的 30k，
+# 脚上也只有 VDD×10/(10+30)≈0.83V@3.3V，远低于 2V，确实起不来；外部 100k 时是 2.2–2.54V，已高于 2V，
+# 芯片能跑，不能说「永久拉低」。10k–100k 之间取决于具体芯片，只给 WARN。
+STRONG_PULLDOWN_MAX_OHMS = 10_000
+
+
+def _parallel_ohms(resistors):
+    """几颗下拉并联后的阻值（精确分数 Fraction，避免浮点误差把正好 10k/100k 的并联值算偏）；有 0Ω 就是 0。"""
+    vals = [units.ohms_exact(r.value) for r in resistors]   # 从字符串直接解析成分数，全程不经过 float
+    if not vals or any(v is None for v in vals):
+        return None
+    if any(v <= 0 for v in vals):
+        return Fraction(0)
+    return 1 / sum(1 / v for v in vals)
+
+
+def _pull_state(ir, comp, pin):
+    """引脚所在网的上下拉情况。passive_only=False 表示网上有「可能驱动它」或「拿不准」的东西，调用方应不报。"""
+    s = {"gnd": is_ground_net(pin.net), "pwr": is_power_net(pin.net),
+         "downs": [], "ups": [], "switch": False, "passive_only": True}
+    for oc, op in peers(ir, comp, pin):
+        if oc.prefix == "R" and len(oc.pins) == 2:
+            far = other_pin(oc, op)
+            if far is None or not far.net:
+                continue                                   # 电阻另一头悬空：等于没接
+            if far.net == pin.net:
+                continue                                   # 电阻两脚同网（被短路）：不起作用，R09 另报
+            v = units.ohms_exact(oc.value)
+            if is_ground_net(far.net):
+                if v is not None and v >= 0:
+                    s["downs"].append(oc)                  # 读得出阻值的都算进并联（含 >100k）；强弱由调用方按并联值判
+                # 阻值读不出（NC/未装）：最多提供 0 电导，不可能把已有下拉抬高，直接忽略；
+                # 全都读不出时 downs 为空，调用方自然不报
+            elif is_power_net(far.net):
+                s["ups"].append(oc)
+            else:
+                s["passive_only"] = False                  # 电阻通向别的信号网：可能被驱动
+        elif oc.prefix == "C":
+            continue
+        elif oc.prefix in _SWITCH_PREFIXES:
+            s["switch"] = True
+        else:
+            s["passive_only"] = False                      # 芯片/三极管/连接器/跳线：可能有人驱动
+    return s
 
 
 def _is_mcu(c):
@@ -136,12 +190,18 @@ def r07_mcu_control(ir):
     for c in ir.components.values():
         if not _is_mcu(c):
             continue
+        blob = text_blob(c)
+        esp_io0 = any(k in blob for k in _ESP_KEYS) and not any(k in blob for k in _ESP_NO_IO0_KEYS)
+        is_c3 = any(k in blob for k in _ESP_C3_KEYS)
         for p in c.pins:
             kind = ("rst" if _RST_RE.match(p.name) else "boot0" if _BOOT0_RE.match(p.name)
-                    else "io0" if _IO0_RE.match(p.name) and "ESP" in text_blob(c) else None)
+                    else "io0" if _IO0_RE.match(p.name) and esp_io0
+                    else "io9" if _IO9_RE.match(p.name) and is_c3 else None)
             if not kind:
                 continue
             if is_floating(ir, p):
+                if kind == "io9":
+                    continue              # C3 的 IO9 悬空不报（芯片内部有弱上拉）
                 sev = WARN if kind == "io0" else ERROR
                 what = {"rst": "复位/使能", "boot0": "BOOT0 启动选择", "io0": "GPIO0 启动配置"}[kind]
                 out.append(Finding("R07", sev, "%s %s 脚悬空" % (c.ref, p.name),
@@ -150,6 +210,40 @@ def r07_mcu_control(ir):
                                    suggestion={"rst": "EN/RST 加 10kΩ 上拉到电源，并按需并 100nF–1µF 电容到地和复位按键。",
                                                "boot0": "BOOT0 通过 10kΩ 下拉到 GND（正常从 Flash 启动），需要下载时再拉高。",
                                                "io0": "GPIO0 上拉到 3V3 并留下载按键接地。"}[kind]))
+                continue
+            st = _pull_state(ir, c, p)
+            # 先把所有已知下拉并联，再看强弱：并联后 >100kΩ 的不算「拉低」（保持静默）；
+            # 不能让一颗额外的大电阻（如 10k || 1M）把确定的强下拉屏蔽掉。
+            rdown = None if st["gnd"] else _parallel_ohms(st["downs"])
+            stuck_low = st["gnd"] or bool(st["downs"] and not st["ups"] and st["passive_only"]
+                                          and rdown is not None and rdown <= PULL_MAX_OHMS)
+            if kind == "rst" and _RST_ACTIVE_LOW_RE.match(p.name) and stuck_low:
+                if st["gnd"] or (rdown is not None and rdown <= STRONG_PULLDOWN_MAX_OHMS):
+                    via = "直接接地" if st["gnd"] else "只经 %s 强下拉到地、没有上拉" % "、".join(r.ref for r in st["downs"])
+                    out.append(Finding("R07", ERROR, "%s %s 脚被永久拉低" % (c.ref, p.name),
+                                       "MCU %s 的 %s 脚%s，芯片会一直处于复位/未使能状态，永远不启动。" % (c.ref, p.name, via),
+                                       refs=[c.ref] + [r.ref for r in st["downs"]], nets=[p.net],
+                                       suggestion="%s 应经 10kΩ 上拉到电源；到地的只能是电容或复位按键。" % p.name))
+                else:                     # 10k–100k 弱下拉：有内部上拉的芯片照样能启动，只提醒
+                    out.append(Finding("R07", WARN, "%s %s 脚只有弱下拉、没有上拉" % (c.ref, p.name),
+                                       "MCU %s 的 %s 脚只经 %s 下拉到地、没有外部上拉。能不能启动全看芯片内部上拉强弱"
+                                       "（有的芯片没有内部上拉），电平余量很小。"
+                                       % (c.ref, p.name, "、".join(r.ref for r in st["downs"])),
+                                       refs=[c.ref] + [r.ref for r in st["downs"]], nets=[p.net],
+                                       suggestion="%s 加 10kΩ 上拉到电源；不需要的下拉去掉。" % p.name))
+                continue
+            if kind == "boot0" and (st["pwr"] or (st["ups"] and not st["downs"] and st["passive_only"]
+                                                  and not st["switch"])):
+                out.append(Finding("R07", WARN, "%s BOOT0 被固定拉高" % c.ref,
+                                   "MCU %s 的 BOOT0 固定为高电平，且没有下拉、跳线或按键，每次上电都会进系统 Bootloader 而不运行用户程序。" % c.ref,
+                                   refs=[c.ref] + [r.ref for r in st["ups"]], nets=[p.net],
+                                   suggestion="BOOT0 默认经 10kΩ 下拉到 GND，需要下载时再用跳线/按键拉高。"))
+                continue
+            if kind == "io9" and stuck_low:
+                out.append(Finding("R07", WARN, "%s %s 上电为低" % (c.ref, p.name),
+                                   "ESP32-C3 %s 的 %s 是启动配置脚，上电时为低会进下载模式而不是正常启动。" % (c.ref, p.name),
+                                   refs=[c.ref] + [r.ref for r in st["downs"]], nets=[p.net],
+                                   suggestion="%s 上拉到 3V3，另接下载按键到 GND。" % p.name))
                 continue
             if kind == "rst":
                 others = peers(ir, c, p)

@@ -1,0 +1,2854 @@
+{
+ "schema_version": 1,
+ "source": "yaopu-agent-os-snappy-falcon.md §3；5 套真机参考工程完整 70 题（G1）",
+ "scope": "g1",
+ "note": "G1 完整 70 题库（D14+T11+C14+E15+S16）。D 组 14 题于规则补丁前冻结；T/C/E/S 组 56 题在四套参考工程真机建齐后补全冻结（items.lock 如实标记 frozen_after_patch）。",
+ "fixtures": {
+  "demo555": "fixtures/demo555/demo555.eprj3",
+  "tp4056": "fixtures/tp4056/tp4056.eprj3",
+  "ch340": "fixtures/ch340/ch340.eprj3",
+  "esp32c3": "fixtures/esp32c3/esp32c3.eprj3",
+  "stm32": "fixtures/stm32/stm32.eprj3"
+ },
+ "items": [
+  {
+   "id": "D01",
+   "fixture": "demo555",
+   "title": "CC1 下拉电阻阻值改成 10k",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "10kΩ"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R1"
+    ],
+    "title_contains": "不是 5.1kΩ"
+   },
+   "touch": [
+    "R1#Value"
+   ],
+   "neighbor": {
+    "title": "改成 5.11k（在 ±20% 内）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "5.11kΩ"
+     }
+    ],
+    "touch": [
+     "R1#Value"
+    ]
+   }
+  },
+  {
+   "id": "D02",
+   "fixture": "demo555",
+   "title": "CC1 下拉电阻接地脚断开",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "R1.2"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "CC1"
+    ]
+   },
+   "touch": [
+    "R1.2"
+   ],
+   "neighbor": {
+    "title": "只改 R1 的无关属性",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R1",
+      "key": "Remark",
+      "value": "x"
+     }
+    ],
+    "touch": [
+     "R1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "D03",
+   "fixture": "demo555",
+   "title": "CC2 引脚错接到 CC1（两脚短在一起）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "J1.B5",
+     "net": "CC1"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "J1"
+    ]
+   },
+   "touch": [
+    "J1.B5"
+   ],
+   "neighbor": {
+    "title": "CC2 网改名为 CC_B（两端一起改）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "J1.B5",
+      "net": "CC_B"
+     },
+     {
+      "op": "NETSET",
+      "pin": "R2.1",
+      "net": "CC_B"
+     }
+    ],
+    "touch": [
+     "J1.B5",
+     "R2.1"
+    ]
+   }
+  },
+  {
+   "id": "D04",
+   "fixture": "demo555",
+   "title": "删掉 CC2 下拉电阻",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "R2",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "J1"
+    ]
+   },
+   "touch": [
+    "-R2",
+    "R2.1",
+    "R2.2"
+   ],
+   "neighbor": {
+    "title": "R2 换成 5K1 写法",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R2",
+      "value": "5K1"
+     }
+    ],
+    "touch": [
+     "R2#Value"
+    ]
+   }
+  },
+  {
+   "id": "D05",
+   "star": true,
+   "fixture": "demo555",
+   "title": "CC2 下拉电阻远端错接到 VBUS",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "R2.2",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R2"
+    ],
+    "title_contains": "电源"
+   },
+   "touch": [
+    "R2.2"
+   ],
+   "neighbor": {
+    "title": "两只电阻都换成 56k 且都接 VBUS（合法供电口）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "56kΩ"
+     },
+     {
+      "op": "VAL",
+      "ref": "R2",
+      "value": "56kΩ"
+     },
+     {
+      "op": "NETSET",
+      "pin": "R1.2",
+      "net": "VBUS"
+     },
+     {
+      "op": "NETSET",
+      "pin": "R2.2",
+      "net": "VBUS"
+     }
+    ],
+    "touch": [
+     "R1#Value",
+     "R2#Value",
+     "R1.2",
+     "R2.2"
+    ]
+   }
+  },
+  {
+   "id": "D06",
+   "fixture": "demo555",
+   "title": "删掉 D1 的限流电阻，LED 两端直接跨电源和地",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": {
+      "select": "series_resistor_of_led",
+      "led": "D1"
+     },
+     "with_stubs": true
+    },
+    {
+     "op": "NETSET",
+     "pin": {
+      "select": "led_signal_pin",
+      "led": "D1"
+     },
+     "net": "VBUS"
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.2",
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R05",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "D1"
+    ]
+   },
+   "touch": [
+    "-R?",
+    "D1.?",
+    "D1.2"
+   ],
+   "note": "规格书原写法只删电阻、把 D1.1 接 VBUS；但 demo555 里 D1.2 接的是芯片 CHRG 脚不是地，造不出题面说的「两端直接跨电源和地」。所以多一步把 D1.2 改接 GND，让故障和题面一致。",
+   "neighbor": {
+    "title": "限流电阻改成 2.2k",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": {
+       "select": "series_resistor_of_led",
+       "led": "D1"
+      },
+      "value": "2.2kΩ"
+     }
+    ],
+    "touch": [
+     "R?#Value"
+    ]
+   }
+  },
+  {
+   "id": "D07",
+   "fixture": "demo555",
+   "title": "U1 的 GND 脚错接到 VBUS",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.3",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.3"
+   ],
+   "neighbor": {
+    "title": "GND 脚所在线改名 AGND（仍是地）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.3",
+      "net": "AGND"
+     }
+    ],
+    "touch": [
+     "U1.3"
+    ]
+   }
+  },
+  {
+   "id": "D08",
+   "fixture": "demo555",
+   "title": "VBAT 线上多挂一个 GND 标签",
+   "ops": [
+    {
+     "op": "ALIAS",
+     "pin": {
+      "select": "any_pin_on_net",
+      "net": "VBAT"
+     },
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "VBAT",
+     "GND"
+    ]
+   },
+   "touch": [
+    "*net:VBAT",
+    "*net:GND"
+   ],
+   "neighbor": {
+    "title": "多挂一个同名 VBAT 标签",
+    "ops": [
+     {
+      "op": "ALIAS",
+      "pin": {
+       "select": "any_pin_on_net",
+       "net": "VBAT"
+      },
+      "net": "VBAT"
+     }
+    ],
+    "touch": []
+   }
+  },
+  {
+   "id": "D09",
+   "fixture": "demo555",
+   "title": "U1 电源脚接到 12V",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.4",
+     "net": "12V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.4"
+   ],
+   "neighbor": {
+    "title": "接到 5V",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.4",
+      "net": "5V"
+     }
+    ],
+    "touch": [
+     "U1.4"
+    ]
+   }
+  },
+  {
+   "id": "D10",
+   "fixture": "demo555",
+   "title": "C5 耐压改成 3V",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "C5",
+     "key": "Voltage Rating",
+     "value": "3V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "WARN",
+    "refs_any": [
+     "C5"
+    ]
+   },
+   "touch": [
+    "C5#Voltage Rating"
+   ],
+   "neighbor": {
+    "title": "耐压改成 16V",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "C5",
+      "key": "Voltage Rating",
+      "value": "16V"
+     }
+    ],
+    "touch": [
+     "C5#Voltage Rating"
+    ]
+   }
+  },
+  {
+   "id": "D11",
+   "fixture": "demo555",
+   "title": "U2 的 6 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U2.6"
+    }
+   ],
+   "expect": {
+    "rule": "R08",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U2"
+    ],
+    "title_contains": "引脚 6"
+   },
+   "touch": [
+    "U2.6"
+   ],
+   "neighbor": {
+    "title": "只改 U2 的备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U2",
+      "key": "Remark",
+      "value": "x"
+     }
+    ],
+    "touch": [
+     "U2#Remark"
+    ]
+   }
+  },
+  {
+   "id": "D12",
+   "fixture": "demo555",
+   "title": "C2 封装清空",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "C2",
+     "key": "Footprint",
+     "value": ""
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "C2"
+    ]
+   },
+   "touch": [
+    "C2#Footprint"
+   ],
+   "neighbor": {
+    "title": "封装换成另一个合法名字",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "C2",
+      "key": "Footprint",
+      "value": "C0603"
+     }
+    ],
+    "touch": [
+     "C2#Footprint"
+    ]
+   }
+  },
+  {
+   "id": "D13",
+   "fixture": "demo555",
+   "title": "R3 料号写成小写 c22765",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "R3",
+     "key": "Supplier Part",
+     "value": "c22765"
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "WARN",
+    "refs_any": [
+     "R3"
+    ]
+   },
+   "touch": [
+    "R3#Supplier Part"
+   ],
+   "neighbor": {
+    "title": "料号换成另一个合法编号 C25804",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R3",
+      "key": "Supplier Part",
+      "value": "C25804"
+     }
+    ],
+    "touch": [
+     "R3#Supplier Part"
+    ]
+   },
+   "note": "规格书原近邻是写成 C22765，但 R3 原本就是 C22765，注入等于没改（护栏判 INVALID），所以换成另一个合法编号。"
+  },
+  {
+   "id": "D14",
+   "fixture": "demo555",
+   "title": "删掉 U1 电源脚的去耦电容",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": {
+      "select": "cap_on_pin",
+      "pin": "U1.4"
+     },
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "-C?"
+   ],
+   "neighbor": {
+    "title": "去耦电容从 100nF 换成 1µF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": {
+       "select": "cap_on_pin",
+       "pin": "U1.4"
+      },
+      "value": "1uF"
+     }
+    ],
+    "touch": [
+     "C?#Value"
+    ]
+   }
+  },
+  {
+   "id": "T01",
+   "star": true,
+   "fixture": "tp4056",
+   "title": "删掉 TP4056 BAT 脚 10µF 去耦电容",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C2",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "VBAT"
+    ]
+   },
+   "touch": [
+    "-C2",
+    "C2.1",
+    "C2.2"
+   ],
+   "neighbor": {
+    "title": "C2 换成 1µF（仍在 1nF–100µF）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C2",
+      "value": "1uF"
+     }
+    ],
+    "touch": [
+     "C2#Value"
+    ]
+   }
+  },
+  {
+   "id": "T02",
+   "fixture": "tp4056",
+   "title": "删掉 TP4056 VCC 脚 10µF 去耦电容",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C1",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "VBUS"
+    ]
+   },
+   "touch": [
+    "-C1",
+    "C1.1",
+    "C1.2"
+   ],
+   "neighbor": {
+    "title": "C1 换成 100nF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C1",
+      "value": "100nF"
+     }
+    ],
+    "touch": [
+     "C1#Value"
+    ]
+   }
+  },
+  {
+   "id": "T03",
+   "fixture": "tp4056",
+   "title": "CC1 下拉电阻阻值改成 10k",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "10kΩ"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R1"
+    ],
+    "title_contains": "不是 5.1kΩ"
+   },
+   "touch": [
+    "R1#Value"
+   ],
+   "neighbor": {
+    "title": "改成 5.11k（±1% 内）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "5.11kΩ"
+     }
+    ],
+    "touch": [
+     "R1#Value"
+    ]
+   }
+  },
+  {
+   "id": "T04",
+   "fixture": "tp4056",
+   "title": "CC2 下拉电阻接地脚断开",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "R2.2"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "CC2"
+    ]
+   },
+   "touch": [
+    "R2.2"
+   ],
+   "neighbor": {
+    "title": "只改 R2 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R2",
+      "key": "Remark",
+      "value": "ok"
+     }
+    ],
+    "touch": [
+     "R2#Remark"
+    ]
+   }
+  },
+  {
+   "id": "T05",
+   "fixture": "tp4056",
+   "title": "删掉 CHRG LED 限流电阻，D1 两端直连电源和地",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "R4",
+     "with_stubs": true
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.1",
+     "net": "VBUS"
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.2",
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R05",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "D1"
+    ]
+   },
+   "touch": [
+    "-R4",
+    "R4.1",
+    "R4.2",
+    "D1.1",
+    "D1.2"
+   ],
+   "neighbor": {
+    "title": "限流电阻改成 470Ω",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R4",
+      "value": "470Ω"
+     }
+    ],
+    "touch": [
+     "R4#Value"
+    ]
+   },
+   "note": "原蓝图仅删电阻并将阳极接电源，但 D1 阴极接芯片 CHRG 脚而非 GND，仅触发 R05 WARN；同 D06 一并把 D1.2 改接 GND，使故障与「两端直连电源和地」的 ERROR 预期一致。"
+  },
+  {
+   "id": "T06",
+   "star": true,
+   "fixture": "tp4056",
+   "title": "D1 无限流电阻（阳极直连 VBUS、阴极接 CHRG），同时 VBUS 另挂干扰电阻 R99 到地",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "R4",
+     "with_stubs": true
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.1",
+     "net": "VBUS"
+    },
+    {
+     "op": "CLONE",
+     "ref": "R5",
+     "new_ref": "R99",
+     "dx": 500,
+     "dy": -200,
+     "nets": {
+      "1": "VBUS",
+      "2": "GND"
+     }
+    }
+   ],
+   "expect": {
+    "rule": "R05",
+    "min_severity": "WARN",
+    "refs_any": [
+     "D1"
+    ]
+   },
+   "touch": [
+    "-R4",
+    "R4.1",
+    "R4.2",
+    "D1.1",
+    "+R99"
+   ],
+   "neighbor": {
+    "title": "限流电阻仍在串联路径上且改为 680Ω",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R4",
+      "value": "680Ω"
+     }
+    ],
+    "touch": [
+     "R4#Value"
+    ]
+   },
+   "note": "保留 D1.2 在芯片 CHRG 脚，在 VBUS 挂干扰电阻 R99：v0.1.0 将电源轨电阻误认作 LED 限流电阻导致完全漏报（0 WARN/0 ERROR），v0.2.0 排除电源轨电阻后检出 R05 WARN（芯片驱动端场景按规则语义为 WARN）。"
+  },
+  {
+   "id": "T07",
+   "fixture": "tp4056",
+   "title": "TP4056 VCC 脚接到 12V 超压",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.4",
+     "net": "12V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.4"
+   ],
+   "neighbor": {
+    "title": "VCC 接到 5V（在 4V~8V 范围内）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.4",
+      "net": "5V"
+     }
+    ],
+    "touch": [
+     "U1.4"
+    ]
+   }
+  },
+  {
+   "id": "T08",
+   "fixture": "tp4056",
+   "title": "TP4056 GND 脚错接到 VBUS",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.3",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.3"
+   ],
+   "neighbor": {
+    "title": "GND 脚改接 AGND（仍是地）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.3",
+      "net": "AGND"
+     }
+    ],
+    "touch": [
+     "U1.3"
+    ]
+   }
+  },
+  {
+   "id": "T09",
+   "fixture": "tp4056",
+   "title": "PROG 电阻料号清空",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "R3",
+     "key": "Supplier Part",
+     "value": ""
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "WARN",
+    "refs_any": [
+     "R3"
+    ]
+   },
+   "touch": [
+    "R3#Supplier Part"
+   ],
+   "neighbor": {
+    "title": "料号换成另一合法料号 C25804",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R3",
+      "key": "Supplier Part",
+      "value": "C25804"
+     }
+    ],
+    "touch": [
+     "R3#Supplier Part"
+    ]
+   }
+  },
+  {
+   "id": "T10",
+   "fixture": "tp4056",
+   "title": "TP4056 CE 脚悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U1.8"
+    }
+   ],
+   "expect": {
+    "rule": "R08",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "title_contains": "引脚 8"
+   },
+   "touch": [
+    "U1.8"
+   ],
+   "neighbor": {
+    "title": "只改 U1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Remark",
+      "value": "ce_ok"
+     }
+    ],
+    "touch": [
+     "U1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "T11",
+   "fixture": "tp4056",
+   "title": "BAT 电容 C2 耐压改成 3V（低于 VBAT 估算 4.2V）",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "C2",
+     "key": "Voltage Rating",
+     "value": "3V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "WARN",
+    "refs_any": [
+     "C2"
+    ]
+   },
+   "touch": [
+    "C2#Voltage Rating"
+   ],
+   "neighbor": {
+    "title": "耐压改成 16V",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "C2",
+      "key": "Voltage Rating",
+      "value": "16V"
+     }
+    ],
+    "touch": [
+     "C2#Voltage Rating"
+    ]
+   }
+  },
+  {
+   "id": "C01",
+   "fixture": "ch340",
+   "title": "CC1 下拉电阻阻值改成 22k",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "22kΩ"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R1"
+    ],
+    "title_contains": "不是 5.1kΩ"
+   },
+   "touch": [
+    "R1#Value"
+   ],
+   "neighbor": {
+    "title": "改成 5.11k",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "5.11kΩ"
+     }
+    ],
+    "touch": [
+     "R1#Value"
+    ]
+   }
+  },
+  {
+   "id": "C02",
+   "fixture": "ch340",
+   "title": "CC1 下拉电阻接地脚断开",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "R1.2"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "CC1"
+    ]
+   },
+   "touch": [
+    "R1.2"
+   ],
+   "neighbor": {
+    "title": "只改 R1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R1",
+      "key": "Remark",
+      "value": "ok"
+     }
+    ],
+    "touch": [
+     "R1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "C03",
+   "star": true,
+   "fixture": "ch340",
+   "title": "CC2 下拉电阻远端错接到 VBUS",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "R2.2",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R2"
+    ],
+    "title_contains": "电源"
+   },
+   "touch": [
+    "R2.2"
+   ],
+   "neighbor": {
+    "title": "两只电阻均换 56k 接 VBUS（合法供电口）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "56kΩ"
+     },
+     {
+      "op": "VAL",
+      "ref": "R2",
+      "value": "56kΩ"
+     },
+     {
+      "op": "NETSET",
+      "pin": "R1.2",
+      "net": "VBUS"
+     },
+     {
+      "op": "NETSET",
+      "pin": "R2.2",
+      "net": "VBUS"
+     }
+    ],
+    "touch": [
+     "R1#Value",
+     "R2#Value",
+     "R1.2",
+     "R2.2"
+    ]
+   }
+  },
+  {
+   "id": "C04",
+   "fixture": "ch340",
+   "title": "Type-C D− 两面全断，仅留 D+",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "J1.A7"
+    },
+    {
+     "op": "CUT",
+     "pin": "J1.B7"
+    }
+   ],
+   "expect": {
+    "rule": "R02",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "J1"
+    ]
+   },
+   "touch": [
+    "J1.A7",
+    "J1.B7"
+   ],
+   "neighbor": {
+    "title": "D− 三端同步改名 DN_SIG",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "J1.A7",
+      "net": "DN_SIG"
+     },
+     {
+      "op": "NETSET",
+      "pin": "J1.B7",
+      "net": "DN_SIG"
+     },
+     {
+      "op": "NETSET",
+      "pin": "U1.6",
+      "net": "DN_SIG"
+     }
+    ],
+    "touch": [
+     "J1.A7",
+     "J1.B7",
+     "U1.6"
+    ]
+   }
+  },
+  {
+   "id": "C05",
+   "fixture": "ch340",
+   "title": "CH340C D− 脚短接到 USB_DP（D+/D− 同网）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.6",
+     "net": "USB_DP"
+    }
+   ],
+   "expect": {
+    "rule": "R02",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.6"
+   ],
+   "neighbor": {
+    "title": "只改 U1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Remark",
+      "value": "usb_ok"
+     }
+    ],
+    "touch": [
+     "U1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "C06",
+   "star": true,
+   "fixture": "ch340",
+   "title": "CH340C D+ 与 D− 极性交叉反接",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.5",
+     "net": "USB_DN"
+    },
+    {
+     "op": "NETSET",
+     "pin": "U1.6",
+     "net": "USB_DP"
+    }
+   ],
+   "expect": {
+    "rule": "R02",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "J1",
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.5",
+    "U1.6"
+   ],
+   "neighbor": {
+    "title": "D+ 整条网络同步改名 DP_SIG（极性不变）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "J1.A6",
+      "net": "DP_SIG"
+     },
+     {
+      "op": "NETSET",
+      "pin": "J1.B6",
+      "net": "DP_SIG"
+     },
+     {
+      "op": "NETSET",
+      "pin": "U1.5",
+      "net": "DP_SIG"
+     }
+    ],
+    "touch": [
+     "J1.A6",
+     "J1.B6",
+     "U1.5"
+    ]
+   }
+  },
+  {
+   "id": "C07",
+   "fixture": "ch340",
+   "title": "Type-C D+ 只接一面（B6 断开）",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "J1.B6"
+    }
+   ],
+   "expect": {
+    "rule": "R02",
+    "min_severity": "WARN",
+    "refs_any": [
+     "J1"
+    ]
+   },
+   "touch": [
+    "J1.B6"
+   ],
+   "neighbor": {
+    "title": "只改 J1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "J1",
+      "key": "Remark",
+      "value": "dp_ok"
+     }
+    ],
+    "touch": [
+     "J1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "C08",
+   "fixture": "ch340",
+   "title": "删掉 CH340C VCC 去耦电容 C1",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C1",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "VBUS"
+    ]
+   },
+   "touch": [
+    "-C1",
+    "C1.1",
+    "C1.2"
+   ],
+   "neighbor": {
+    "title": "C1 换成 1µF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C1",
+      "value": "1uF"
+     }
+    ],
+    "touch": [
+     "C1#Value"
+    ]
+   }
+  },
+  {
+   "id": "C09",
+   "star": true,
+   "fixture": "ch340",
+   "title": "删掉 CH340C V3 脚去耦电容 C2",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C2",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "3V3"
+    ]
+   },
+   "touch": [
+    "-C2",
+    "C2.1",
+    "C2.2"
+   ],
+   "neighbor": {
+    "title": "C2 换成 1µF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C2",
+      "value": "1uF"
+     }
+    ],
+    "touch": [
+     "C2#Value"
+    ]
+   }
+  },
+  {
+   "id": "C10",
+   "conditional": true,
+   "fixture": "ch340",
+   "title": "CH340C VCC 接到 12V 超压（库件 Voltage - Supply: 3.3V；5V）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.16",
+     "net": "12V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.16"
+   ],
+   "neighbor": {
+    "title": "VCC 接到 5V",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.16",
+      "net": "5V"
+     }
+    ],
+    "touch": [
+     "U1.16"
+    ]
+   }
+  },
+  {
+   "id": "C11",
+   "fixture": "ch340",
+   "title": "CH340C GND 脚错接到 VBUS",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.1",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.1"
+   ],
+   "neighbor": {
+    "title": "GND 脚改接 AGND",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.1",
+      "net": "AGND"
+     }
+    ],
+    "touch": [
+     "U1.1"
+    ]
+   }
+  },
+  {
+   "id": "C12",
+   "fixture": "ch340",
+   "title": "CH340C RXD 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U1.3"
+    }
+   ],
+   "expect": {
+    "rule": "R08",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "title_contains": "引脚 3"
+   },
+   "touch": [
+    "U1.3"
+   ],
+   "neighbor": {
+    "title": "只改 U1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Remark",
+      "value": "rxd_ok"
+     }
+    ],
+    "touch": [
+     "U1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "C13",
+   "fixture": "ch340",
+   "title": "CH340C 封装清空",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Footprint",
+     "value": ""
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1#Footprint"
+   ],
+   "neighbor": {
+    "title": "封装改为 SOP-16",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Footprint",
+      "value": "SOP-16"
+     }
+    ],
+    "touch": [
+     "U1#Footprint"
+    ]
+   }
+  },
+  {
+   "id": "C14",
+   "fixture": "ch340",
+   "title": "CH340C 料号错写成型号名 CH340C",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Supplier Part",
+     "value": "CH340C"
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1#Supplier Part"
+   ],
+   "neighbor": {
+    "title": "料号换成合法备选 C14267",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Supplier Part",
+      "value": "C14267"
+     }
+    ],
+    "touch": [
+     "U1#Supplier Part"
+    ]
+   }
+  },
+  {
+   "id": "E01",
+   "fixture": "esp32c3",
+   "title": "ESP32-C3 EN 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U1.8"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.8"
+   ],
+   "neighbor": {
+    "title": "EN 上拉电阻改为 4.7kΩ",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R3",
+      "value": "4.7kΩ"
+     }
+    ],
+    "touch": [
+     "R3#Value"
+    ]
+   }
+  },
+  {
+   "id": "E02",
+   "star": true,
+   "fixture": "esp32c3",
+   "title": "EN 上拉电阻远端错接地（经 10k 永久复位）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "R3.1",
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "R3.1"
+   ],
+   "neighbor": {
+    "title": "EN 上拉改为 20kΩ",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R3",
+      "value": "20kΩ"
+     }
+    ],
+    "touch": [
+     "R3#Value"
+    ]
+   }
+  },
+  {
+   "id": "E03",
+   "star": true,
+   "fixture": "esp32c3",
+   "title": "IO9 上拉电阻远端错接地（上电常驻下载模式）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "R4.1",
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "R4.1"
+   ],
+   "neighbor": {
+    "title": "IO9 上拉改为 4.7kΩ（仍带下载按键）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R4",
+      "value": "4.7kΩ"
+     }
+    ],
+    "touch": [
+     "R4#Value"
+    ]
+   }
+  },
+  {
+   "id": "E04",
+   "fixture": "esp32c3",
+   "title": "LDO U2 VOUT 脚悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U2.5"
+    }
+   ],
+   "expect": {
+    "rule": "R04",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U2"
+    ]
+   },
+   "touch": [
+    "U2.5"
+   ],
+   "neighbor": {
+    "title": "只改 U2 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U2",
+      "key": "Remark",
+      "value": "ldo_ok"
+     }
+    ],
+    "touch": [
+     "U2#Remark"
+    ]
+   }
+  },
+  {
+   "id": "E05",
+   "fixture": "esp32c3",
+   "title": "删掉 3V3 全部输出电容（C2/C3/C4）",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C2",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C3",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C4",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R04",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U2"
+    ],
+    "nets_any": [
+     "3V3"
+    ]
+   },
+   "touch": [
+    "-C2",
+    "C2.1",
+    "C2.2",
+    "-C3",
+    "C3.1",
+    "C3.2",
+    "-C4",
+    "C4.1",
+    "C4.2"
+   ],
+   "neighbor": {
+    "title": "C2 换成 2.2uF（仍 ≥0.9µF）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C2",
+      "value": "2.2uF"
+     }
+    ],
+    "touch": [
+     "C2#Value"
+    ]
+   }
+  },
+  {
+   "id": "E06",
+   "fixture": "esp32c3",
+   "title": "删掉 LDO 输入电容 C1",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C1",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R04",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U2"
+    ],
+    "nets_any": [
+     "VBUS"
+    ]
+   },
+   "touch": [
+    "-C1",
+    "C1.1",
+    "C1.2"
+   ],
+   "neighbor": {
+    "title": "C1 换成 4.7uF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C1",
+      "value": "4.7uF"
+     }
+    ],
+    "touch": [
+     "C1#Value"
+    ]
+   }
+  },
+  {
+   "id": "E07",
+   "star": true,
+   "fixture": "esp32c3",
+   "title": "LDO U2 VIN 与 VOUT 进出反接（VIN=3V3, VOUT=VBUS）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U2.1",
+     "net": "3V3"
+    },
+    {
+     "op": "NETSET",
+     "pin": "U2.5",
+     "net": "VBUS"
+    }
+   ],
+   "expect": {
+    "rule": "R04",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U2"
+    ]
+   },
+   "touch": [
+    "U2.1",
+    "U2.5"
+   ],
+   "neighbor": {
+    "title": "保持正确输入输出方向，仅将 Cin/Cout 换为 22uF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C1",
+      "value": "22uF"
+     },
+     {
+      "op": "VAL",
+      "ref": "C2",
+      "value": "22uF"
+     }
+    ],
+    "touch": [
+     "C1#Value",
+     "C2#Value"
+    ]
+   }
+  },
+  {
+   "id": "E08",
+   "fixture": "esp32c3",
+   "title": "删掉 ESP32-C3 3V3 全部去耦电容（C2/C3/C4）",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C2",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C3",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C4",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "3V3"
+    ]
+   },
+   "touch": [
+    "-C2",
+    "C2.1",
+    "C2.2",
+    "-C3",
+    "C3.1",
+    "C3.2",
+    "-C4",
+    "C4.1",
+    "C4.2"
+   ],
+   "neighbor": {
+    "title": "仅删 C4（仍有 C2/C3 10µF 去耦）",
+    "ops": [
+     {
+      "op": "DEL",
+      "ref": "C4",
+      "with_stubs": true
+     }
+    ],
+    "touch": [
+     "-C4",
+     "C4.1",
+     "C4.2"
+    ]
+   }
+  },
+  {
+   "id": "E09",
+   "fixture": "esp32c3",
+   "title": "删掉 I²C SDA 上拉电阻 R7",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "R7",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R06",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "SDA"
+    ]
+   },
+   "touch": [
+    "-R7",
+    "R7.1",
+    "R7.2"
+   ],
+   "neighbor": {
+    "title": "R7 阻值改成 10kΩ",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R7",
+      "value": "10kΩ"
+     }
+    ],
+    "touch": [
+     "R7#Value"
+    ]
+   }
+  },
+  {
+   "id": "E10",
+   "star": true,
+   "fixture": "esp32c3",
+   "title": "I²C SCL 与 SDA 通过同名网络标签短路",
+   "ops": [
+    {
+     "op": "ALIAS",
+     "pin": "H1.3",
+     "net": "SDA"
+    }
+   ],
+   "expect": {
+    "rule": "R13",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "SDA",
+     "SCL"
+    ]
+   },
+   "touch": [
+    "*net:SCL",
+    "*net:SDA"
+   ],
+   "neighbor": {
+    "title": "SCL 线上多挂一个同名 SCL 标签",
+    "ops": [
+     {
+      "op": "ALIAS",
+      "pin": "H1.3",
+      "net": "SCL"
+     }
+    ],
+    "touch": []
+   }
+  },
+  {
+   "id": "E11",
+   "fixture": "esp32c3",
+   "title": "CC2 下拉电阻接地脚断开",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "R2.2"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "nets_any": [
+     "CC2"
+    ]
+   },
+   "touch": [
+    "R2.2"
+   ],
+   "neighbor": {
+    "title": "只改 R2 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "R2",
+      "key": "Remark",
+      "value": "cc2_ok"
+     }
+    ],
+    "touch": [
+     "R2#Remark"
+    ]
+   }
+  },
+  {
+   "id": "E12",
+   "fixture": "esp32c3",
+   "title": "ESP32-C3 GND 脚错接到 3V3",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.1",
+     "net": "3V3"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.1"
+   ],
+   "neighbor": {
+    "title": "U1.1 改接 AGND（仍是地）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.1",
+      "net": "AGND"
+     }
+    ],
+    "touch": [
+     "U1.1"
+    ]
+   }
+  },
+  {
+   "id": "E13",
+   "conditional": true,
+   "replaces": "原蓝图 E13 测 ESP32-C3(C2838502) 3V3 接 VBUS，但真机 dump 证实 C2838502 库件无 Voltage - Supply 属性；按蓝图 §3.6 同规则同工程换题，改测同板 U2(AP2112K-3.3, Voltage - Supply: 6V) VIN 接 12V 超压",
+   "fixture": "esp32c3",
+   "title": "LDO U2(AP2112K-3.3, 6V 上限) VIN 接到 12V 超压",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U2.1",
+     "net": "12V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U2"
+    ]
+   },
+   "touch": [
+    "U2.1"
+   ],
+   "neighbor": {
+    "title": "C2 耐压改为 16V（仍在余量内）",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "C2",
+      "key": "Voltage Rating",
+      "value": "16V"
+     }
+    ],
+    "touch": [
+     "C2#Voltage Rating"
+    ]
+   }
+  },
+  {
+   "id": "E14",
+   "fixture": "esp32c3",
+   "title": "ESP32-C3 封装清空",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Footprint",
+     "value": ""
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1#Footprint"
+   ],
+   "neighbor": {
+    "title": "封装改为 ESP32-C3-MINI-1",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Footprint",
+      "value": "ESP32-C3-MINI-1"
+     }
+    ],
+    "touch": [
+     "U1#Footprint"
+    ]
+   }
+  },
+  {
+   "id": "E15",
+   "fixture": "esp32c3",
+   "title": "Type-C D− 两面全断，仅留 D+",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "J1.A7"
+    },
+    {
+     "op": "CUT",
+     "pin": "J1.B7"
+    }
+   ],
+   "expect": {
+    "rule": "R02",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "J1"
+    ]
+   },
+   "touch": [
+    "J1.A7",
+    "J1.B7"
+   ],
+   "neighbor": {
+    "title": "D+/D− 四脚全断变纯供电口",
+    "ops": [
+     {
+      "op": "CUT",
+      "pin": "J1.A6"
+     },
+     {
+      "op": "CUT",
+      "pin": "J1.B6"
+     },
+     {
+      "op": "CUT",
+      "pin": "J1.A7"
+     },
+     {
+      "op": "CUT",
+      "pin": "J1.B7"
+     }
+    ],
+    "touch": [
+     "J1.A6",
+     "J1.B6",
+     "J1.A7",
+     "J1.B7"
+    ]
+   }
+  },
+  {
+   "id": "S01",
+   "fixture": "stm32",
+   "title": "STM32 NRST 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U1.7"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.7"
+   ],
+   "neighbor": {
+    "title": "NRST 电容 C8 改为 1uF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C8",
+      "value": "1uF"
+     }
+    ],
+    "touch": [
+     "C8#Value"
+    ]
+   }
+  },
+  {
+   "id": "S02",
+   "fixture": "stm32",
+   "title": "STM32 BOOT0 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "U1.44"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.44"
+   ],
+   "neighbor": {
+    "title": "BOOT0 下拉改为 4.7kΩ",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R3",
+      "value": "4.7kΩ"
+     }
+    ],
+    "touch": [
+     "R3#Value"
+    ]
+   }
+  },
+  {
+   "id": "S03",
+   "star": true,
+   "fixture": "stm32",
+   "title": "BOOT0 电阻远端改接 3V3（常驻系统 Bootloader）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "R3.2",
+     "net": "3V3"
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "R3.2"
+   ],
+   "neighbor": {
+    "title": "BOOT0 下拉改为 20kΩ",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R3",
+      "value": "20kΩ"
+     }
+    ],
+    "touch": [
+     "R3#Value"
+    ]
+   }
+  },
+  {
+   "id": "S04",
+   "star": true,
+   "fixture": "stm32",
+   "title": "NRST 断开外部排针后并 10k 强下拉到 GND（永久复位）",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "H1.4"
+    },
+    {
+     "op": "CLONE",
+     "ref": "R3",
+     "new_ref": "R99",
+     "dx": 500,
+     "dy": -200,
+     "nets": {
+      "1": "NRST",
+      "2": "GND"
+     }
+    }
+   ],
+   "expect": {
+    "rule": "R07",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "H1.4",
+    "+R99"
+   ],
+   "neighbor": {
+    "title": "仅保持 C8(100nF) 到 GND（改容值 220nF）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C8",
+      "value": "220nF"
+     }
+    ],
+    "touch": [
+     "C8#Value"
+    ]
+   },
+   "note": "因 stm32 工程中 H1.4（SWD 外部排针）连在 NRST 上，_pull_state 对外接连接器保守不判被动接死；先断开 H1.4 再并 10k 强下拉，以隔离测试 R07 强下拉接死分支（保留 H1.4 时 R07 保守不报）。"
+  },
+  {
+   "id": "S05",
+   "conditional": true,
+   "fixture": "stm32",
+   "title": "STM32 VDD_1 独立电源轨 3V3_MCU 缺少去耦电容",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.24",
+     "net": "3V3_MCU"
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "3V3_MCU"
+    ]
+   },
+   "touch": [
+    "U1.24"
+   ],
+   "neighbor": {
+    "title": "VDD_1 与 100nF 电容 C3 同步迁到 3V3_MCU",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.24",
+      "net": "3V3_MCU"
+     },
+     {
+      "op": "NETSET",
+      "pin": "C3.1",
+      "net": "3V3_MCU"
+     }
+    ],
+    "touch": [
+     "U1.24",
+     "C3.1"
+    ]
+   },
+   "note": "因 stm32 工程中 VDD_1/2/3、VDDA 与 LDO 输出电容共用 3V3 总线，只删单颗电容仍有其余 5 颗去耦；改为将 VDD_1 迁至独立电源轨 3V3_MCU，隔离测试 R03 对 VDD_1 去耦缺失的检出。"
+  },
+  {
+   "id": "S06",
+   "fixture": "stm32",
+   "title": "STM32 VDDA 模拟电源轨 3V3_A 缺少去耦电容",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.9",
+     "net": "3V3_A"
+    }
+   ],
+   "expect": {
+    "rule": "R03",
+    "min_severity": "WARN",
+    "refs_any": [
+     "U1"
+    ],
+    "nets_any": [
+     "3V3_A"
+    ]
+   },
+   "touch": [
+    "U1.9"
+   ],
+   "neighbor": {
+    "title": "VDDA 与 1uF 电容 C7 同步迁到 3V3_A",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.9",
+      "net": "3V3_A"
+     },
+     {
+      "op": "NETSET",
+      "pin": "C7.1",
+      "net": "3V3_A"
+     }
+    ],
+    "touch": [
+     "U1.9",
+     "C7.1"
+    ]
+   },
+   "note": "因 stm32 工程中 VDDA 与数字 3V3 共用电源网，改为将 VDDA 迁至独立模拟轨 3V3_A，隔离测试 R03 对 VDDA 去耦缺失的检出。"
+  },
+  {
+   "id": "S07",
+   "fixture": "stm32",
+   "title": "删掉 8MHz 晶振 Y1 的一颗负载电容 C9",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C9",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R11",
+    "min_severity": "WARN",
+    "refs_any": [
+     "Y1"
+    ]
+   },
+   "touch": [
+    "-C9",
+    "C9.1",
+    "C9.2"
+   ],
+   "neighbor": {
+    "title": "C9 换成 22pF（仍在匹配范围）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C9",
+      "value": "22pF"
+     }
+    ],
+    "touch": [
+     "C9#Value"
+    ]
+   }
+  },
+  {
+   "id": "S08",
+   "fixture": "stm32",
+   "title": "8MHz 晶振负载电容 C9 错改成 100nF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C9",
+     "value": "100nF"
+    }
+   ],
+   "expect": {
+    "rule": "R11",
+    "min_severity": "WARN",
+    "refs_any": [
+     "Y1"
+    ]
+   },
+   "touch": [
+    "C9#Value"
+   ],
+   "neighbor": {
+    "title": "C9 改成 18pF（仍在匹配范围）",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C9",
+      "value": "18pF"
+     }
+    ],
+    "touch": [
+     "C9#Value"
+    ]
+   }
+  },
+  {
+   "id": "S09",
+   "fixture": "stm32",
+   "title": "8MHz 晶振 Y1 的 2 脚断开悬空",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "Y1.2"
+    }
+   ],
+   "expect": {
+    "rule": "R08",
+    "min_severity": "WARN",
+    "refs_any": [
+     "Y1"
+    ]
+   },
+   "touch": [
+    "Y1.2"
+   ],
+   "neighbor": {
+    "title": "只改 Y1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "Y1",
+      "key": "Remark",
+      "value": "xtal_ok"
+     }
+    ],
+    "touch": [
+     "Y1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "S10",
+   "fixture": "stm32",
+   "title": "STM32 VSS_1 脚错接到 3V3",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.23",
+     "net": "3V3"
+    }
+   ],
+   "expect": {
+    "rule": "R09",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.23"
+   ],
+   "neighbor": {
+    "title": "VSS_1 改接 AGND（仍是地）",
+    "ops": [
+     {
+      "op": "NETSET",
+      "pin": "U1.23",
+      "net": "AGND"
+     }
+    ],
+    "touch": [
+     "U1.23"
+    ]
+   }
+  },
+  {
+   "id": "S11",
+   "conditional": true,
+   "fixture": "stm32",
+   "title": "STM32 VDD_1 接到 5V 超压（库件 Voltage - Supply: 2V~3.6V）",
+   "ops": [
+    {
+     "op": "NETSET",
+     "pin": "U1.24",
+     "net": "5V"
+    }
+   ],
+   "expect": {
+    "rule": "R10",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1.24"
+   ],
+   "neighbor": {
+    "title": "只改 U1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Remark",
+      "value": "3v3_ok"
+     }
+    ],
+    "touch": [
+     "U1#Remark"
+    ]
+   }
+  },
+  {
+   "id": "S12",
+   "fixture": "stm32",
+   "title": "删掉 PC13 LED 限流电阻 R4，D1 两端直连电源和地",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "R4",
+     "with_stubs": true
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.1",
+     "net": "3V3"
+    },
+    {
+     "op": "NETSET",
+     "pin": "D1.2",
+     "net": "GND"
+    }
+   ],
+   "expect": {
+    "rule": "R05",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "D1"
+    ]
+   },
+   "touch": [
+    "-R4",
+    "R4.1",
+    "R4.2",
+    "D1.1",
+    "D1.2"
+   ],
+   "neighbor": {
+    "title": "限流电阻改成 470Ω",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R4",
+      "value": "470Ω"
+     }
+    ],
+    "touch": [
+     "R4#Value"
+    ]
+   },
+   "note": "原蓝图仅删电阻，但 D1 阴极接 MCU PC13 脚而非 GND，仅触发 R05 WARN；同 D06/T05 一并把 D1.2 改接 GND，使故障与「两端直连电源和地」的 ERROR 预期一致。"
+  },
+  {
+   "id": "S13",
+   "fixture": "stm32",
+   "title": "STM32 封装清空",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Footprint",
+     "value": ""
+    }
+   ],
+   "expect": {
+    "rule": "R12",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U1"
+    ]
+   },
+   "touch": [
+    "U1#Footprint"
+   ],
+   "neighbor": {
+    "title": "封装改为 LQFP-48",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "U1",
+      "key": "Footprint",
+      "value": "LQFP-48"
+     }
+    ],
+    "touch": [
+     "U1#Footprint"
+    ]
+   }
+  },
+  {
+   "id": "S14",
+   "fixture": "stm32",
+   "title": "删掉 LDO U2 输出轨 3V3 全部电容（C2–C7）",
+   "ops": [
+    {
+     "op": "DEL",
+     "ref": "C2",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C3",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C4",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C5",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C6",
+     "with_stubs": true
+    },
+    {
+     "op": "DEL",
+     "ref": "C7",
+     "with_stubs": true
+    }
+   ],
+   "expect": {
+    "rule": "R04",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "U2"
+    ],
+    "nets_any": [
+     "3V3"
+    ]
+   },
+   "touch": [
+    "-C2",
+    "C2.1",
+    "C2.2",
+    "-C3",
+    "C3.1",
+    "C3.2",
+    "-C4",
+    "C4.1",
+    "C4.2",
+    "-C5",
+    "C5.1",
+    "C5.2",
+    "-C6",
+    "C6.1",
+    "C6.2",
+    "-C7",
+    "C7.1",
+    "C7.2"
+   ],
+   "neighbor": {
+    "title": "C2 改为 2.2uF",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "C2",
+      "value": "2.2uF"
+     }
+    ],
+    "touch": [
+     "C2#Value"
+    ]
+   }
+  },
+  {
+   "id": "S15",
+   "fixture": "stm32",
+   "title": "CC1 下拉电阻阻值改成 1k",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "1kΩ"
+    }
+   ],
+   "expect": {
+    "rule": "R01",
+    "min_severity": "ERROR",
+    "refs_any": [
+     "R1"
+    ],
+    "title_contains": "不是 5.1kΩ"
+   },
+   "touch": [
+    "R1#Value"
+   ],
+   "neighbor": {
+    "title": "改成 5.11k",
+    "ops": [
+     {
+      "op": "VAL",
+      "ref": "R1",
+      "value": "5.11kΩ"
+     }
+    ],
+    "touch": [
+     "R1#Value"
+    ]
+   }
+  },
+  {
+   "id": "S16",
+   "fixture": "stm32",
+   "title": "SWD 排针 SWDIO 脚断开（单端网络）",
+   "ops": [
+    {
+     "op": "CUT",
+     "pin": "H1.2"
+    }
+   ],
+   "expect": {
+    "rule": "R08",
+    "min_severity": "WARN",
+    "nets_any": [
+     "SWDIO"
+    ]
+   },
+   "touch": [
+    "H1.2"
+   ],
+   "neighbor": {
+    "title": "只改 H1 备注",
+    "ops": [
+     {
+      "op": "ATTR",
+      "ref": "H1",
+      "key": "Remark",
+      "value": "swd_ok"
+     }
+    ],
+    "touch": [
+     "H1#Remark"
+    ]
+   }
+  }
+ ]
+}

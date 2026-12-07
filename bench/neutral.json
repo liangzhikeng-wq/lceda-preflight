@@ -1,0 +1,324 @@
+{
+ "schema_version": 1,
+ "note": "中性改动（5 工程 × 4 题 = 20 题）：不该引出任何新 ERROR 的无害修改。",
+ "items": [
+  {
+   "id": "N01",
+   "fixture": "demo555",
+   "title": "R1 阻值换一种写法 5K1",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "5K1"
+    }
+   ],
+   "touch": [
+    "R1#Value"
+   ]
+  },
+  {
+   "id": "N02",
+   "fixture": "demo555",
+   "title": "C3 容值换一种写法 0.1uF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C3",
+     "value": "0.1uF"
+    }
+   ],
+   "touch": [
+    "C3#Value"
+   ]
+  },
+  {
+   "id": "N03",
+   "fixture": "demo555",
+   "title": "U1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Remark",
+     "value": "bench"
+    }
+   ],
+   "touch": [
+    "U1#Remark"
+   ]
+  },
+  {
+   "id": "N04",
+   "fixture": "demo555",
+   "title": "多放一只两脚都接地的电阻",
+   "ops": [
+    {
+     "op": "CLONE",
+     "ref": "R3",
+     "new_ref": "R99",
+     "dx": 600,
+     "dy": 600,
+     "nets": {
+      "1": "GND",
+      "2": "GND"
+     }
+    }
+   ],
+   "touch": [
+    "+R99"
+   ]
+  },
+  {
+   "id": "N05",
+   "fixture": "tp4056",
+   "title": "R1 阻值换一种写法 5K1",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "5K1"
+    }
+   ],
+   "touch": [
+    "R1#Value"
+   ]
+  },
+  {
+   "id": "N06",
+   "fixture": "tp4056",
+   "title": "C1 容值改为 22uF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C1",
+     "value": "22uF"
+    }
+   ],
+   "touch": [
+    "C1#Value"
+   ]
+  },
+  {
+   "id": "N07",
+   "fixture": "tp4056",
+   "title": "U1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Remark",
+     "value": "tp_ok"
+    }
+   ],
+   "touch": [
+    "U1#Remark"
+   ]
+  },
+  {
+   "id": "N08",
+   "fixture": "tp4056",
+   "title": "R3 阻值换一种写法 1K2",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R3",
+     "value": "1K2"
+    }
+   ],
+   "touch": [
+    "R3#Value"
+   ]
+  },
+  {
+   "id": "N09",
+   "fixture": "ch340",
+   "title": "R2 阻值换写法 5K1",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R2",
+     "value": "5K1"
+    }
+   ],
+   "touch": [
+    "R2#Value"
+   ]
+  },
+  {
+   "id": "N10",
+   "fixture": "ch340",
+   "title": "C1 容值换写法 0.1uF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C1",
+     "value": "0.1uF"
+    }
+   ],
+   "touch": [
+    "C1#Value"
+   ]
+  },
+  {
+   "id": "N11",
+   "fixture": "ch340",
+   "title": "U1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Remark",
+     "value": "ch_ok"
+    }
+   ],
+   "touch": [
+    "U1#Remark"
+   ]
+  },
+  {
+   "id": "N12",
+   "fixture": "ch340",
+   "title": "H1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "H1",
+     "key": "Remark",
+     "value": "hdr"
+    }
+   ],
+   "touch": [
+    "H1#Remark"
+   ]
+  },
+  {
+   "id": "N13",
+   "fixture": "esp32c3",
+   "title": "R1 阻值换写法 5K1",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "5K1"
+    }
+   ],
+   "touch": [
+    "R1#Value"
+   ]
+  },
+  {
+   "id": "N14",
+   "fixture": "esp32c3",
+   "title": "R7 上拉改为 10kΩ",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R7",
+     "value": "10kΩ"
+    }
+   ],
+   "touch": [
+    "R7#Value"
+   ]
+  },
+  {
+   "id": "N15",
+   "fixture": "esp32c3",
+   "title": "C4 容值换写法 0.1uF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C4",
+     "value": "0.1uF"
+    }
+   ],
+   "touch": [
+    "C4#Value"
+   ]
+  },
+  {
+   "id": "N16",
+   "fixture": "esp32c3",
+   "title": "U1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Remark",
+     "value": "esp_ok"
+    }
+   ],
+   "touch": [
+    "U1#Remark"
+   ]
+  },
+  {
+   "id": "N17",
+   "fixture": "stm32",
+   "title": "R1 阻值换写法 5K1",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "R1",
+     "value": "5K1"
+    }
+   ],
+   "touch": [
+    "R1#Value"
+   ]
+  },
+  {
+   "id": "N18",
+   "fixture": "stm32",
+   "title": "C3 容值换写法 0.1uF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C3",
+     "value": "0.1uF"
+    }
+   ],
+   "touch": [
+    "C3#Value"
+   ]
+  },
+  {
+   "id": "N19",
+   "fixture": "stm32",
+   "title": "C9/C10 负载电容改为 18pF",
+   "ops": [
+    {
+     "op": "VAL",
+     "ref": "C9",
+     "value": "18pF"
+    },
+    {
+     "op": "VAL",
+     "ref": "C10",
+     "value": "18pF"
+    }
+   ],
+   "touch": [
+    "C9#Value",
+    "C10#Value"
+   ]
+  },
+  {
+   "id": "N20",
+   "fixture": "stm32",
+   "title": "U1 加一条备注",
+   "ops": [
+    {
+     "op": "ATTR",
+     "ref": "U1",
+     "key": "Remark",
+     "value": "stm_ok"
+    }
+   ],
+   "touch": [
+    "U1#Remark"
+   ]
+  }
+ ]
+}

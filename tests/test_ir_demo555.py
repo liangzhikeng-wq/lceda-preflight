@@ -45,7 +45,7 @@ def test_demo555_merges_device_defaults_with_instance(ir):
 
 def test_demo555_zero_findings_zero_error(ir):
     findings, ran = run_rules(ir)
-    assert len(ran) == 12
+    assert len(ran) == 13
     assert [f for f in findings if f.severity == "ERROR"] == []
     assert findings == [], [f.title for f in findings]
 

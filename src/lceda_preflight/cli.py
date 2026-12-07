@@ -189,6 +189,7 @@ def _output_conflict(args):
 def _parser():
     p = argparse.ArgumentParser(prog="preflight", description="出板前哨：嘉立创EDA 专业版原理图出板前自检")
     p.add_argument("--version", action="version", version="preflight %s" % __version__)
+    p.add_argument("--mcp", choices=("stdio",), help="以 MCP (Model Context Protocol) stdio 服务模式启动")
     sub = p.add_subparsers(dest="cmd")
     c = sub.add_parser("check", help="检查一个 .eprj3 工程")
     c.add_argument("path", help=".eprj3 文件（或其所在目录）")
@@ -223,6 +224,7 @@ def _parser():
     c.add_argument("--overwrite", action="store_true",
                    help="允许 --fix 覆盖已存在的副本输出目录")
     sub.add_parser("rules", help="列出全部规则")
+    sub.add_parser("mcp", help="启动 MCP JSON-RPC 2.0 stdio 服务")
     return p
 
 
@@ -398,6 +400,9 @@ def main(argv=None, client=None, out=None, err=None):
     err = err or sys.stderr
     p = _parser()
     args = p.parse_args(argv)
+    if args.mcp == "stdio" or args.cmd == "mcp":
+        from .mcp_server import serve_stdio
+        return serve_stdio()
     if args.cmd == "rules":
         for rid, spec in RULES.items():
             (out or sys.stdout).write("%s  [%s]  %s\n    依据：%s\n" % (rid, spec.severity, spec.name, spec.source))

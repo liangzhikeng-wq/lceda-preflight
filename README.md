@@ -1,66 +1,71 @@
-# 出板前哨 · LCEDA-Preflight
+# 出板前哨（LCEDA-Preflight）`v1.0.0`
 
-> **#嘉立创EDA AI生态热身赛**（AI Agent 赛道）
-> 在你点「下单打板」之前，由 AI Agent 结合确定性规则引擎与多家大模型，找出嘉立创EDA（`.eprj3`）工程里的设计意图错误，在工程副本上自动修复，并用 ERC/DRC 与重新抽取证明修好了。原工程逐字节不动。
+面向 **嘉立创EDA 专业版（`.eprj3`）** 的开源原理图出板前设计审查、防幻觉语义核对与只改副本自动修复 Agent（纯 Python 标准库，零外部运行时依赖，MIT 协议）。
 
-## 当前进度（v0.2.0 已发布 · G1 闸门达成：5 套真机参考工程 + 13 条规则 + 70 题基准 98.6%，已过异家族复核）
+> 参赛项目：嘉立创EDA「AI驱动硬件开发 工具生态热身赛」AI Agent 赛道
+> 提交直填材料见 [`docs/SUBMISSION_PACKAGE_V100.md`](docs/SUBMISSION_PACKAGE_V100.md) · 自评分见 [`docs/SELF_SCORE.md`](docs/SELF_SCORE.md)
 
-- ✅ 官网立项报名已通过（《嘉立创EDA AI驱动硬件开发 工具生态热身赛》AI Agent 赛道）
-- ✅ 已在 **JLCEDA Pro 4.1.123（macOS arm64，半离线模式）** 完成 9 项 CLI / Source API 能力探底（8 PASS / 1 PARTIAL / 0 BLOCKED）与 300 元件工程 5.2s 压测
-- ✅ 已完成 **5 套真机参考工程**（`demo555` / `tp4056` / `ch340` / `esp32c3` / `stm32`），全部通过 5 步联机验收（离线 IR 与客户端 Protel2 网表 **100% 一致**、干净工程 **0 ERROR**、目录 SHA256 锁存证，详见 `ops/verify_v020_evidence.json`）
-- ✅ 已完成 **70 题完整 G1 故障注入基准**（`bench/out/g1.md`）：`v0.1.0` 基线 `53/70 (75.7%)` → `v0.2.0` **`69/70 (98.6%)`**（12/12 ★ 题全检出），干净工程 ERROR `0/5`，近邻误报 `0/70`，中性误报 `0/20`
-- ✅ 全量测试 **859 passed, 4 skipped**，新增审计版 Markdown 报告（`--markdown-out`）
-- ✅ 详见 [v0.2.0 参赛技术说明书](docs/CONTEST_SUBMISSION_V020.md)、[v0.2.0 架构说明](docs/ARCHITECTURE_V020.md)、[规则手册](docs/RULES_CATALOG.md)、[Phase 0 实测报告](docs/PROBE_REPORT.md)
+## 核心能力（三层纵深架构）
 
-## 快速上手（v0.2.0 L1 保底完赛包）
+1. **L1 确定性规则引擎（`R01–R14`，0 LLM，毫秒级）**
+   - 直接解析 `.eprj3`/`.esch2` 建立 Circuit IR，联机时经 `lceda-pro` 客户端导出 Protel2 网表逐引脚交叉校验。
+   - 5 套真实 LCSC 器件参考工程（`demo555` / `tp4056` / `ch340` / `esp32c3` / `stm32`）100% 联机一致、0 ERROR；70 题冻结故障注入基准 **69/70 (98.6%，12/12 ★全中、0 误报)**。
+2. **L2 语义与需求核对层（计算核 + 多厂商 LLM + 防幻觉 Grounder）**
+   - 内置 8 个带数据手册出处的纯计算核（`calc.py`），支持 `--req "充电电流≤500mA"` 自然语言约束；不传 `--model` 时绝不静默联网。
+   - Grounder 四道硬护栏（位号/网络白名单 + 原文证据 + 纯相对容差 ≤5% 算术自洽复算 + 自由文本位号扫描），上报编造数锁死为 **0**。
+   - 横向实测 5 家零现金模型（Claude / Gemini / Codex / Grok / 本地离线 Qwen），**120/120 Schema 100%，0 上报编造，4 家前沿家族全过线**（详见 [`BENCHMARK.md`](BENCHMARK.md)）。
+3. **L3 只改副本自动修复闭环（`--fix`）**
+   - 绝不碰原工程：文件锁互斥 → 独立副本修改（覆盖 **F1 自动从 LCSC 放 5.1kΩ 电阻并连线** 与 **F2–F5 阻容精确调参**）→ `format validate` + IR 重抽 + 客户端 `sch_Drc.check`（识别 `fatalError` 与集合差）+ 网表交叉校验 → 同盘原子替换落盘 `<stem>.preflight-fixed.eprj3`，任一异常全量回滚返回退出码 `4`。
+   - 嘉立创EDA 专业版 `4.1.123` 实机 22 题基准：**20/20 (100.0%)**（F1–F5 每类 4/4）、破坏注入回滚 **2/2**、新增 DRC 错误 **0**、原工程 SHA256 **100% 不变**、残留 CLI 会话 **0**（详见 [`docs/FIX_BENCH_REPORT.md`](docs/FIX_BENCH_REPORT.md)）。
+4. **AI Agent 生态原生接入（MCP + Skill）**
+   - 纯标准库 JSON-RPC 2.0 MCP stdio 服务（`preflight mcp` / `preflight --mcp stdio`），暴露 `preflight_check` / `preflight_fix` / `preflight_explain` 三工具，附 [`SKILL.md`](SKILL.md) 与真实 Claude Code 端到端 MCP 调用留证（[`docs/evidence/mcp_claude.txt`](docs/evidence/mcp_claude.txt)）。
+
+## 5 分钟快速上手
 
 ```bash
-python3 -m venv --system-site-packages .venv   # 或 make venv；本包只用标准库
-.venv/bin/python -m pip install -e . --no-build-isolation --no-deps
+git clone https://github.com/liangzhikeng-wq/lceda-preflight.git
+cd lceda-preflight
+python3 -m venv --system-site-packages .venv
+.venv/bin/pip install -e . --no-build-isolation --no-deps
 
-# 离线体检并生成审计版 Markdown 报告（不需要 EDA 客户端，直接解析 .esch2）
-.venv/bin/python -m lceda_preflight check fixtures/demo555/demo555.eprj3 --offline \
-    --json out/report.json --markdown-out out/report.md
+# 1. 离线一键 CI（全套单测 + G5 边界测试 + 语义 Mock 链路，约 15 秒）
+make ci
 
-# 联机体检（先 format validate，再只对工程副本 open，并与客户端网表交叉校验）
-.venv/bin/python -m lceda_preflight check fixtures/demo555/demo555.eprj3
+# 2. 离线检查 + 自然语言充电电流约束（TC-03，不联网）
+.venv/bin/preflight check fixtures/tp4056 --offline --req "充电电流≤500mA" --markdown-out /tmp/audit.md
 
-.venv/bin/python -m lceda_preflight rules      # 列出 R01–R13 及依据
-.venv/bin/python -m bench.run_bench            # 跑 70 题完整 G1 故障注入基准
-.venv/bin/python -m pytest -o addopts="" -q    # 跑全量测试
+# 3. 联机检查 + 只改副本自动修复（需本机运行嘉立创EDA专业版 ≥4.1.118）
+.venv/bin/preflight check fixtures/tp4056 --req "充电电流≤500mA" --fix --fixed-out /tmp/tp4056_fixed
+
+# 4. 启动纯标准库 MCP 服务
+.venv/bin/preflight mcp
 ```
 
-13 条规则（USB-C CC 下拉、D+/D− 配对、IC 去耦、LDO 输入输出电容、LED 限流、I²C 上拉、复位/使能悬空与接死、悬空引脚、短路/电源地冲突、额定电压、晶振负载电容、封装/料号缺失、成对信号线短路）的依据、触发条件与不报条件见 [`docs/RULES_CATALOG.md`](docs/RULES_CATALOG.md)。原则：宁可漏报，不误报。
+## 立项目标达成汇总（G1–G6）
 
-退出码：`0` 通过 · `1` 有 ERROR · `2` 环境不满足（客户端缺失或版本低于 4.1.118） · `3` 工程无法解析（不留残留文件） · `4` 修复失败已回滚（预留） · `10` 降级告警。
+| 目标 | 权重 | 核心指标与实测结果 | 证据 |
+| --- | ---: | --- | --- |
+| G1 真实工程与网表一致 | 20% | 5 套真 `.eprj3` 工程 100% 联机网表一致、0 ERROR、28 文件 SHA256 锁定 | `ops/verify_v020_evidence.json` |
+| G2 确定性规则与故障基准 | 25% | 70 题故障注入 69/70 (98.6%)、12/12 ★全中、0/20 误报、tempcopy 16/16 | `bench/items.lock` |
+| G3 语义层与多厂商评测 | 20% | 5 厂商 120 题 100% Schema、0 上报编造、4 家前沿家族全过线 | [`BENCHMARK.md`](BENCHMARK.md) |
+| G4 副本自动修复闭环 | 20% | 真机 20/20 (100%)、F1–F5 每类 4/4、2/2 回滚、0 新增 DRC、0 残留会话 | [`docs/FIX_BENCH_REPORT.md`](docs/FIX_BENCH_REPORT.md) |
+| G5 边界容错与大图性能 | 10% | TC-05..TC-09 全绿；`fixtures/scale300` (312 器件) 通过 `format validate` 且解析+审查 <1s | `tests/test_edge_g5.py` |
+| G6 Skill 与 MCP 生态 | 5% | `SKILL.md` + 纯标准库 MCP stdio 三工具 + 真实 Claude MCP 端到端留证 | [`docs/evidence/mcp_claude.txt`](docs/evidence/mcp_claude.txt) |
 
-## 核心架构（演进中）
+## 退出码约定
 
-```text
-.eprj3 ──(lceda-pro CLI / Source API)──► L0 归一化 Circuit IR（器件/引脚/网络/属性/料号）
-                                               │
-                 ┌─────────────────────────────┼─────────────────────────────┐
-                 ▼                             ▼                             ▼
-      L1 确定性规则引擎（13条规则）    L2 多厂商 LLM 语义审查 Agent        用户自然语言需求
-                 └──────────────┬──────────────┘
-                                ▼
-      L3 副本自动修复 ──► 重新抽取 → 重跑 L1/L2 → CLI ERC/DRC 闭环复验（失败自动回滚）
-                                ▼
-      L4 结构化报告 + 网表 Diff + 截图导出 + 标准化退出码
-```
+| 退出码 | 含义 |
+| ---: | --- |
+| `0` | 检查通过（或 `--fix` 修复后副本复验通过且 0 ERROR） |
+| `1` | 命中 `--fail-on` 门槛（默认 `error`） |
+| `2` | 环境不满足（客户端缺失 / 版本 `<4.1.118` / 输出路径冲突 / 参数冲突） |
+| `3` | 工程损坏无法解析（零残留文件、无 Traceback） |
+| `4` | `--fix` 副本复验未通过并已自动回滚（不留半成品目录） |
+| `10` | 降级告警（客户端网表交叉校验不一致，或 LLM 校验耗尽降级保留 L1 结果） |
 
-## 路线图
+## 关键文档索引
 
-- **Phase 0（已完成）**：CLI / Source API / `.eprj3` 探底与 555 热身基准验证
-- **v0.1 – v0.2（L1 保底完赛包 · 已发布 `v0.2.0`）**：Circuit IR 抽取层 + 13 条确定性规则 + 5 套真机参考工程（5 步验收全过）+ 70 题故障注入基准集（98.6% 检出 / 0 误报）+ 审计版 Markdown 报告
-- **v0.3 – v0.4（L2 竞争包 · 进行中）**：LLM 语义审查层 + 多厂商适配器（≥4 家）+ 副本自动修复与闭环验证 + 异常处理
-- **v0.5 – v0.9（社区放测）**：Skill / MCP 封装 + 开源工程体检 + 公开 Issue 24h 响应迭代
-- **v1.0（正式交付）**：冻结基准集与多厂商实测矩阵 + 5 分钟复现文档 + 完整演示视频
-
-## 开发说明
-
-本项目由 AI Agent 协作开发（跨模型家族独立复核），所有开发提交、基准日志与测试脚本均公开可复现。
-
-## 许可证
-
-[MIT License](LICENSE)
+- 立项规格：[`docs/PROPOSAL.md`](docs/PROPOSAL.md) · 总规划：[`docs/BLUEPRINT_V030_TO_V100.md`](docs/BLUEPRINT_V030_TO_V100.md)
+- 规则清单：[`docs/RULES_CATALOG.md`](docs/RULES_CATALOG.md) · L2 语义架构：[`docs/SEMANTIC_DESIGN.md`](docs/SEMANTIC_DESIGN.md)
+- 评测报告：[`BENCHMARK.md`](BENCHMARK.md) · [`docs/FIX_BENCH_REPORT.md`](docs/FIX_BENCH_REPORT.md) · [`docs/SELF_SCORE.md`](docs/SELF_SCORE.md)
+- 参赛提交：[`docs/SUBMISSION_PACKAGE_V100.md`](docs/SUBMISSION_PACKAGE_V100.md) · [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) · [`CHANGELOG.md`](CHANGELOG.md)

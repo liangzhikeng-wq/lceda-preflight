@@ -1,5 +1,17 @@
 # 更新日志（CHANGELOG）
 
+## v1.0.0 (2026-12-07) — G5 边界测试、G6 MCP/Skill 生态与正式参赛发布
+
+### 新增
+- **G5 边界与容错完整套件（`make test-edge` + `fixtures/scale300/`）**：
+  - 生成 312 器件、185 网络、1170 引脚合法工程 `fixtures/scale300/`（通过真实 `LCEDA-Pro format validate`，`error=0`），解析+全套 L1 规则中位耗时远低于 10.4s 门槛。
+  - 完整覆盖 TC-05（截断坏文件退出码 3 零残留零 Traceback）、TC-06（缺失/低版本客户端退出码 2）、TC-07（坏 LLM 重试耗尽优雅降级退出码 10）、TC-08（`--offline --model local-qwen` 离线回环通过）、TC-09（300+ 器件性能门禁）。
+- **G6 Agent Skill 与纯标准库 MCP stdio 服务**：
+  - 仓库根目录 `SKILL.md` 与 `src/lceda_preflight/mcp_server.py`（`preflight mcp` / `preflight --mcp stdio`），暴露 `preflight_check` / `preflight_fix` / `preflight_explain` 三工具，并通过真实 Claude Code 端到端 MCP 调用留证（`docs/evidence/mcp_claude.txt`）。
+- **官方参赛提交包与真机演示图（`make demo` + `make submission`）**：
+  - 导出 5 张真机 1600px 高清原理图 PNG（`docs/demo/`，含 TC-02 补件前后与 TC-03 改阻值对比）。
+  - 自动生成 `docs/SELF_SCORE.md`、`docs/SUBMISSION_PACKAGE_V100.md`、`docs/SUBMISSION_CHECKLIST.md`、`docs/COMMUNITY_POST.md` 与 `docs/CI_RECORD.md`，数字一致性由脚本强校验。
+
 ## v0.4.0 (2026-12-07) — G4 副本自动修复闭环（L3）
 
 ### 新增

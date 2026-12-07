@@ -1,6 +1,6 @@
 """出板前哨 LCEDA-Preflight：嘉立创EDA 出板前设计审查。"""
 
-__version__ = "0.4.0"
+__version__ = "1.0.0"
 
 # 退出码约定（docs/PROPOSAL.md）
 EXIT_OK = 0

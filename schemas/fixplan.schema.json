@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LCEDA-Preflight L3 FixPlan",
+  "type": "object",
+  "required": ["version", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string" },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fix_class", "rule", "op", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "fix_class": { "type": "string", "enum": ["F1", "F2", "F3", "F4", "F5"] },
+          "rule": { "type": "string" },
+          "op": { "type": "string", "enum": ["set_value", "add_part_and_wire"] },
+          "ref": { "type": "string" },
+          "old_value": { "type": "string" },
+          "new_value": { "type": "string" },
+          "designator": { "type": "string" },
+          "lcsc": { "type": "string" },
+          "pin_nets": { "type": "object" },
+          "attach_pin": { "type": ["object", "null"] },
+          "target_refs": { "type": "array", "items": { "type": "string" } },
+          "target_nets": { "type": "array", "items": { "type": "string" } },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

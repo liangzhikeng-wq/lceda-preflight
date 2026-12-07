@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: test test-extract bench-rules bench-baseline bench-g1 bench-sem-mock bench-sem venv
+.PHONY: test test-extract bench-rules bench-baseline bench-g1 bench-sem-mock bench-sem bench-fix venv
 
 # 建虚拟环境（本机 pip 受限时用 system-site-packages 借系统的 pytest）
 venv:
@@ -35,3 +35,7 @@ bench-sem:
 	$(PY) bench/semantic/validate_questions.py
 	$(PY) bench/run_semantic_bench.py --models claude,gemini,grok,codex,local:brain --out bench/results/sem-v030 --parallel-models 5 --parallel-questions 1 --timeout 180 --retries 2 --resume --check-gates
 	$(PY) bench/make_benchmark_md.py --summary bench/results/sem-v030/summary.json --out BENCHMARK.md
+
+# ---- G4 副本自动修复闭环真实客户端基准（P3）----
+bench-fix:
+	$(PY) bench/run_fix_bench.py --out bench/results/fix-v040 --report-md docs/FIX_BENCH_REPORT.md --check-gates

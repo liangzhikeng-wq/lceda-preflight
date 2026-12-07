@@ -15,9 +15,10 @@ import os
 import sys
 import tempfile
 
-from . import (EXIT_ENV, EXIT_OK, EXIT_PARSE, EXIT_WARN, __version__)
+from . import (EXIT_ENV, EXIT_FIX_FAIL, EXIT_OK, EXIT_PARSE, EXIT_WARN, __version__)
 from .cli_bridge import LcedaClient, crosscheck
 from .errors import EnvError, PreflightError, ProjectParseError
+from .fix.runner import _is_same_or_descendant, default_fixed_dir, run_autofix
 from .ir import check_manifest, find_schematic_files, load_project, project_dir
 from .report import build_report, to_markdown
 from .report_md import to_audit_markdown
@@ -172,6 +173,16 @@ def _output_conflict(args):
             if len(parts) > 1 and os.path.isdir(os.path.join(pdir, parts[0])):
                 return ("%s 落在工程已有的子目录 %s/ 里（%s），写出去可能覆盖原工程；请写到工程根目录或工程以外"
                         % (flag, parts[0], c))
+    if getattr(args, "fix", False):
+        f_out = getattr(args, "fixed_out", None)
+        if f_out:
+            f_dir = os.path.dirname(os.path.realpath(f_out)) if str(f_out).casefold().endswith(".eprj3") else os.path.realpath(f_out)
+        else:
+            f_dir = default_fixed_dir(pdir)
+        for flag, _val, cands in outs:
+            for c in cands:
+                if _rel_parts(c, f_dir) is not None or _is_same_or_descendant(c, f_dir):
+                    return "%s 落在 --fix 副本输出目录里（%s），会破坏副本或影响回滚" % (flag, f_dir)
     return None
 
 
@@ -205,6 +216,12 @@ def _parser():
                    help="LLM 失败或 Schema 校验不通过时的最大重试次数（默认 2，总计最多 3 次）")
     c.add_argument("--sem-calc", choices=("on", "off"), default="on", dest="sem_calc",
                    help="确定性计算核语义规则开关（默认 on）")
+    c.add_argument("--fix", action="store_true",
+                   help="对可自动修复的缺陷生成副本工程并完成客户端 DRC/网表复验（绝不修改原工程；失败自动回滚返回退出码 4）")
+    c.add_argument("--fixed-out", metavar="DIR", dest="fixed_out",
+                   help="指定 --fix 副本输出目录（默认与原工程同级的 <原目录>.preflight-fixed）")
+    c.add_argument("--overwrite", action="store_true",
+                   help="允许 --fix 覆盖已存在的副本输出目录")
     sub.add_parser("rules", help="列出全部规则")
     return p
 
@@ -230,6 +247,15 @@ def _print_summary(rep, out):
     out.write("规则 %d 条 → ERROR %d · WARN %d\n" % (s["rules_run"], s["errors"], s["warnings"]))
     for f in rep["findings"]:
         out.write("  [%s] %s %s — %s\n" % (f["severity"], f["rule"], f["title"], f["message"]))
+    fx = rep.get("fix")
+    if fx:
+        if fx["status"] == "fixed":
+            out.write("自动修复：成功 → %s（动作 %d 项，修复后 ERROR %d）\n"
+                      % (fx["fixed_eprj3"], len(fx.get("applied") or []), fx["judge"]["after_errors"]))
+        elif fx["status"] == "rolled_back":
+            out.write("自动修复：验证未通过，已回滚（退出码 4）— %s\n" % fx.get("error", ""))
+        else:
+            out.write("自动修复：无可自动修复项\n")
 
 
 def _load_req_text(args):
@@ -256,6 +282,11 @@ def _check(args, client=None, out=None, err=None):
     bad = _output_conflict(args)                      # 输出路径冲突 → 2，一个文件都不写
     if bad:
         err.write("输出路径冲突：%s。没有写任何文件。\n" % bad)
+        return EXIT_ENV
+
+    want_fix = bool(getattr(args, "fix", False))
+    if want_fix and args.offline:
+        err.write("参数冲突：--fix 需要调用嘉立创EDA专业版客户端对副本执行修改与 DRC 复验，不能与 --offline 同用。\n")
         return EXIT_ENV
 
     req_text = _load_req_text(args)                   # --req-file 读不到 → 2，不写任何文件
@@ -291,12 +322,27 @@ def _check(args, client=None, out=None, err=None):
         cc_degraded = not cc["match"]
         drc = res.get("drc")
 
+    fix_res = None
+    if want_fix:
+        fix_res = run_autofix(
+            path,
+            before_ir=ir,
+            before_findings=all_findings,
+            client=client,
+            fixed_out=getattr(args, "fixed_out", None),
+            overwrite=bool(getattr(args, "overwrite", False)),
+            req=req_text,
+            only_rules=only,
+            use_calc=(getattr(args, "sem_calc", "on") == "on"),
+        )
+
     include_llm = l2.llm_enabled or bool(getattr(args, "model", None)) or bool(req_text)
     rep = build_report(
         ir, all_findings, ran, mode,
         crosscheck=cc, drc=drc, client_version=ver, source=os.path.abspath(path),
         llm=l2.to_dict() if include_llm else None,
         req=req_text,
+        fix=fix_res.to_dict() if fix_res is not None else None,
     )
 
     if args.json:
@@ -307,6 +353,21 @@ def _check(args, client=None, out=None, err=None):
     if getattr(args, "markdown_out", None):
         _write_atomic(args.markdown_out, to_audit_markdown(rep))
     _print_summary(rep, out)
+
+    if fix_res is not None:
+        if fix_res.status == "rolled_back":
+            err.write("自动修复验证失败并已回滚（退出码 4）：%s\n" % fix_res.error)
+            return EXIT_FIX_FAIL
+        if fix_res.status == "fixed":
+            after_errs = sum(1 for f in fix_res.after_findings if f.severity == "ERROR")
+            after_warns = sum(1 for f in fix_res.after_findings if f.severity == "WARN")
+            if args.fail_on == "error" and after_errs:
+                return EXIT_FINDINGS
+            if args.fail_on == "warn" and (after_errs or after_warns):
+                return EXIT_FINDINGS
+            if cc_degraded or l2.degraded:
+                return EXIT_WARN
+            return EXIT_OK
 
     s = rep["summary"]
     if args.fail_on == "error" and s["errors"]:

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lceda-preflight"
-version = "0.3.0"
-description = "出板前哨：嘉立创EDA 专业版原理图出板前自检（L1 确定性规则 + L2 多厂商语义审查）"
+version = "0.4.0"
+description = "出板前哨：嘉立创EDA 专业版原理图出板前自检（L1 规则 + L2 语义审查 + L3 副本自动修复）"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -21,7 +21,7 @@ preflight = "lceda_preflight.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-lceda_preflight = ["js/*.js", "semantic/*.json"]
+lceda_preflight = ["js/*.js", "js/*.json", "semantic/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

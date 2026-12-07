@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "description": "G4 副本自动修复闭环基准：5 类修复 × 4 题 = 20 道正常题（F1-F5）+ 2 道破坏注入回滚验证题（RB-01/RB-02）。",
+  "cases": [
+    {"id": "FIX-01", "fix_class": "F1", "fixture": "tp4056", "mutations": [{"op": "remove", "ref": "R1"}], "req": null, "sabotage": false, "note": "TC-02：tp4056 删 R1(CC1) → 自动补件 C23186 5.1kΩ 并连线"},
+    {"id": "FIX-02", "fix_class": "F1", "fixture": "tp4056", "mutations": [{"op": "remove", "ref": "R2"}], "req": null, "sabotage": false, "note": "tp4056 删 R2(CC2) → 自动补件 C23186 5.1kΩ 并连线"},
+    {"id": "FIX-03", "fix_class": "F1", "fixture": "ch340", "mutations": [{"op": "remove", "ref": "R1"}], "req": null, "sabotage": false, "note": "ch340 删 R1(CC1) → 自动补件 C23186 5.1kΩ 并连线"},
+    {"id": "FIX-04", "fix_class": "F1", "fixture": "esp32c3", "mutations": [{"op": "remove", "ref": "R1"}, {"op": "remove", "ref": "R2"}], "req": null, "sabotage": false, "note": "esp32c3 删 R1+R2 → 同时补 2 颗 5.1kΩ 下拉电阻并连线"},
+
+    {"id": "FIX-05", "fix_class": "F2", "fixture": "tp4056", "mutations": [{"op": "set_value", "ref": "R1", "value": "10kΩ"}], "req": null, "sabotage": false, "note": "tp4056 R1=10kΩ → 修正为 5.1kΩ"},
+    {"id": "FIX-06", "fix_class": "F2", "fixture": "demo555", "mutations": [{"op": "set_value", "ref": "R2", "value": "1kΩ"}], "req": null, "sabotage": false, "note": "demo555 R2=1kΩ → 修正为 5.1kΩ"},
+    {"id": "FIX-07", "fix_class": "F2", "fixture": "ch340", "mutations": [{"op": "set_value", "ref": "R1", "value": "100kΩ"}], "req": null, "sabotage": false, "note": "ch340 R1=100kΩ → 修正为 5.1kΩ"},
+    {"id": "FIX-08", "fix_class": "F2", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "R1", "value": "2.2kΩ"}, {"op": "set_value", "ref": "R2", "value": "10kΩ"}], "req": null, "sabotage": false, "note": "stm32 R1/R2 阻值双错 → 同步修正为 5.1kΩ"},
+
+    {"id": "FIX-09", "fix_class": "F3", "fixture": "tp4056", "mutations": [{"op": "set_value", "ref": "R4", "value": "50Ω"}], "req": null, "sabotage": false, "note": "tp4056 R4=50Ω(LED D1 60mA) → E24 限流修正"},
+    {"id": "FIX-10", "fix_class": "F3", "fixture": "tp4056", "mutations": [{"op": "set_value", "ref": "R5", "value": "47Ω"}], "req": null, "sabotage": false, "note": "tp4056 R5=47Ω(LED D2 过流) → E24 限流修正"},
+    {"id": "FIX-11", "fix_class": "F3", "fixture": "demo555", "mutations": [{"op": "set_value", "ref": "R10", "value": "33Ω"}], "req": null, "sabotage": false, "note": "demo555 R10=33Ω(LED D3 过流) → E24 限流修正"},
+    {"id": "FIX-12", "fix_class": "F3", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "R4", "value": "22Ω"}], "req": null, "sabotage": false, "note": "stm32 R4=22Ω(LED D1 过流) → E24 限流修正"},
+
+    {"id": "FIX-13", "fix_class": "F4", "fixture": "tp4056", "mutations": [], "req": "充电电流≤500mA", "sabotage": false, "note": "TC-03：tp4056 R3=1.2kΩ(1000mA) 满足 ≤500mA → 改为 2.4kΩ"},
+    {"id": "FIX-14", "fix_class": "F4", "fixture": "tp4056", "mutations": [], "req": "充电电流≤300mA", "sabotage": false, "note": "tp4056 R3=1.2kΩ 满足 ≤300mA → 改为 4.3kΩ"},
+    {"id": "FIX-15", "fix_class": "F4", "fixture": "demo555", "mutations": [], "req": "充电电流≤500mA", "sabotage": false, "note": "demo555 R3=1.2kΩ 满足 ≤500mA → 改为 2.4kΩ"},
+    {"id": "FIX-16", "fix_class": "F4", "fixture": "tp4056", "mutations": [{"op": "set_value", "ref": "R3", "value": "10kΩ"}], "req": "充电电流≥500mA", "sabotage": false, "note": "tp4056 R3=10kΩ(120mA) 满足 ≥500mA → 向下取 E24 改为 2.4kΩ"},
+
+    {"id": "FIX-17", "fix_class": "F5", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "C9", "value": "100pF"}, {"op": "set_value", "ref": "C10", "value": "100pF"}], "req": null, "sabotage": false, "note": "stm32 晶振电容双 100pF → 按 CL=20pF 修正为 33pF"},
+    {"id": "FIX-18", "fix_class": "F5", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "C9", "value": "5pF"}, {"op": "set_value", "ref": "C10", "value": "5pF"}], "req": null, "sabotage": false, "note": "stm32 晶振电容双 5pF → 修正为 33pF"},
+    {"id": "FIX-19", "fix_class": "F5", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "C9", "value": "4.7pF"}], "req": null, "sabotage": false, "note": "stm32 晶振电容不对称(4.7pF/20pF) → 成对修正为 33pF"},
+    {"id": "FIX-20", "fix_class": "F5", "fixture": "stm32", "mutations": [{"op": "set_value", "ref": "C9", "value": "68pF"}], "req": null, "sabotage": false, "note": "stm32 晶振电容不对称+超标(68pF/20pF) → 成对修正为 33pF"},
+
+    {"id": "RB-01", "fix_class": "ROLLBACK", "fixture": "tp4056", "mutations": [], "req": "充电电流≤500mA", "sabotage": true, "note": "回滚演练 1：set_value 破坏注入 → 必返回退出码 4 且不留半成品目录"},
+    {"id": "RB-02", "fix_class": "ROLLBACK", "fixture": "tp4056", "mutations": [{"op": "remove", "ref": "R1"}], "req": null, "sabotage": true, "note": "回滚演练 2：add_part_and_wire 破坏注入 → 必返回退出码 4 且不留半成品目录"}
+  ]
+}

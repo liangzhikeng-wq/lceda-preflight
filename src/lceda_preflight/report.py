@@ -2,7 +2,7 @@
 from . import __version__
 
 
-def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, client_version=None, source="", llm=None, req=None):
+def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, client_version=None, source="", llm=None, req=None, fix=None):
     errs = sum(1 for f in findings if f.severity == "ERROR")
     warns = sum(1 for f in findings if f.severity == "WARN")
     rep = {
@@ -22,6 +22,8 @@ def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, clien
         rep["llm"] = llm
     if req:
         rep["req"] = req
+    if fix is not None:
+        rep["fix"] = fix
     return rep
 
 

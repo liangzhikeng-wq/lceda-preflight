@@ -142,21 +142,23 @@ class LcedaClient:
         return sid
 
     def close(self, sid):
-        """只允许关自己开的会话。"""
+        """只允许关自己开的会话；仅在客户端确认关闭（ok:true）时从活动列表移除，失败返回 False 以便重试。"""
         if sid not in self._opened:
             return False
         try:
-            self._call(["session", "close", "--session", sid, "--destroy"], 60)
-        finally:
-            self._opened.remove(sid)
-        return True
+            rc, j, _out = self._call(["session", "close", "--session", sid, "--destroy"], 60)
+            ok = bool(isinstance(j, dict) and j.get("ok") is True)
+            if ok:
+                self._opened.remove(sid)
+            return ok
+        except Exception:  # noqa: BLE001
+            return False
 
     def close_all_mine(self):
         for sid in list(self._opened):
-            try:
-                self.close(sid)
-            except Exception:  # noqa: BLE001  清理阶段不许再抛
-                pass
+            ok = self.close(sid)
+            if not ok and sid in self._opened:
+                self.close(sid)  # 失败再重试一次
 
     def invoke_file(self, sid, js_path, args=None, timeout_ms=180000):
         cmd = ["invoke", "--session", sid, "--code-file", str(js_path), "--timeout", str(timeout_ms)]

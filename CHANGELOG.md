@@ -1,5 +1,15 @@
 # 更新日志（CHANGELOG）
 
+## v0.4.0 (2026-12-07) — G4 副本自动修复闭环（L3）
+
+### 新增
+- **L3 副本自动修复引擎（`src/lceda_preflight/fix/` + `src/lceda_preflight/js/{apply_fix,drc}.js` + `reserved_keys.json`）**：
+  - 覆盖 5 类可自动修复缺陷：F1（R01 缺 CC1/CC2 5.1kΩ 下拉 → 自动放件 `C23186` 并画 20 单位短线与网络标签，TC-02）、F2（R01 CC 下拉阻值错误 → `5.1kΩ`）、F3（R05 LED 限流电阻偏小 → E24 限流修正）、F4（`SEM-CHG-CURRENT` TP4056 充电电流需求 → E24 调整 PROG 电阻，TC-03）、F5（R11 晶振负载电容失配/不对称 → `2*(CL-3pF)` E12 修正）。
+  - 严守只改副本红线：文件锁互斥（`~/.cache/lceda-preflight/client.lock`）→ 临时暂存目录修改 → `format validate` → IR 重抽与 L1/L2 复查 → 客户端 `sch_Drc.check` + Protel2 网表交叉校验 → 6 项裁判全绿才原子落盘 `<stem>.preflight-fixed.eprj3` + `.preflight-fixed.json`；任一项失败立即全量回滚删除暂存并返回退出码 `4`。
+  - CLI 参数：`--fix` / `--fixed-out` / `--overwrite`（与 `--offline` 互斥，防误用）。
+- **G4 真实客户端基准（`make bench-fix` + `docs/FIX_BENCH_REPORT.md`）**：
+  - 嘉立创EDA 专业版 `4.1.123` 实测 **20/20 (100.0%)**（F1–F5 每类 4/4）、破坏注入自动回滚 **2/2**、新增 DRC 错误 **0**、原工程全树 SHA256 不变 **22/22**、结束时残留 alive CLI 会话 **0**。
+
 ## v0.3.0 (2026-12-07) — G3 语义审查层与 5 厂商评测基准
 
 ### 新增

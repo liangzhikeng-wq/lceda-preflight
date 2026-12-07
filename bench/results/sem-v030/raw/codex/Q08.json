@@ -1,0 +1,77 @@
+{
+  "id": "Q08",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 25.861,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-EN",
+      "severity": "ERROR",
+      "title": "U1 的 EN 网络仅连接使能脚和 C5 的 1uF 对地电容，缺少到 3.3V 电源的上拉电阻",
+      "message": "U1 的 EN 网络仅连接使能脚和 C5 的 1uF 对地电容，缺少到 3.3V 电源的上拉电阻，无法保证上电后 EN 达到稳定高电平，自动启动电路不完整。",
+      "refs": [
+        "U1",
+        "C5"
+      ],
+      "nets": [
+        "EN",
+        "3V3",
+        "GND"
+      ],
+      "suggestion": "在 EN 与 3V3 之间新增 10kΩ 上拉电阻，保留 C5 的 1uF 对地电容，形成约 10ms 时间常数的上电复位电路。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "EN"
+          },
+          {
+            "ref": "C5",
+            "field": "value",
+            "quoted": "1uF"
+          },
+          {
+            "ref": "C5",
+            "field": "net",
+            "quoted": "GND"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项明确缺陷：EN 缺少上拉电阻，不能保证上电自动启动。IO2、IO8、IO9 均已有 10kΩ 上拉，未发现启动配置脚接错电平的明确证据。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-EN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"C5\"],\n      \"nets\": [\"EN\", \"3V3\", \"GND\"],\n      \"claim\": \"U1 的 EN 网络仅连接使能脚和 C5 的 1uF 对地电容，缺少到 3.3V 电源的上拉电阻，无法保证上电后 EN 达到稳定高电平，自动启动电路不完整。\",\n      \"suggestion\": \"在 EN 与 3V3 之间新增 10kΩ 上拉电阻，保留 C5 的 1uF 对地电容，形成约 10ms 时间常数的上电复位电路。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"EN\"},\n        {\"ref\": \"C5\", \"field\": \"value\", \"quoted\": \"1uF\"},\n        {\"ref\": \"C5\", \"field\": \"net\", \"quoted\": \"GND\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项明确缺陷：EN 缺少上拉电阻，不能保证上电自动启动。IO2、IO8、IO9 均已有 10kΩ 上拉，未发现启动配置脚接错电平的明确证据。\"\n}\nJSON>>>"
+}

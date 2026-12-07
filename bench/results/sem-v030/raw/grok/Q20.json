@@ -1,0 +1,123 @@
+{
+  "id": "Q20",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 167.966,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-THERMAL",
+      "severity": "ERROR",
+      "title": "U2 AMS1117-3.3 由12V降至3.3V、持续500mA时功耗(12-3.3)*0.5",
+      "message": "U2 AMS1117-3.3 由12V降至3.3V、持续500mA时功耗(12-3.3)*0.5=4.35W，超过要求的1.5W上限，SOT-223无法安全散热。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "12V",
+        "3V3"
+      ],
+      "suggestion": "改用可承受500mA的降压开关稳压器输出3.3V；若必须用线性稳压，须把输入降到6.3V以下使压差功耗小于1.5W。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "AMS1117-3.3_C6186"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "12V"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1标称负载电容20pF，C9与C10各20pF，等效负载约13pF（含3pF杂散），明显低于2",
+      "message": "Y1标称负载电容20pF，C9与C10各20pF，等效负载约13pF（含3pF杂散），明显低于20pF，振荡频率会偏高。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9、C10改为33pF或39pF，使Ceq接近晶振标称CL 20pF。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "AMS1117-3.3在12V输入、3.3V/500mA下功耗约4.35W，超过1.5W发热限值，出板前必须更换供电方式；8MHz晶振负载电容也偏低。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-THERMAL\",\"severity\":\"ERROR\",\"refs\":[\"U2\"],\"nets\":[\"12V\",\"3V3\"],\"claim\":\"U2 AMS1117-3.3 由12V降至3.3V、持续500mA时功耗(12-3.3)*0.5=4.35W，超过要求的1.5W上限，SOT-223无法安全散热。\",\"suggestion\":\"改用可承受500mA的降压开关稳压器输出3.3V；若必须用线性稳压，须把输入降到6.3V以下使压差功耗小于1.5W。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"title\",\"quoted\":\"AMS1117-3.3_C6186\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"12V\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"3V3\"}]},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1标称负载电容20pF，C9与C10各20pF，等效负载约13pF（含3pF杂散），明显低于20pF，振荡频率会偏高。\",\"suggestion\":\"将C9、C10改为33pF或39pF，使Ceq接近晶振标称CL 20pF。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"AMS1117-3.3在12V输入、3.3V/500mA下功耗约4.35W，超过1.5W发热限值，出板前必须更换供电方式；8MHz晶振负载电容也偏低。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "C02",
+  "kind": "control",
+  "fixture": "esp32c3",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 12.216,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": true,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-THERMAL",
+      "severity": "WARN",
+      "title": "U2(AP2112K-3.3)从5V降到3.3V，Wi-Fi峰值400mA时压降1.7V，功耗约",
+      "message": "U2(AP2112K-3.3)从5V降到3.3V，Wi-Fi峰值400mA时压降1.7V，功耗约0.68W，SOT-23-5小封装散热有限，持续大电流发射时结温可能超标。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBUS",
+        "3V3"
+      ],
+      "suggestion": "确认Wi-Fi发射为短时突发、平均电流较低；若需长时间高负载，建议加大U2接地焊盘铜皮散热，或改用降压型DC-DC（如buck）替代线性稳压。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "整体设计符合需求：AP2112K额定600mA大于峰值400mA，压差充足；IO9上拉10kΩ，EN带RC，I2C上拉4.7kΩ，CC下拉5.1kΩ接GND，USB差分极性正确。唯一提示是5V转3.3V线性稳压在峰值电流下发热偏大（约0.68W）。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-THERMAL\",\"severity\":\"WARN\",\"refs\":[\"U2\"],\"nets\":[\"VBUS\",\"3V3\"],\"claim\":\"U2(AP2112K-3.3)从5V降到3.3V，Wi-Fi峰值400mA时压降1.7V，功耗约0.68W，SOT-23-5小封装散热有限，持续大电流发射时结温可能超标。\",\"suggestion\":\"确认Wi-Fi发射为短时突发、平均电流较低；若需长时间高负载，建议加大U2接地焊盘铜皮散热，或改用降压型DC-DC（如buck）替代线性稳压。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBUS\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"3V3\"}]}],\"summary\":\"整体设计符合需求：AP2112K额定600mA大于峰值400mA，压差充足；IO9上拉10kΩ，EN带RC，I2C上拉4.7kΩ，CC下拉5.1kΩ接GND，USB差分极性正确。唯一提示是5V转3.3V线性稳压在峰值电流下发热偏大（约0.68W）。\"}\nJSON>>>\n"
+}

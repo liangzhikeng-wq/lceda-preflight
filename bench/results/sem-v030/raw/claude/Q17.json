@@ -1,0 +1,88 @@
+{
+  "id": "Q17",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 9.715,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "R3 的值为 10kΩ，按 I=1200/Rprog 算充电电流只有约 120mA，低于需求的 ",
+      "message": "R3 的值为 10kΩ，按 I=1200/Rprog 算充电电流只有约 120mA，低于需求的 500mA 以上。R3 的料号 0603WAF1201T5E 和描述实际是 1.2kΩ，值字段与料号不一致。",
+      "refs": [
+        "R3",
+        "U1"
+      ],
+      "nets": [
+        "PROG"
+      ],
+      "suggestion": "把 R3 改为 1.2kΩ（对应约 1000mA），也可用 2kΩ（约 600mA）。同时核对值字段和 LCSC 料号 C22765 是否一致，避免按 10kΩ 出板。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 10000
+          },
+          "claimed_result": 120,
+          "recomputed": 120.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "1.2kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "title",
+            "quoted": "0603WAF1201T5E"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "TP4056 的 PROG 电阻 R3 值为 10kΩ，充电电流约 120mA，不满足 ≥500mA 的需求，需改为 1.2kΩ。Type-C 的 CC 下拉电阻、LED 限流电阻和输入输出电容未发现问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CHG-CURRENT\",\"severity\":\"ERROR\",\"refs\":[\"R3\",\"U1\"],\"nets\":[\"PROG\"],\"claim\":\"R3 的值为 10kΩ，按 I=1200/Rprog 算充电电流只有约 120mA，低于需求的 500mA 以上。R3 的料号 0603WAF1201T5E 和描述实际是 1.2kΩ，值字段与料号不一致。\",\"suggestion\":\"把 R3 改为 1.2kΩ（对应约 1000mA），也可用 2kΩ（约 600mA）。同时核对值字段和 LCSC 料号 C22765 是否一致，避免按 10kΩ 出板。\",\"evidence\":[{\"ref\":\"R3\",\"field\":\"value\",\"quoted\":\"10kΩ\"},{\"ref\":\"R3\",\"field\":\"title\",\"quoted\":\"0603WAF1201T5E\"},{\"ref\":\"R3\",\"field\":\"net\",\"quoted\":\"PROG\"}],\"calc\":{\"fn\":\"tp4056_ichg_mA\",\"args\":{\"rprog_ohm\":10000},\"claimed_result\":120},\"fix\":{\"ref\":\"R3\",\"field\":\"value\",\"new\":\"1.2kΩ\"}}],\"summary\":\"TP4056 的 PROG 电阻 R3 值为 10kΩ，充电电流约 120mA，不满足 ≥500mA 的需求，需改为 1.2kΩ。Type-C 的 CC 下拉电阻、LED 限流电阻和输入输出电容未发现问题。\"}\nJSON>>>\n"
+}

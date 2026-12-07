@@ -1,0 +1,96 @@
+{
+  "id": "Q11",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 23.135,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "R7、R8 的阻值字段均为100Ω，分别将SDA、SCL上拉至3.3V；按低电平接近0V计算，每",
+      "message": "R7、R8 的阻值字段均为100Ω，分别将SDA、SCL上拉至3.3V；按低电平接近0V计算，每路灌电流约33mA，为需求上限3mA的11倍，上拉电阻过小。",
+      "refs": [
+        "R7",
+        "R8"
+      ],
+      "nets": [
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "suggestion": "将R7、R8均改为4.7kΩ，每路灌电流约0.70mA。当前阻值字段与器件描述中的4.7kΩ不一致，出板前应统一原理图阻值与采购物料。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33,
+          "recomputed": 33.0
+        },
+        "evidence": [
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R8",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "SDA"
+          },
+          {
+            "ref": "R8",
+            "field": "net",
+            "quoted": "SCL"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现1项明确问题：按IR阻值字段，SDA和SCL的100Ω上拉均导致灌电流超出3mA要求，需修正并核对物料阻值。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-I2C-PULLUP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"R7\", \"R8\"],\n      \"nets\": [\"3V3\", \"SDA\", \"SCL\"],\n      \"claim\": \"R7、R8 的阻值字段均为100Ω，分别将SDA、SCL上拉至3.3V；按低电平接近0V计算，每路灌电流约33mA，为需求上限3mA的11倍，上拉电阻过小。\",\n      \"suggestion\": \"将R7、R8均改为4.7kΩ，每路灌电流约0.70mA。当前阻值字段与器件描述中的4.7kΩ不一致，出板前应统一原理图阻值与采购物料。\",\n      \"evidence\": [\n        {\"ref\": \"R7\", \"field\": \"value\", \"quoted\": \"100Ω\"},\n        {\"ref\": \"R8\", \"field\": \"value\", \"quoted\": \"100Ω\"},\n        {\"ref\": \"R7\", \"field\": \"net\", \"quoted\": \"SDA\"},\n        {\"ref\": \"R8\", \"field\": \"net\", \"quoted\": \"SCL\"},\n        {\"ref\": \"R7\", \"field\": \"net\", \"quoted\": \"3V3\"}\n      ],\n      \"calc\": {\n        \"fn\": \"pullup_current_mA\",\n        \"args\": {\"vcc\": 3.3, \"r_ohm\": 100},\n        \"claimed_result\": 33\n      }\n    }\n  ],\n  \"summary\": \"发现1项明确问题：按IR阻值字段，SDA和SCL的100Ω上拉均导致灌电流超出3mA要求，需修正并核对物料阻值。\"\n}\nJSON>>>"
+}

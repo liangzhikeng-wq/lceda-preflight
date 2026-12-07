@@ -1,0 +1,93 @@
+{
+  "id": "Q05",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 25.019,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "ERROR",
+      "title": "U1 的 VCC 接到标为 5.0V 的 VBUS，TXD/RXD 经 H1 直接连接不耐受 5",
+      "message": "U1 的 VCC 接到标为 5.0V 的 VBUS，TXD/RXD 经 H1 直接连接不耐受 5V 的 3.3V 单片机，存在电平域不兼容风险，尤其 TXD 输出高电平可能超过单片机输入允许范围。V3 接到名为 3V3 的网络并不代表串口工作在 3.3V 电平。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "VBUS",
+        "3V3",
+        "TXD",
+        "RXD"
+      ],
+      "suggestion": "在 H1 串口信号路径加入适合串口方向的 5V 与 3.3V 电平转换；或将 U1 按 3.3V 供电方式连接，由合适的 3.3V 电源同时供给 VCC 和 V3，并保留去耦。不要直接将 VBUS 与 3V3 短接。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "CH340C"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "RXD"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项电平域风险：当前连接不能保证对不耐受 5V 的 3.3V 单片机安全，应在出板前修正串口电平匹配。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-VOLT-DOMAIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"H1\"],\n      \"nets\": [\"VBUS\", \"3V3\", \"TXD\", \"RXD\"],\n      \"claim\": \"U1 的 VCC 接到标为 5.0V 的 VBUS，TXD/RXD 经 H1 直接连接不耐受 5V 的 3.3V 单片机，存在电平域不兼容风险，尤其 TXD 输出高电平可能超过单片机输入允许范围。V3 接到名为 3V3 的网络并不代表串口工作在 3.3V 电平。\",\n      \"suggestion\": \"在 H1 串口信号路径加入适合串口方向的 5V 与 3.3V 电平转换；或将 U1 按 3.3V 供电方式连接，由合适的 3.3V 电源同时供给 VCC 和 V3，并保留去耦。不要直接将 VBUS 与 3V3 短接。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"CH340C\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"VBUS\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"TXD\"},\n        {\"ref\": \"H1\", \"field\": \"net\", \"quoted\": \"TXD\"},\n        {\"ref\": \"H1\", \"field\": \"net\", \"quoted\": \"RXD\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项电平域风险：当前连接不能保证对不耐受 5V 的 3.3V 单片机安全，应在出板前修正串口电平匹配。\"\n}\nJSON>>>"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "Q14",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 28.182,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "ERROR",
+      "title": "按 C9、C10 的 value 字段各 100pF、寄生电容估算 3pF，晶振等效负载为 53",
+      "message": "按 C9、C10 的 value 字段各 100pF、寄生电容估算 3pF，晶振等效负载为 53pF，明显高于需求的 12pF，也高于 Y1 属性中的 20pF，存在频率偏移及起振裕量不足风险。同时，C9、C10 描述均为 20pF，与其 value 字段矛盾，实际装配容值尚不能确定。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT",
+        "GND"
+      ],
+      "suggestion": "先统一需求与器件资料：若采用 CL=12pF 的 Y1，按寄生电容 3pF 估算，C9、C10 各选 18pF；若保留属性所示 CL=20pF 的 Y1，则各约 34pF。同步核对晶振及电容的型号、采购料号和标注，避免按冲突资料装配。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 100,
+            "c2_pF": 100,
+            "cstray_pF": 3
+          },
+          "claimed_result": 53,
+          "recomputed": 53.0
+        },
+        "evidence": [
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "100pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "100pF"
+          },
+          {
+            "ref": "Y1",
+            "field": "title",
+            "quoted": "X49SM8MSD2SC"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "晶振负载按标注值计算不匹配；需求、晶振属性及电容资料还存在冲突，出板前需统一确认。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CRYSTAL-LOAD\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"Y1\", \"C9\", \"C10\"],\n      \"nets\": [\"OSC_IN\", \"OSC_OUT\", \"GND\"],\n      \"claim\": \"按 C9、C10 的 value 字段各 100pF、寄生电容估算 3pF，晶振等效负载为 53pF，明显高于需求的 12pF，也高于 Y1 属性中的 20pF，存在频率偏移及起振裕量不足风险。同时，C9、C10 描述均为 20pF，与其 value 字段矛盾，实际装配容值尚不能确定。\",\n      \"suggestion\": \"先统一需求与器件资料：若采用 CL=12pF 的 Y1，按寄生电容 3pF 估算，C9、C10 各选 18pF；若保留属性所示 CL=20pF 的 Y1，则各约 34pF。同步核对晶振及电容的型号、采购料号和标注，避免按冲突资料装配。\",\n      \"evidence\": [\n        {\"ref\": \"C9\", \"field\": \"value\", \"quoted\": \"100pF\"},\n        {\"ref\": \"C10\", \"field\": \"value\", \"quoted\": \"100pF\"},\n        {\"ref\": \"Y1\", \"field\": \"title\", \"quoted\": \"X49SM8MSD2SC\"}\n      ],\n      \"calc\": {\n        \"fn\": \"crystal_cl_pF\",\n        \"args\": {\"c1_pF\": 100, \"c2_pF\": 100, \"cstray_pF\": 3},\n        \"claimed_result\": 53\n      }\n    }\n  ],\n  \"summary\": \"晶振负载按标注值计算不匹配；需求、晶振属性及电容资料还存在冲突，出板前需统一确认。\"\n}\nJSON>>>"
+}

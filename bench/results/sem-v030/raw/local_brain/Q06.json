@@ -1,0 +1,81 @@
+{
+  "id": "Q06",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 30.692,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-DP-SWAP",
+      "severity": "ERROR",
+      "title": "CH340C U1 的 D+ 引脚（Pin 5）错误连接至 USB_DN 网络，而 D- 引脚（",
+      "message": "CH340C U1 的 D+ 引脚（Pin 5）错误连接至 USB_DN 网络，而 D- 引脚（Pin 6）连接至 USB_DP 网络，导致 USB 差分信号极性反接，无法建立通信。",
+      "refs": [
+        "U1",
+        "J1"
+      ],
+      "nets": [
+        "USB_DP",
+        "USB_DN"
+      ],
+      "suggestion": "交换 U1 的 Pin 5 和 Pin 6 的网络连接，确保 D+ 引脚连接 USB_DP 网络，D- 引脚连接 USB_DN 网络。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "5"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "6"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DP"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 USB 差分数据线 D+/D- 在 CH340C 芯片端接反，属于严重连接错误，需立即修正。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-USB-DP-SWAP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"J1\"\n      ],\n      \"nets\": [\n        \"USB_DP\",\n        \"USB_DN\"\n      ],\n      \"claim\": \"CH340C U1 的 D+ 引脚（Pin 5）错误连接至 USB_DN 网络，而 D- 引脚（Pin 6）连接至 USB_DP 网络，导致 USB 差分信号极性反接，无法建立通信。\",\n      \"suggestion\": \"交换 U1 的 Pin 5 和 Pin 6 的网络连接，确保 D+ 引脚连接 USB_DP 网络，D- 引脚连接 USB_DN 网络。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"5\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"USB_DN\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"6\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"USB_DP\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 USB 差分数据线 D+/D- 在 CH340C 芯片端接反，属于严重连接错误，需立即修正。\"\n}\nJSON>>>"
+}

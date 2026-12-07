@@ -1,0 +1,87 @@
+{
+  "id": "Q02",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 119.77,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 1,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1标称负载20pF，C9与C10各20pF，等效负载约13pF，低于标称CL约7pF",
+      "message": "Y1标称负载20pF，C9与C10各20pF，等效负载约13pF，低于标称CL约7pF",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9和C10改为约33pF至39pF，使Ceq接近晶振标称20pF",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "单节锂电3.5V时AMS1117-3.3压差不足，3.3V无法稳住；8MHz晶振负载电容偏小。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-LDO-DROPOUT\",\"severity\":\"ERROR\",\"refs\":[\"U2\"],\"nets\":[\"VBAT\",\"3V3\"],\"claim\":\"AMS1117-3.3压差1.1V，VBAT降到3.5V时相对3.3V仅余0.2V压差，无法稳压输出3.3V\",\"suggestion\":\"改用压差低于0.2V的3.3V LDO或降压型DC-DC，使VBAT在3.5V时仍能稳住3.3V\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"title\",\"quoted\":\"AMS1117-3.3_C6186\"},{\"ref\":\"U2\",\"field\":\"pin\",\"quoted\":\"VIN\"},{\"ref\":\"U2\",\"field\":\"net\",\"quoted\":\"VBAT\"}],\"calc\":{\"fn\":\"ldo_headroom_V\",\"args\":{\"vin_min\":3.5,\"vout\":3.3,\"dropout\":1.1},\"claimed_result\":0.2}},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1标称负载20pF，C9与C10各20pF，等效负载约13pF，低于标称CL约7pF\",\"suggestion\":\"将C9和C10改为约33pF至39pF，使Ceq接近晶振标称20pF\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"单节锂电3.5V时AMS1117-3.3压差不足，3.3V无法稳住；8MHz晶振负载电容偏小。\"}\nJSON>>>\n"
+}

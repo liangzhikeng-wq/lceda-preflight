@@ -1,0 +1,118 @@
+{
+  "id": "Q12",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 12.946,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-NRST",
+      "severity": "ERROR",
+      "title": "NRST 网络上只有 U1.7 和 H1.4 两个连接点，没有任何对地 100nF 去耦电容，也",
+      "message": "NRST 网络上只有 U1.7 和 H1.4 两个连接点，没有任何对地 100nF 去耦电容，也没有上拉，不满足 ST 硬件指南和需求中对 NRST 的要求，上电复位和抗干扰不可靠。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "NRST"
+      ],
+      "suggestion": "在 NRST 与 GND 之间新增一颗 100nF 电容，靠近 U1 第 7 脚放置。内部已有约 40kΩ 上拉，可以不加外部上拉，要加也可选 10kΩ。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "NRST"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "NRST"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1 标称负载电容 20pF，但 C9、C10 各 20pF，等效负载约 20*20/40+3=",
+      "message": "Y1 标称负载电容 20pF，但 C9、C10 各 20pF，等效负载约 20*20/40+3=13pF，低于标称值，频率会偏高，起振裕量也可能不足。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "按 CL=20pF、杂散约 3pF 计算，C9 和 C10 应改为约 33pF（实际常用 30pF 或 33pF）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "最主要的问题是 NRST 脚没有 100nF 对地去耦电容，与需求直接冲突，必须补上。另有一处警告：晶振负载电容 C9、C10 偏小，等效负载约 13pF，与 Y1 标称的 20pF 不匹配。供电（AMS1117 由 5V 降压到 3.3V）、BOOT0 下拉、Type-C CC 下拉电阻、LED 限流都没发现问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-RESET-NRST\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"H1\"],\"nets\":[\"NRST\"],\"claim\":\"NRST 网络上只有 U1.7 和 H1.4 两个连接点，没有任何对地 100nF 去耦电容，也没有上拉，不满足 ST 硬件指南和需求中对 NRST 的要求，上电复位和抗干扰不可靠。\",\"suggestion\":\"在 NRST 与 GND 之间新增一颗 100nF 电容，靠近 U1 第 7 脚放置。内部已有约 40kΩ 上拉，可以不加外部上拉，要加也可选 10kΩ。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"NRST\"},{\"ref\":\"H1\",\"field\":\"net\",\"quoted\":\"NRST\"}]},{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1 标称负载电容 20pF，但 C9、C10 各 20pF，等效负载约 20*20/40+3=13pF，低于标称值，频率会偏高，起振裕量也可能不足。\",\"suggestion\":\"按 CL=20pF、杂散约 3pF 计算，C9 和 C10 应改为约 33pF（实际常用 30pF 或 33pF）。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"最主要的问题是 NRST 脚没有 100nF 对地去耦电容，与需求直接冲突，必须补上。另有一处警告：晶振负载电容 C9、C10 偏小，等效负载约 13pF，与 Y1 标称的 20pF 不匹配。供电（AMS1117 由 5V 降压到 3.3V）、BOOT0 下拉、Type-C CC 下拉电阻、LED 限流都没发现问题。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "Q09",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 57.459,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-STRAP",
+      "severity": "ERROR",
+      "title": "ESP32-C3 模组 U1 的启动配置脚 IO9（引脚 23）被 10kΩ 电阻 R4 外部下",
+      "message": "ESP32-C3 模组 U1 的启动配置脚 IO9（引脚 23）被 10kΩ 电阻 R4 外部下拉至 GND，会压倒芯片内部弱上拉，导致上电采样时 IO9 恒为低电平，芯片误入串口/USB 下载模式而无法按需求直接运行 Flash 固件。",
+      "refs": [
+        "U1",
+        "R4"
+      ],
+      "nets": [
+        "IO9",
+        "GND",
+        "3V3"
+      ],
+      "suggestion": "将 R4（10kΩ）原接 GND 的 1 脚改接到 3V3 电源轨，使其作为 IO9 的上拉电阻；同时保留按键 SW1 对 GND 的下拉功能，保证默认上电 IO9 为高电平正常启动，仅按下 SW1 时进入下载模式。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "ESP32-C3-MINI-1-N4"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "IO9"
+          },
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "IO9"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "GND"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重启动配置错误（SEM-BOOT-STRAP）：ESP32-C3（U1）的启动脚 IO9 被 R4（10kΩ）错误下拉至 GND，会导致上电误进下载模式，需将 R4 改接为上拉至 3V3；其余供电（U2/C1-C4）、Type-C CC 电阻（R1/R2）、USB 差分线（IO18/IO19）、EN 复位 RC（R3/C5）及 IO2/IO8/I2C 上拉配置均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BOOT-STRAP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R4\"\n      ],\n      \"nets\": [\n        \"IO9\",\n        \"GND\",\n        \"3V3\"\n      ],\n      \"claim\": \"ESP32-C3 模组 U1 的启动配置脚 IO9（引脚 23）被 10kΩ 电阻 R4 外部下拉至 GND，会压倒芯片内部弱上拉，导致上电采样时 IO9 恒为低电平，芯片误入串口/USB 下载模式而无法按需求直接运行 Flash 固件。\",\n      \"suggestion\": \"将 R4（10kΩ）原接 GND 的 1 脚改接到 3V3 电源轨，使其作为 IO9 的上拉电阻；同时保留按键 SW1 对 GND 的下拉功能，保证默认上电 IO9 为高电平正常启动，仅按下 SW1 时进入下载模式。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"ESP32-C3-MINI-1-N4\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"IO9\"\n        },\n        {\n          \"ref\": \"R4\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        },\n        {\n          \"ref\": \"R4\",\n          \"field\": \"net\",\n          \"quoted\": \"IO9\"\n        },\n        {\n          \"ref\": \"R4\",\n          \"field\": \"net\",\n          \"quoted\": \"GND\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重启动配置错误（SEM-BOOT-STRAP）：ESP32-C3（U1）的启动脚 IO9 被 R4（10kΩ）错误下拉至 GND，会导致上电误进下载模式，需将 R4 改接为上拉至 3V3；其余供电（U2/C1-C4）、Type-C CC 电阻（R1/R2）、USB 差分线（IO18/IO19）、EN 复位 RC（R3/C5）及 IO2/IO8/I2C 上拉配置均正常。\"\n}\nJSON>>>\n"
+}

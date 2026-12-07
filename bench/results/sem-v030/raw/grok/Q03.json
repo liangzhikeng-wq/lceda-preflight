@@ -1,0 +1,87 @@
+{
+  "id": "Q03",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 279.125,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "充电指示灯D1阳极经R4接VBUS(5V)、阴极接CHRG开漏下拉",
+      "message": "充电指示灯D1阳极经R4接VBUS(5V)、阴极接CHRG开漏下拉。R4标称50Ω，按需求Vf≈2V计算I=(5-2)/50=60mA，超过20mA上限；按D1的Vf下限1.8V约为64mA。60mA亦超过KT-0603R正向电流20mA，灯珠功耗约120mW超过40mW，R4功耗约180mW超过100mW。",
+      "refs": [
+        "R4",
+        "D1"
+      ],
+      "nets": [
+        "VBUS",
+        "LA1",
+        "CHRG"
+      ],
+      "suggestion": "将R4改为1kΩ（与其料号0603WAF1001T5E及描述中的1kΩ一致），Vf≈2V时电流约3mA。若只要求不超过20mA，阻值至少150Ω。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 5,
+            "vf": 2,
+            "r_ohm": 50
+          },
+          "claimed_result": 60,
+          "recomputed": 60.0
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "50Ω"
+          },
+          {
+            "ref": "D1",
+            "field": "title",
+            "quoted": "KT-0603R"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "D1充电指示支路R4为50Ω，VBUS=5V、Vf≈2V时电流约60mA，超过20mA限值，出板前须加大R4。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-LED-CURRENT\",\"severity\":\"ERROR\",\"refs\":[\"R4\",\"D1\"],\"nets\":[\"VBUS\",\"LA1\",\"CHRG\"],\"claim\":\"充电指示灯D1阳极经R4接VBUS(5V)、阴极接CHRG开漏下拉。R4标称50Ω，按需求Vf≈2V计算I=(5-2)/50=60mA，超过20mA上限；按D1的Vf下限1.8V约为64mA。60mA亦超过KT-0603R正向电流20mA，灯珠功耗约120mW超过40mW，R4功耗约180mW超过100mW。\",\"suggestion\":\"将R4改为1kΩ（与其料号0603WAF1001T5E及描述中的1kΩ一致），Vf≈2V时电流约3mA。若只要求不超过20mA，阻值至少150Ω。\",\"evidence\":[{\"ref\":\"R4\",\"field\":\"value\",\"quoted\":\"50Ω\"},{\"ref\":\"D1\",\"field\":\"title\",\"quoted\":\"KT-0603R\"}],\"calc\":{\"fn\":\"led_current_mA\",\"args\":{\"vsrc\":5,\"vf\":2,\"r_ohm\":50},\"claimed_result\":60},\"fix\":{\"ref\":\"R4\",\"field\":\"value\",\"new\":\"1kΩ\"}}],\"summary\":\"D1充电指示支路R4为50Ω，VBUS=5V、Vf≈2V时电流约60mA，超过20mA限值，出板前须加大R4。\"}\nJSON>>>\n"
+}

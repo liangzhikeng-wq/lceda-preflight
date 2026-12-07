@@ -1,0 +1,84 @@
+{
+  "id": "Q01",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 27.84,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "TP4056 充电电流由 PROG 脚电阻决定，公式 I=1200V/Rprog",
+      "message": "TP4056 充电电流由 PROG 脚电阻决定，公式 I=1200V/Rprog。当前 R3 为 1.2kΩ，计算得充电电流为 1A (1000mA)，远超需求要求的 500mA 上限，可能导致电池过充发热或损坏。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG",
+        "GND"
+      ],
+      "suggestion": "将 R3 更换为 2.4kΩ 电阻，以将充电电流限制在 500mA (1200/2400=0.5A)。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 1200
+          },
+          "claimed_result": 1000,
+          "recomputed": 1000.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "2.4kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "1.2kΩ"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现充电电流设置错误：R3 阻值导致充电电流为 1A，超出 500mAh 电池推荐的 500mA 上限，需修改电阻值。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CHG-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R3\"\n      ],\n      \"nets\": [\n        \"PROG\",\n        \"GND\"\n      ],\n      \"claim\": \"TP4056 充电电流由 PROG 脚电阻决定，公式 I=1200V/Rprog。当前 R3 为 1.2kΩ，计算得充电电流为 1A (1000mA)，远超需求要求的 500mA 上限，可能导致电池过充发热或损坏。\",\n      \"suggestion\": \"将 R3 更换为 2.4kΩ 电阻，以将充电电流限制在 500mA (1200/2400=0.5A)。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"1.2kΩ\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"TP4056-42-ESOP8\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"tp4056_ichg_mA\",\n        \"args\": {\n          \"rprog_ohm\": 1200\n        },\n        \"claimed_result\": 1000\n      },\n      \"fix\": {\n        \"ref\": \"R3\",\n        \"field\": \"value\",\n        \"new\": \"2.4kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现充电电流设置错误：R3 阻值导致充电电流为 1A，超出 500mAh 电池推荐的 500mA 上限，需修改电阻值。\"\n}\nJSON>>>"
+}

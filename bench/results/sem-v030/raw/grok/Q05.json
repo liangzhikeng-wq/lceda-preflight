@@ -1,0 +1,114 @@
+{
+  "id": "Q05",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 259.828,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "ERROR",
+      "title": "U1(CH340C)的VCC接在5.0V的VBUS上，串口高电平跟随VCC约为5V",
+      "message": "U1(CH340C)的VCC接在5.0V的VBUS上，串口高电平跟随VCC约为5V。网络TXD把U1.TXD与H1.2直连，再接到需求所述不支持5V容忍的3.3V单片机，中间没有任何电平转换，5V高电平会过压损坏MCU接收脚。U1.V3所在的3V3只连了C2(100nF)退耦，不是串口电源，不能把TXD降到3.3V。RXD是MCU的3.3V输出进CH340，主要损伤路径在TXD。",
+      "refs": [
+        "U1",
+        "H1",
+        "C2"
+      ],
+      "nets": [
+        "VBUS",
+        "TXD",
+        "RXD",
+        "3V3"
+      ],
+      "suggestion": "保持VCC接5V时，在TXD到H1之间加5V转3.3V电平转换，使送到单片机的高电平不超过3.3V。若要串口本身就是3.3V，须用外部3.3V同时供给U1的VCC并把V3与VCC短接，且断开VCC与VBUS，不能用V3的内部3.3V输出反灌给VCC。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "CH340C"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "VCC"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "TXD"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "RXD"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "C2",
+            "field": "value",
+            "quoted": "100nF"
+          },
+          {
+            "ref": "C2",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "CH340C由VBUS 5.0V供电，TXD经H1直连不耐5V的3.3V单片机，电平域不安全。USB D+/D-极性、CC1/CC2的5.1kΩ对地以及CH340C免晶振均未见问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-VOLT-DOMAIN\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"H1\",\"C2\"],\"nets\":[\"VBUS\",\"TXD\",\"RXD\",\"3V3\"],\"claim\":\"U1(CH340C)的VCC接在5.0V的VBUS上，串口高电平跟随VCC约为5V。网络TXD把U1.TXD与H1.2直连，再接到需求所述不支持5V容忍的3.3V单片机，中间没有任何电平转换，5V高电平会过压损坏MCU接收脚。U1.V3所在的3V3只连了C2(100nF)退耦，不是串口电源，不能把TXD降到3.3V。RXD是MCU的3.3V输出进CH340，主要损伤路径在TXD。\",\"suggestion\":\"保持VCC接5V时，在TXD到H1之间加5V转3.3V电平转换，使送到单片机的高电平不超过3.3V。若要串口本身就是3.3V，须用外部3.3V同时供给U1的VCC并把V3与VCC短接，且断开VCC与VBUS，不能用V3的内部3.3V输出反灌给VCC。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"title\",\"quoted\":\"CH340C\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"VBUS\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"VCC\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"TXD\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"TXD\"},{\"ref\":\"H1\",\"field\":\"net\",\"quoted\":\"TXD\"},{\"ref\":\"H1\",\"field\":\"net\",\"quoted\":\"RXD\"},{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"3V3\"},{\"ref\":\"C2\",\"field\":\"value\",\"quoted\":\"100nF\"},{\"ref\":\"C2\",\"field\":\"net\",\"quoted\":\"3V3\"}]}],\"summary\":\"CH340C由VBUS 5.0V供电，TXD经H1直连不耐5V的3.3V单片机，电平域不安全。USB D+/D-极性、CC1/CC2的5.1kΩ对地以及CH340C免晶振均未见问题。\"}\nJSON>>>\n"
+}

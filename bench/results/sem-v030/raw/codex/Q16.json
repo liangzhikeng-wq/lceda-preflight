@@ -1,0 +1,107 @@
+{
+  "id": "Q16",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 26.804,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-CC-ROLE",
+      "severity": "ERROR",
+      "title": "J1 的 CC1 通过 5.1kΩ 电阻 R1 接到 5V VBUS，而非下拉到 GND，违反仅",
+      "message": "J1 的 CC1 通过 5.1kΩ 电阻 R1 接到 5V VBUS，而非下拉到 GND，违反仅作为受电端的要求，可能导致插头某一方向无法正确识别受电端。",
+      "refs": [
+        "J1",
+        "R1"
+      ],
+      "nets": [
+        "CC1",
+        "VBUS",
+        "GND"
+      ],
+      "suggestion": "将 R1 的 2 脚从 VBUS 改接 GND，保留 1 脚连接 CC1，阻值保持 5.1kΩ。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R1",
+            "field": "value",
+            "quoted": "5.1kΩ"
+          },
+          {
+            "ref": "R1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "R1",
+            "field": "net",
+            "quoted": "CC1"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-OTHER",
+      "severity": "ERROR",
+      "title": "U2 的供电脚连接 VBAT，IR 给出的电压为 4.2V，低于该器件标明的最低工作电压 4.5",
+      "message": "U2 的供电脚连接 VBAT，IR 给出的电压为 4.2V，低于该器件标明的最低工作电压 4.5V，差 0.3V，定时与输出功能无法保证。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "VBAT"
+      ],
+      "suggestion": "将 U2 更换为工作电压范围覆盖电池完整放电区间、引脚兼容的低压定时器，或为 U2 提供满足其工作电压范围的电源。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "NE555DR_C7593"
+          },
+          {
+            "ref": "U2",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现两处明确问题：R1 错接 VBUS，未满足 CC1 下拉要求；U2 供电低于规定工作电压。CC2 已通过 R2 的 5.1kΩ 电阻正确下拉到 GND。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-USB-CC-ROLE\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"J1\", \"R1\"],\n      \"nets\": [\"CC1\", \"VBUS\", \"GND\"],\n      \"claim\": \"J1 的 CC1 通过 5.1kΩ 电阻 R1 接到 5V VBUS，而非下拉到 GND，违反仅作为受电端的要求，可能导致插头某一方向无法正确识别受电端。\",\n      \"suggestion\": \"将 R1 的 2 脚从 VBUS 改接 GND，保留 1 脚连接 CC1，阻值保持 5.1kΩ。\",\n      \"evidence\": [\n        {\"ref\": \"R1\", \"field\": \"value\", \"quoted\": \"5.1kΩ\"},\n        {\"ref\": \"R1\", \"field\": \"net\", \"quoted\": \"VBUS\"},\n        {\"ref\": \"R1\", \"field\": \"net\", \"quoted\": \"CC1\"}\n      ]\n    },\n    {\n      \"rule_id\": \"SEM-OTHER\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U2\"],\n      \"nets\": [\"VBAT\"],\n      \"claim\": \"U2 的供电脚连接 VBAT，IR 给出的电压为 4.2V，低于该器件标明的最低工作电压 4.5V，差 0.3V，定时与输出功能无法保证。\",\n      \"suggestion\": \"将 U2 更换为工作电压范围覆盖电池完整放电区间、引脚兼容的低压定时器，或为 U2 提供满足其工作电压范围的电源。\",\n      \"evidence\": [\n        {\"ref\": \"U2\", \"field\": \"title\", \"quoted\": \"NE555DR_C7593\"},\n        {\"ref\": \"U2\", \"field\": \"net\", \"quoted\": \"VBAT\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现两处明确问题：R1 错接 VBUS，未满足 CC1 下拉要求；U2 供电低于规定工作电压。CC2 已通过 R2 的 5.1kΩ 电阻正确下拉到 GND。\"\n}\nJSON>>>"
+}

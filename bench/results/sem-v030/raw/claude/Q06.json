@@ -1,0 +1,76 @@
+{
+  "id": "Q06",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 10.879,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-DP-SWAP",
+      "severity": "ERROR",
+      "title": "CH340C 的 U1.5(D+) 接到网络 USB_DN，U1.6(D-) 接到 USB_DP",
+      "message": "CH340C 的 U1.5(D+) 接到网络 USB_DN，U1.6(D-) 接到 USB_DP。而 Type-C 接口 J1 的 A6/B6(DP) 在 USB_DP，A7/B7(DN) 在 USB_DN，所以 D+ 与 D- 在芯片端反接，USB 无法正常枚举。",
+      "refs": [
+        "U1",
+        "J1"
+      ],
+      "nets": [
+        "USB_DP",
+        "USB_DN"
+      ],
+      "suggestion": "把 U1.5(D+) 改接到 USB_DP（J1 的 A6/B6），U1.6(D-) 改接到 USB_DN（J1 的 A7/B7）。也可以对调两个网络标签，并复查 PCB 走线。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "D+"
+          },
+          {
+            "ref": "J1",
+            "field": "net",
+            "quoted": "USB_DP"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "J1 到 U1 的 USB 差分线存在 D+/D- 极性交叉：U1 的 D+ 脚接到了 J1 的 D- 网络，U1 的 D- 脚接到了 J1 的 D+ 网络，出板前必须修正。J1 的 CC1/CC2 各有 5.1kΩ 下拉到 GND，这部分正常。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-USB-DP-SWAP\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"J1\"],\"nets\":[\"USB_DP\",\"USB_DN\"],\"claim\":\"CH340C 的 U1.5(D+) 接到网络 USB_DN，U1.6(D-) 接到 USB_DP。而 Type-C 接口 J1 的 A6/B6(DP) 在 USB_DP，A7/B7(DN) 在 USB_DN，所以 D+ 与 D- 在芯片端反接，USB 无法正常枚举。\",\"suggestion\":\"把 U1.5(D+) 改接到 USB_DP（J1 的 A6/B6），U1.6(D-) 改接到 USB_DN（J1 的 A7/B7）。也可以对调两个网络标签，并复查 PCB 走线。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"USB_DN\"},{\"ref\":\"U1\",\"field\":\"pin\",\"quoted\":\"D+\"},{\"ref\":\"J1\",\"field\":\"net\",\"quoted\":\"USB_DP\"}]}],\"summary\":\"J1 到 U1 的 USB 差分线存在 D+/D- 极性交叉：U1 的 D+ 脚接到了 J1 的 D- 网络，U1 的 D- 脚接到了 J1 的 D+ 网络，出板前必须修正。J1 的 CC1/CC2 各有 5.1kΩ 下拉到 GND，这部分正常。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "Q19",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 25.986,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BAT-PROTECT",
+      "severity": "ERROR",
+      "title": "电池座 J2 直接连接 TP4056 的 BAT 引脚，缺少防反接保护器件，用户插反电池将导致芯",
+      "message": "电池座 J2 直接连接 TP4056 的 BAT 引脚，缺少防反接保护器件，用户插反电池将导致芯片损坏",
+      "refs": [
+        "J2",
+        "U1"
+      ],
+      "nets": [
+        "VBAT",
+        "GND"
+      ],
+      "suggestion": "在 J2 与 U1 之间增加防反接 MOSFET 或肖特基二极管",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电路缺少电池反接保护，存在严重安全隐患",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BAT-PROTECT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"J2\",\n        \"U1\"\n      ],\n      \"nets\": [\n        \"VBAT\",\n        \"GND\"\n      ],\n      \"claim\": \"电池座 J2 直接连接 TP4056 的 BAT 引脚，缺少防反接保护器件，用户插反电池将导致芯片损坏\",\n      \"suggestion\": \"在 J2 与 U1 之间增加防反接 MOSFET 或肖特基二极管\",\n      \"evidence\": [\n        {\n          \"ref\": \"J2\",\n          \"field\": \"net\",\n          \"quoted\": \"VBAT\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"VBAT\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"电路缺少电池反接保护，存在严重安全隐患\"\n}\nJSON>>>"
+}

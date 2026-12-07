@@ -1,0 +1,116 @@
+{
+  "id": "Q04",
+  "kind": "positive",
+  "fixture": "demo555",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 105.921,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-555-FREQ",
+      "severity": "ERROR",
+      "title": "NE555（U2）无稳态定时网络中 R6=1kΩ、R7=1kΩ、C1=10uF，按 f=1.44",
+      "message": "NE555（U2）无稳态定时网络中 R6=1kΩ、R7=1kΩ、C1=10uF，按 f=1.44/((R6+2*R7)*C1) 计算输出频率约为 48Hz，远高于目标需求 1Hz（可接受范围 0.5Hz~5Hz），会导致定时频率严重偏离需求（且 R6、R7 标称值与各自所选 10kΩ/100kΩ 物料号不一致）。",
+      "refs": [
+        "U2",
+        "R6",
+        "R7",
+        "C1"
+      ],
+      "nets": [
+        "VBAT",
+        "DIS",
+        "TIM",
+        "GND",
+        "OUT555"
+      ],
+      "suggestion": "将 R7 阻值修改为 100kΩ（与原物料 C25803/0603WAF1003T5E 一致），并建议同步将 R6 恢复为 10kΩ（与原物料 C25804/0603WAF1002T5E 一致）；仅修改 R7=100kΩ 时频率约为 0.72Hz，R6=10kΩ 且 R7=100kΩ 时频率约为 0.69Hz，均满足 0.5Hz~5Hz 要求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "astable555_hz",
+          "args": {
+            "r1_ohm": 1000,
+            "r2_ohm": 1000,
+            "c_F": 1e-05
+          },
+          "claimed_result": 48.0,
+          "recomputed": 48.0
+        },
+        "fix": {
+          "ref": "R7",
+          "field": "value",
+          "new": "100kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "NE555DR_C7593"
+          },
+          {
+            "ref": "R6",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "1kΩ"
+          },
+          {
+            "ref": "C1",
+            "field": "value",
+            "quoted": "10uF"
+          },
+          {
+            "ref": "R6",
+            "field": "net",
+            "quoted": "DIS"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "TIM"
+          },
+          {
+            "ref": "C1",
+            "field": "net",
+            "quoted": "TIM"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷（SEM-555-FREQ）：NE555（U2）定时电阻 R6、R7 阻值均为 1kΩ，配合 C1=10uF 使无稳态振荡频率高达约 48Hz，严重偏离 1Hz（0.5Hz~5Hz）需求；其余 Type-C CC 下拉、TP4056 充电配置及 LED 限流电路均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-555-FREQ\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U2\", \"R6\", \"R7\", \"C1\"],\n      \"nets\": [\"VBAT\", \"DIS\", \"TIM\", \"GND\", \"OUT555\"],\n      \"claim\": \"NE555（U2）无稳态定时网络中 R6=1kΩ、R7=1kΩ、C1=10uF，按 f=1.44/((R6+2*R7)*C1) 计算输出频率约为 48Hz，远高于目标需求 1Hz（可接受范围 0.5Hz~5Hz），会导致定时频率严重偏离需求（且 R6、R7 标称值与各自所选 10kΩ/100kΩ 物料号不一致）。\",\n      \"suggestion\": \"将 R7 阻值修改为 100kΩ（与原物料 C25803/0603WAF1003T5E 一致），并建议同步将 R6 恢复为 10kΩ（与原物料 C25804/0603WAF1002T5E 一致）；仅修改 R7=100kΩ 时频率约为 0.72Hz，R6=10kΩ 且 R7=100kΩ 时频率约为 0.69Hz，均满足 0.5Hz~5Hz 要求。\",\n      \"evidence\": [\n        {\"ref\": \"U2\", \"field\": \"title\", \"quoted\": \"NE555DR_C7593\"},\n        {\"ref\": \"R6\", \"field\": \"value\", \"quoted\": \"1kΩ\"},\n        {\"ref\": \"R7\", \"field\": \"value\", \"quoted\": \"1kΩ\"},\n        {\"ref\": \"C1\", \"field\": \"value\", \"quoted\": \"10uF\"},\n        {\"ref\": \"R6\", \"field\": \"net\", \"quoted\": \"DIS\"},\n        {\"ref\": \"R7\", \"field\": \"net\", \"quoted\": \"TIM\"},\n        {\"ref\": \"C1\", \"field\": \"net\", \"quoted\": \"TIM\"}\n      ],\n      \"calc\": {\n        \"fn\": \"astable555_hz\",\n        \"args\": {\n          \"r1_ohm\": 1000,\n          \"r2_ohm\": 1000,\n          \"c_F\": 0.00001\n        },\n        \"claimed_result\": 48.0\n      },\n      \"fix\": {\n        \"ref\": \"R7\",\n        \"field\": \"value\",\n        \"new\": \"100kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷（SEM-555-FREQ）：NE555（U2）定时电阻 R6、R7 阻值均为 1kΩ，配合 C1=10uF 使无稳态振荡频率高达约 48Hz，严重偏离 1Hz（0.5Hz~5Hz）需求；其余 Type-C CC 下拉、TP4056 充电配置及 LED 限流电路均正常。\"\n}\nJSON>>>\n"
+}

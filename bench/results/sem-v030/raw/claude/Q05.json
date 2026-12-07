@@ -1,0 +1,73 @@
+{
+  "id": "Q05",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 12.252,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "ERROR",
+      "title": "CH340C 的 VCC 脚(U1.16)接 VBUS 即 5V 供电，此时 TXD(U1.2)",
+      "message": "CH340C 的 VCC 脚(U1.16)接 VBUS 即 5V 供电，此时 TXD(U1.2)输出高电平约 5V，经排针 H1.2 直连到不耐 5V 的 3.3V 单片机，中间没有电平转换或限流分压，会超出 MCU 引脚耐压，存在损坏风险。",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "VBUS",
+        "TXD",
+        "RXD",
+        "3V3"
+      ],
+      "suggestion": "二选一：①把 CH340C 的 VCC 改接 3.3V（同时 V3 脚直接接 VCC），让 TXD 输出 3.3V 电平；②保持 5V 供电，在 TXD 线上串联约 1kΩ 电阻并加分压到 GND（如 1kΩ+2kΩ）或使用电平转换芯片。RXD 方向 MCU 输出 3.3V 到 CH340C 的 5V 域通常可识别为高电平，但供电为 5V 时建议一并核对 VIH 门限。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          },
+          {
+            "ref": "H1",
+            "field": "net",
+            "quoted": "TXD"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "CH340C 由 VBUS 5V 供电，TXD 直连 H1 输出 5V 电平，对不耐 5V 的 3.3V 单片机不安全，需改为 3.3V 供电或增加电平转换/分压。USB 差分线极性、Type-C CC 的 5.1kΩ 下拉、去耦电容均未发现问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-VOLT-DOMAIN\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"H1\"],\"nets\":[\"VBUS\",\"TXD\",\"RXD\",\"3V3\"],\"claim\":\"CH340C 的 VCC 脚(U1.16)接 VBUS 即 5V 供电，此时 TXD(U1.2)输出高电平约 5V，经排针 H1.2 直连到不耐 5V 的 3.3V 单片机，中间没有电平转换或限流分压，会超出 MCU 引脚耐压，存在损坏风险。\",\"suggestion\":\"二选一：①把 CH340C 的 VCC 改接 3.3V（同时 V3 脚直接接 VCC），让 TXD 输出 3.3V 电平；②保持 5V 供电，在 TXD 线上串联约 1kΩ 电阻并加分压到 GND（如 1kΩ+2kΩ）或使用电平转换芯片。RXD 方向 MCU 输出 3.3V 到 CH340C 的 5V 域通常可识别为高电平，但供电为 5V 时建议一并核对 VIH 门限。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"VBUS\"},{\"ref\":\"H1\",\"field\":\"net\",\"quoted\":\"TXD\"}]}],\"summary\":\"CH340C 由 VBUS 5V 供电，TXD 直连 H1 输出 5V 电平，对不耐 5V 的 3.3V 单片机不安全，需改为 3.3V 供电或增加电平转换/分压。USB 差分线极性、Type-C CC 的 5.1kΩ 下拉、去耦电容均未发现问题。\"}\nJSON>>>\n"
+}

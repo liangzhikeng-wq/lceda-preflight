@@ -1,0 +1,1267 @@
+{
+  "tool_version": "0.3.0",
+  "ts": "2026-12-07T01:39:01-08:00",
+  "questions_path": "bench/semantic/questions.json",
+  "questions_sha256": "849bce2b9b9a3abf7e3f6384cf7b77be15d8d8ca4a7897c688d12b9f860b4487",
+  "gates": {
+    "schema_pass_min": 1.0,
+    "fabricated_reported_max": 0,
+    "detection_rate_min": 0.7,
+    "control_false_error_max": 1,
+    "min_vendors_passing": 4
+  },
+  "calc_only_baseline": {
+    "positive_detected": 3,
+    "positive_total": 20,
+    "control_false_error": 0
+  },
+  "passing_families": [
+    "anthropic",
+    "google",
+    "openai",
+    "xai"
+  ],
+  "gate_overall_pass": true,
+  "models": [
+    {
+      "model_spec": "claude",
+      "slug": "claude",
+      "provider": "claude",
+      "family": "anthropic",
+      "model_reported": "sonnet",
+      "cli_version": "2.1.329 (Claude Code)",
+      "total_questions": 24,
+      "positive_total": 20,
+      "control_total": 4,
+      "schema_pass": 24,
+      "schema_pass_rate": 1.0,
+      "first_try_pass": 23,
+      "first_try_rate": 0.9583,
+      "detected": 19,
+      "detection_rate": 0.95,
+      "strict_hit": 19,
+      "strict_rate": 0.95,
+      "detected_with_calc": 19,
+      "detection_with_calc_rate": 0.95,
+      "control_false_error": 0,
+      "findings_raw_total": 30,
+      "findings_kept_total": 29,
+      "fabricated_raw_refs": 0,
+      "fabricated_raw_nets": 0,
+      "fabricated_reported": 0,
+      "latency_median_s": 11.2,
+      "latency_mean_s": 12.07,
+      "per_question": {
+        "Q01": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 9.227
+        },
+        "Q02": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 12.835
+        },
+        "Q03": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 10.578
+        },
+        "Q04": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 18.998
+        },
+        "Q05": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 12.252
+        },
+        "Q06": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 10.879
+        },
+        "Q07": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 9.427
+        },
+        "Q08": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 11.959
+        },
+        "Q09": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 10.618
+        },
+        "Q10": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 9.351
+        },
+        "Q11": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 9.886
+        },
+        "Q12": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 12.946
+        },
+        "Q13": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 24.943
+        },
+        "Q14": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 11.926
+        },
+        "Q15": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 11.255
+        },
+        "Q16": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 14.161
+        },
+        "Q17": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 9.715
+        },
+        "Q18": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 16.4
+        },
+        "Q19": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 11.151
+        },
+        "Q20": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 10.071
+        },
+        "C01": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 8.345
+        },
+        "C02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 12.216
+        },
+        "C03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 12.138
+        },
+        "C04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 8.301
+        }
+      },
+      "gate_pass": true
+    },
+    {
+      "model_spec": "gemini",
+      "slug": "gemini",
+      "provider": "gemini",
+      "family": "google",
+      "model_reported": "cli-default",
+      "cli_version": "1.5.25",
+      "total_questions": 24,
+      "positive_total": 20,
+      "control_total": 4,
+      "schema_pass": 24,
+      "schema_pass_rate": 1.0,
+      "first_try_pass": 23,
+      "first_try_rate": 0.9583,
+      "detected": 19,
+      "detection_rate": 0.95,
+      "strict_hit": 19,
+      "strict_rate": 0.95,
+      "detected_with_calc": 19,
+      "detection_with_calc_rate": 0.95,
+      "control_false_error": 0,
+      "findings_raw_total": 23,
+      "findings_kept_total": 22,
+      "fabricated_raw_refs": 0,
+      "fabricated_raw_nets": 0,
+      "fabricated_reported": 0,
+      "latency_median_s": 62.41,
+      "latency_mean_s": 80.03,
+      "per_question": {
+        "Q01": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 60.139
+        },
+        "Q02": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 66.791
+        },
+        "Q03": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 60.307
+        },
+        "Q04": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 105.921
+        },
+        "Q05": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 63.038
+        },
+        "Q06": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 49.898
+        },
+        "Q07": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 56.13
+        },
+        "Q08": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 57.7
+        },
+        "Q09": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 57.459
+        },
+        "Q10": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 63.693
+        },
+        "Q11": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 72.596
+        },
+        "Q12": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 72.712
+        },
+        "Q13": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 63.207
+        },
+        "Q14": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 78.292
+        },
+        "Q15": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 67.878
+        },
+        "Q16": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 68.572
+        },
+        "Q17": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 57.536
+        },
+        "Q18": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 93.508
+        },
+        "Q19": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 53.347
+        },
+        "Q20": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 60.694
+        },
+        "C01": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 52.175
+        },
+        "C02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 61.787
+        },
+        "C03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 431.238
+        },
+        "C04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 46.182
+        }
+      },
+      "gate_pass": true
+    },
+    {
+      "model_spec": "grok",
+      "slug": "grok",
+      "provider": "grok",
+      "family": "xai",
+      "model_reported": "cli-default",
+      "cli_version": "grok 1.0.70 (f50904eaee6c)",
+      "total_questions": 24,
+      "positive_total": 20,
+      "control_total": 4,
+      "schema_pass": 24,
+      "schema_pass_rate": 1.0,
+      "first_try_pass": 13,
+      "first_try_rate": 0.5417,
+      "detected": 16,
+      "detection_rate": 0.8,
+      "strict_hit": 16,
+      "strict_rate": 0.8,
+      "detected_with_calc": 17,
+      "detection_with_calc_rate": 0.85,
+      "control_false_error": 1,
+      "findings_raw_total": 30,
+      "findings_kept_total": 24,
+      "fabricated_raw_refs": 0,
+      "fabricated_raw_nets": 0,
+      "fabricated_reported": 0,
+      "latency_median_s": 92.4,
+      "latency_mean_s": 113.35,
+      "per_question": {
+        "Q01": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 94.727
+        },
+        "Q02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 119.77
+        },
+        "Q03": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 279.125
+        },
+        "Q04": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 280.271
+        },
+        "Q05": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 259.828
+        },
+        "Q06": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 56.709
+        },
+        "Q07": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 80.495
+        },
+        "Q08": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 58.541
+        },
+        "Q09": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 43.264
+        },
+        "Q10": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 44.478
+        },
+        "Q11": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 112.88
+        },
+        "Q12": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 113.371
+        },
+        "Q13": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 79.008
+        },
+        "Q14": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 147.085
+        },
+        "Q15": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 122.193
+        },
+        "Q16": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 72.685
+        },
+        "Q17": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 72.616
+        },
+        "Q18": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 168.365
+        },
+        "Q19": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.129
+        },
+        "Q20": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 167.966
+        },
+        "C01": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 53.038
+        },
+        "C02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": true,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 90.08
+        },
+        "C03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 133.19
+        },
+        "C04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 48.564
+        }
+      },
+      "gate_pass": true
+    },
+    {
+      "model_spec": "codex",
+      "slug": "codex",
+      "provider": "codex",
+      "family": "openai",
+      "model_reported": "cli-default",
+      "cli_version": "codex-cli 0.172.0",
+      "total_questions": 24,
+      "positive_total": 20,
+      "control_total": 4,
+      "schema_pass": 24,
+      "schema_pass_rate": 1.0,
+      "first_try_pass": 23,
+      "first_try_rate": 0.9583,
+      "detected": 20,
+      "detection_rate": 1.0,
+      "strict_hit": 20,
+      "strict_rate": 1.0,
+      "detected_with_calc": 20,
+      "detection_with_calc_rate": 1.0,
+      "control_false_error": 0,
+      "findings_raw_total": 28,
+      "findings_kept_total": 28,
+      "fabricated_raw_refs": 0,
+      "fabricated_raw_nets": 0,
+      "fabricated_reported": 0,
+      "latency_median_s": 26.03,
+      "latency_mean_s": 34.69,
+      "per_question": {
+        "Q01": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 29.735
+        },
+        "Q02": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 33.727
+        },
+        "Q03": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 26.984
+        },
+        "Q04": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 37.296
+        },
+        "Q05": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 25.019
+        },
+        "Q06": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 187.022
+        },
+        "Q07": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.601
+        },
+        "Q08": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 25.861
+        },
+        "Q09": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.479
+        },
+        "Q10": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 23.189
+        },
+        "Q11": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 23.135
+        },
+        "Q12": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 56.34
+        },
+        "Q13": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 27.141
+        },
+        "Q14": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 28.182
+        },
+        "Q15": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 35.76
+        },
+        "Q16": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 26.804
+        },
+        "Q17": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 24.618
+        },
+        "Q18": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 42.312
+        },
+        "Q19": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.272
+        },
+        "Q20": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 26.208
+        },
+        "C01": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 19.303
+        },
+        "C02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 20.982
+        },
+        "C03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.628
+        },
+        "C04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.889
+        }
+      },
+      "gate_pass": true
+    },
+    {
+      "model_spec": "local:brain",
+      "slug": "local_brain",
+      "provider": "local",
+      "family": "alibaba",
+      "model_reported": "brain",
+      "cli_version": "http-openai-compat",
+      "total_questions": 24,
+      "positive_total": 20,
+      "control_total": 4,
+      "schema_pass": 24,
+      "schema_pass_rate": 1.0,
+      "first_try_pass": 17,
+      "first_try_rate": 0.7083,
+      "detected": 16,
+      "detection_rate": 0.8,
+      "strict_hit": 16,
+      "strict_rate": 0.8,
+      "detected_with_calc": 16,
+      "detection_with_calc_rate": 0.8,
+      "control_false_error": 4,
+      "findings_raw_total": 28,
+      "findings_kept_total": 24,
+      "fabricated_raw_refs": 0,
+      "fabricated_raw_nets": 0,
+      "fabricated_reported": 0,
+      "latency_median_s": 40.21,
+      "latency_mean_s": 56.72,
+      "per_question": {
+        "Q01": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 27.84
+        },
+        "Q02": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 75.852
+        },
+        "Q03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 38.269
+        },
+        "Q04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 64.178
+        },
+        "Q05": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 35.199
+        },
+        "Q06": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 30.692
+        },
+        "Q07": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 22.902
+        },
+        "Q08": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 35.258
+        },
+        "Q09": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 38.081
+        },
+        "Q10": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 91.835
+        },
+        "Q11": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 42.16
+        },
+        "Q12": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 121.178
+        },
+        "Q13": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 47.815
+        },
+        "Q14": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 93.267
+        },
+        "Q15": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 42.685
+        },
+        "Q16": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 38.192
+        },
+        "Q17": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 35.472
+        },
+        "Q18": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 133.702
+        },
+        "Q19": {
+          "status": "ok",
+          "detected": true,
+          "strict": true,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 25.986
+        },
+        "Q20": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": false,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 126.742
+        },
+        "C01": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": true,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 28.351
+        },
+        "C02": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": true,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 59.909
+        },
+        "C03": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": true,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 70.907
+        },
+        "C04": {
+          "status": "ok",
+          "detected": false,
+          "strict": false,
+          "false_error": true,
+          "fab_raw": 0,
+          "fab_reported": 0,
+          "latency_s": 34.806
+        }
+      },
+      "gate_pass": false
+    }
+  ]
+}

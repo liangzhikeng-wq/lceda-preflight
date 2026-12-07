@@ -1,0 +1,86 @@
+{
+  "id": "Q19",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 53.347,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BAT-PROTECT",
+      "severity": "ERROR",
+      "title": "用户需求明确要求电池座 J2 具备防电池反接保护器件，但电路中 J2 的 1 脚直接连接 VBA",
+      "message": "用户需求明确要求电池座 J2 具备防电池反接保护器件，但电路中 J2 的 1 脚直接连接 VBAT 网络并直通充电芯片 U1（TP4056-42-ESOP8）的 BAT 引脚（5 脚），2 脚直连 GND，整条电池通路未放置任何防反接 MOSFET、防反接二极管或锂电保护电路，普通用户反插电池会直接烧毁 U1。",
+      "refs": [
+        "J2",
+        "U1"
+      ],
+      "nets": [
+        "VBAT",
+        "GND"
+      ],
+      "suggestion": "在 J2 与 U1 的电池回路之间增加防反接保护电路：推荐在电池负极（J2.2 与 GND 之间）串联锂电保护方案（如 DW01A + 双 NMOS 8205A，可同时实现防反接与过充/过放/过流保护），或增加 PMOS/NMOS 防反接电路（注意充电回路需双向导通，不可在 VBAT 充电通路上单纯串联单向二极管以免阻断充电）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J2",
+            "field": "title",
+            "quoted": "S2B-PH-K-S(LF)(SN)"
+          },
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "TP4056-42-ESOP8"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项出板前语义错误（SEM-BAT-PROTECT）：电池座 J2 直接连接到 VBAT/GND 及 U1（TP4056）的 BAT 引脚，缺少用户需求要求的防电池反接保护器件；其余 Type-C CC 下拉电阻、1A 充电电流配置（R3=1.2kΩ）及状态指示 LED 限流电路均符合常规设计。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BAT-PROTECT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"J2\", \"U1\"],\n      \"nets\": [\"VBAT\", \"GND\"],\n      \"claim\": \"用户需求明确要求电池座 J2 具备防电池反接保护器件，但电路中 J2 的 1 脚直接连接 VBAT 网络并直通充电芯片 U1（TP4056-42-ESOP8）的 BAT 引脚（5 脚），2 脚直连 GND，整条电池通路未放置任何防反接 MOSFET、防反接二极管或锂电保护电路，普通用户反插电池会直接烧毁 U1。\",\n      \"suggestion\": \"在 J2 与 U1 的电池回路之间增加防反接保护电路：推荐在电池负极（J2.2 与 GND 之间）串联锂电保护方案（如 DW01A + 双 NMOS 8205A，可同时实现防反接与过充/过放/过流保护），或增加 PMOS/NMOS 防反接电路（注意充电回路需双向导通，不可在 VBAT 充电通路上单纯串联单向二极管以免阻断充电）。\",\n      \"evidence\": [\n        {\"ref\": \"J2\", \"field\": \"title\", \"quoted\": \"S2B-PH-K-S(LF)(SN)\"},\n        {\"ref\": \"J2\", \"field\": \"net\", \"quoted\": \"VBAT\"},\n        {\"ref\": \"J2\", \"field\": \"net\", \"quoted\": \"GND\"},\n        {\"ref\": \"U1\", \"field\": \"title\", \"quoted\": \"TP4056-42-ESOP8\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"VBAT\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项出板前语义错误（SEM-BAT-PROTECT）：电池座 J2 直接连接到 VBAT/GND 及 U1（TP4056）的 BAT 引脚，缺少用户需求要求的防电池反接保护器件；其余 Type-C CC 下拉电阻、1A 充电电流配置（R3=1.2kΩ）及状态指示 LED 限流电路均符合常规设计。\"\n}\nJSON>>>\n"
+}

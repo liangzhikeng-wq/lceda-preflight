@@ -1,0 +1,76 @@
+{
+  "id": "Q10",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 44.478,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-PWR-BUDGET",
+      "severity": "ERROR",
+      "title": "U2 原理图标称输出电流仅 150mA（Value 为 ME6211-3.3(150mA)，Ou",
+      "message": "U2 原理图标称输出电流仅 150mA（Value 为 ME6211-3.3(150mA)，Output Current 为 150mA），低于需求中 ESP32-C3 Wi-Fi 发射峰值 400mA，3V3 无电流余量，发射时会掉压复位。同器件 Description/压差却写成 600mA 与 AP2112K-3.3，标称互相矛盾，不能按 600mA 放行。",
+      "refs": [
+        "U2",
+        "U1"
+      ],
+      "nets": [
+        "3V3",
+        "VBUS"
+      ],
+      "suggestion": "更换明确持续输出不低于 500mA 的 3.3V LDO，并把 Value 与 Output Current 改成与实际型号一致；若确认贴 AP2112K-3.3TRG1（600mA），须删掉 150mA/ME6211 标注，并按 (5V-3.3V)×0.4A≈0.68W 核算 SOT-23-5 温升与 3V3 去耦。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "value",
+            "quoted": "ME6211-3.3(150mA)"
+          },
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "AP2112K-3.3TRG1"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "ESP32-C3-MINI-1-N4"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "U2 标称 150mA 盖不住 ESP32-C3 Wi-Fi 峰值 400mA，且与 AP2112/600mA 描述冲突，出板前必须先统一型号与电流余量。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-PWR-BUDGET\",\"severity\":\"ERROR\",\"refs\":[\"U2\",\"U1\"],\"nets\":[\"3V3\",\"VBUS\"],\"claim\":\"U2 原理图标称输出电流仅 150mA（Value 为 ME6211-3.3(150mA)，Output Current 为 150mA），低于需求中 ESP32-C3 Wi-Fi 发射峰值 400mA，3V3 无电流余量，发射时会掉压复位。同器件 Description/压差却写成 600mA 与 AP2112K-3.3，标称互相矛盾，不能按 600mA 放行。\",\"suggestion\":\"更换明确持续输出不低于 500mA 的 3.3V LDO，并把 Value 与 Output Current 改成与实际型号一致；若确认贴 AP2112K-3.3TRG1（600mA），须删掉 150mA/ME6211 标注，并按 (5V-3.3V)×0.4A≈0.68W 核算 SOT-23-5 温升与 3V3 去耦。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"value\",\"quoted\":\"ME6211-3.3(150mA)\"},{\"ref\":\"U2\",\"field\":\"title\",\"quoted\":\"AP2112K-3.3TRG1\"},{\"ref\":\"U1\",\"field\":\"title\",\"quoted\":\"ESP32-C3-MINI-1-N4\"}]}],\"summary\":\"U2 标称 150mA 盖不住 ESP32-C3 Wi-Fi 峰值 400mA，且与 AP2112/600mA 描述冲突，出板前必须先统一型号与电流余量。\"}\nJSON>>>\n"
+}

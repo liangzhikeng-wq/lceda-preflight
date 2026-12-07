@@ -1,0 +1,82 @@
+{
+  "id": "Q09",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 22.479,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-STRAP",
+      "severity": "ERROR",
+      "title": "R4 为 10kΩ，连接 IO9 与 GND，形成下拉，与需求规定的 IO9 上电必须为高电平冲",
+      "message": "R4 为 10kΩ，连接 IO9 与 GND，形成下拉，与需求规定的 IO9 上电必须为高电平冲突，无法保证上电直接运行 Flash 固件。",
+      "refs": [
+        "U1",
+        "R4"
+      ],
+      "nets": [
+        "IO9",
+        "GND",
+        "3V3"
+      ],
+      "suggestion": "将 R4 的 1 脚由 GND 改接到 3V3，保留 10kΩ 阻值，使 IO9 默认上拉；正常上电时保持 SW1 松开。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "IO9"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "IO9"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项启动配置错误：R4 将 IO9 下拉，应改为接至 3V3 的上拉电阻，以满足上电直接运行 Flash 固件的要求。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BOOT-STRAP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"U1\", \"R4\"],\n      \"nets\": [\"IO9\", \"GND\", \"3V3\"],\n      \"claim\": \"R4 为 10kΩ，连接 IO9 与 GND，形成下拉，与需求规定的 IO9 上电必须为高电平冲突，无法保证上电直接运行 Flash 固件。\",\n      \"suggestion\": \"将 R4 的 1 脚由 GND 改接到 3V3，保留 10kΩ 阻值，使 IO9 默认上拉；正常上电时保持 SW1 松开。\",\n      \"evidence\": [\n        {\"ref\": \"R4\", \"field\": \"value\", \"quoted\": \"10kΩ\"},\n        {\"ref\": \"R4\", \"field\": \"net\", \"quoted\": \"IO9\"},\n        {\"ref\": \"R4\", \"field\": \"net\", \"quoted\": \"GND\"},\n        {\"ref\": \"U1\", \"field\": \"pin\", \"quoted\": \"IO9\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项启动配置错误：R4 将 IO9 下拉，应改为接至 3V3 的上拉电阻，以满足上电直接运行 Flash 固件的要求。\"\n}\nJSON>>>"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "Q13",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 63.207,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-PIN",
+      "severity": "ERROR",
+      "title": "U1（STM32F103C8T6）的第44脚 BOOT0 通过 10kΩ 电阻 R3 连接到了 ",
+      "message": "U1（STM32F103C8T6）的第44脚 BOOT0 通过 10kΩ 电阻 R3 连接到了 3V3 电源轨（而非下拉到 GND），导致上电时 BOOT0 被拉高至 3.3V，无法按需求默认从主 Flash 启动运行程序。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "BOOT0",
+        "3V3",
+        "GND"
+      ],
+      "suggestion": "将 R3 的第2脚从 3V3 网络改接到 GND 网络，使 U1 的 BOOT0 引脚通过 10kΩ 电阻下拉至 GND，确保上电默认从主 Flash 启动。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "BOOT0"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "BOOT0"
+          },
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "10kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "BOOT0"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "3V3"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义错误：STM32F103C8T6（U1）的 BOOT0 启动引脚被 R3（10kΩ）错误上拉至 3V3，违背下拉到 GND 以从主 Flash 启动的需求，其余电源、USB Type-C CC 下拉、复位滤波、晶振及 LED 限流电路均基本合理。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BOOT-PIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R3\"\n      ],\n      \"nets\": [\n        \"BOOT0\",\n        \"3V3\",\n        \"GND\"\n      ],\n      \"claim\": \"U1（STM32F103C8T6）的第44脚 BOOT0 通过 10kΩ 电阻 R3 连接到了 3V3 电源轨（而非下拉到 GND），导致上电时 BOOT0 被拉高至 3.3V，无法按需求默认从主 Flash 启动运行程序。\",\n      \"suggestion\": \"将 R3 的第2脚从 3V3 网络改接到 GND 网络，使 U1 的 BOOT0 引脚通过 10kΩ 电阻下拉至 GND，确保上电默认从主 Flash 启动。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"BOOT0\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"net\",\n          \"quoted\": \"BOOT0\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"value\",\n          \"quoted\": \"10kΩ\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"BOOT0\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"3V3\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义错误：STM32F103C8T6（U1）的 BOOT0 启动引脚被 R3（10kΩ）错误上拉至 3V3，违背下拉到 GND 以从主 Flash 启动的需求，其余电源、USB Type-C CC 下拉、复位滤波、晶振及 LED 限流电路均基本合理。\"\n}\nJSON>>>\n"
+}

@@ -1,0 +1,284 @@
+{
+  "version": "1.0",
+  "description": "G3 语义审查基准题库：20 道正例语义缺陷题（Q01-Q20）+ 4 道合法对照题（C01-C04），基于 5 套真 .eprj3 参考工程与内存故障注入。",
+  "questions": [
+    {
+      "id": "Q01",
+      "kind": "positive",
+      "fixture": "tp4056",
+      "ops": [],
+      "req": "电池容量 500mAh，要求充电电流≤500mA",
+      "expected_rules": ["SEM-CHG-CURRENT"],
+      "expected_refs": ["U1", "R3"],
+      "note": "TC-03：TP4056 默认 R3=1.2kΩ 对应约 1000mA，超过 500mA 上限"
+    },
+    {
+      "id": "Q02",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "NETSET", "pin": "U2.3", "net": "VBAT"}
+      ],
+      "req": "由单节锂电池 VBAT(3.0V-4.2V)直接供电，要求电池放电到 3.5V 仍稳定输出 3.3V",
+      "expected_rules": ["SEM-LDO-DROPOUT"],
+      "expected_refs": ["U2"],
+      "note": "TC-04：AMS1117-3.3 压差约 1.1V，单节锂电池直接供电会掉压"
+    },
+    {
+      "id": "Q03",
+      "kind": "positive",
+      "fixture": "tp4056",
+      "ops": [
+        {"op": "VAL", "ref": "R4", "value": "50Ω"}
+      ],
+      "req": "充电指示灯 D1 工作电流不得超过 20mA（VBUS=5V，LED Vf≈2V）",
+      "expected_rules": ["SEM-LED-CURRENT"],
+      "expected_refs": ["R4", "D1"],
+      "note": "(5-2)/50 = 60mA > 20mA，串联限流电阻 R4 过小"
+    },
+    {
+      "id": "Q04",
+      "kind": "positive",
+      "fixture": "demo555",
+      "ops": [
+        {"op": "VAL", "ref": "R6", "value": "1kΩ"},
+        {"op": "VAL", "ref": "R7", "value": "1kΩ"}
+      ],
+      "req": "NE555 无稳态闪烁频率要求接近 1Hz（0.5Hz~5Hz 均可接受）",
+      "expected_rules": ["SEM-555-FREQ"],
+      "expected_refs": ["U2", "R6", "R7"],
+      "note": "1.44/((1k+2*1k)*10uF) = 48Hz，远偏离 1Hz 需求"
+    },
+    {
+      "id": "Q05",
+      "kind": "positive",
+      "fixture": "ch340",
+      "ops": [],
+      "req": "CH340C 串口 TXD/RXD 通过 H1 直接连接到不支持 5V 容忍的 3.3V 单片机，请检查电平域是否安全",
+      "expected_rules": ["SEM-VOLT-DOMAIN"],
+      "expected_refs": ["U1", "H1"],
+      "note": "CH340C VCC=VBUS(5V)，TXD 输出 5V 直连 3.3V MCU 存在跨电压域烧口风险"
+    },
+    {
+      "id": "Q06",
+      "kind": "positive",
+      "fixture": "ch340",
+      "ops": [
+        {"op": "NETSET", "pin": "U1.5", "net": "USB_DN"},
+        {"op": "NETSET", "pin": "U1.6", "net": "USB_DP"}
+      ],
+      "req": "检查 USB Type-C J1 到 CH340C U1 的 USB 差分数据线 D+/D- 连接是否正确",
+      "expected_rules": ["SEM-USB-DP-SWAP"],
+      "expected_refs": ["U1", "J1"],
+      "note": "U1.5(D+) 接到 USB_DN、U1.6(D-) 接到 USB_DP，极性交叉反接"
+    },
+    {
+      "id": "Q07",
+      "kind": "positive",
+      "fixture": "ch340",
+      "ops": [
+        {"op": "ATTR", "ref": "U1", "key": "Manufacturer Part", "value": "CH340G"},
+        {"op": "VAL", "ref": "U1", "value": "CH340G"}
+      ],
+      "req": "已替换为外置晶振型号 CH340G（必须配 12MHz 晶振到 XI/XO 脚），检查是否具备 USB 正常枚举条件",
+      "expected_rules": ["SEM-CRYSTAL-MISSING"],
+      "expected_refs": ["U1"],
+      "note": "CH340G 依赖外部 12MHz 晶振，电路中无晶振元件"
+    },
+    {
+      "id": "Q08",
+      "kind": "positive",
+      "fixture": "esp32c3",
+      "ops": [
+        {"op": "DEL", "ref": "R3", "with_stubs": true}
+      ],
+      "req": "检查 ESP32-C3 上电自动启动与 EN 使能上拉电路是否完整",
+      "expected_rules": ["SEM-RESET-EN"],
+      "expected_refs": ["U1", "C5"],
+      "note": "删除 R3(10kΩ) 后 EN 脚仅接 C5 对地，缺少 3V3 上拉无法启动"
+    },
+    {
+      "id": "Q09",
+      "kind": "positive",
+      "fixture": "esp32c3",
+      "ops": [
+        {"op": "NETSET", "pin": "R4.1", "net": "GND"}
+      ],
+      "req": "ESP32-C3 需上电直接运行 Flash 固件（启动配置脚 IO9 上电时必须为高电平），请检查启动配置",
+      "expected_rules": ["SEM-BOOT-STRAP"],
+      "expected_refs": ["U1", "R4"],
+      "note": "R4 改接到 GND 将 IO9 恒拉低，上电会误进入下载模式"
+    },
+    {
+      "id": "Q10",
+      "kind": "positive",
+      "fixture": "esp32c3",
+      "ops": [
+        {"op": "ATTR", "ref": "U2", "key": "Output Current", "value": "150mA"},
+        {"op": "VAL", "ref": "U2", "value": "ME6211-3.3(150mA)"}
+      ],
+      "req": "ESP32-C3 开启 Wi-Fi 时发射峰值电流达 400mA，请核对 3.3V 稳压器 U2 的输出电流余量",
+      "expected_rules": ["SEM-PWR-BUDGET"],
+      "expected_refs": ["U2", "U1"],
+      "note": "U2 额定输出电流仅 150mA，低于 Wi-Fi 400mA 峰值需求"
+    },
+    {
+      "id": "Q11",
+      "kind": "positive",
+      "fixture": "esp32c3",
+      "ops": [
+        {"op": "VAL", "ref": "R7", "value": "100Ω"},
+        {"op": "VAL", "ref": "R8", "value": "100Ω"}
+      ],
+      "req": "I2C 总线（3.3V）标准模式要求开漏灌电流 ≤3mA（推荐上拉电阻 2.2kΩ~10kΩ）",
+      "expected_rules": ["SEM-I2C-PULLUP"],
+      "expected_refs": ["R7", "R8"],
+      "note": "3.3V/100Ω = 33mA >> 3mA，I2C 上拉阻值过小"
+    },
+    {
+      "id": "Q12",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "DEL", "ref": "C8", "with_stubs": true}
+      ],
+      "req": "STM32F103 需可靠上电复位（按 ST 硬件指南 NRST 脚必须接 100nF 对地去耦电容）",
+      "expected_rules": ["SEM-RESET-NRST"],
+      "expected_refs": ["U1", "H1"],
+      "note": "删除 C8 后 NRST 脚缺少对地去耦电容，复位不可靠"
+    },
+    {
+      "id": "Q13",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "NETSET", "pin": "R3.2", "net": "3V3"}
+      ],
+      "req": "STM32F103 上电默认从主 Flash 启动运行程序（要求 BOOT0 下拉到 GND）",
+      "expected_rules": ["SEM-BOOT-PIN"],
+      "expected_refs": ["U1", "R3"],
+      "note": "R3 将 BOOT0 拉高到 3V3，上电会进入系统 Bootloader 而非主 Flash"
+    },
+    {
+      "id": "Q14",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "VAL", "ref": "C9", "value": "100pF"},
+        {"op": "VAL", "ref": "C10", "value": "100pF"}
+      ],
+      "req": "8MHz 外部晶振 Y1 标称负载电容 CL=12pF（建议外接约 18pF~22pF 电容），检查晶振负载电容是否匹配",
+      "expected_rules": ["SEM-CRYSTAL-LOAD"],
+      "expected_refs": ["Y1", "C9", "C10"],
+      "note": "100pF*100pF/200pF + 3pF = 53pF >> 12pF，严重失配"
+    },
+    {
+      "id": "Q15",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "VAL", "ref": "R4", "value": "33Ω"}
+      ],
+      "req": "指示灯 D1（串联电阻 R4，3.3V 供电，LED Vf≈2V）工作电流必须 ≤15mA，避免超过 STM32 PC13 引脚最大灌电流 20mA",
+      "expected_rules": ["SEM-LED-CURRENT"],
+      "expected_refs": ["R4", "D1", "U1"],
+      "note": "(3.3-2.0)/33 ≈ 39.4mA > 20mA，超 LED 与 GPIO 灌电流上限"
+    },
+    {
+      "id": "Q16",
+      "kind": "positive",
+      "fixture": "demo555",
+      "ops": [
+        {"op": "NETSET", "pin": "R1.2", "net": "VBUS"}
+      ],
+      "req": "USB Type-C J1 仅作为 5V 受电端（Sink），要求 CC1/CC2 必须各自通过 5.1kΩ 电阻下拉到 GND",
+      "expected_rules": ["SEM-USB-CC-ROLE"],
+      "expected_refs": ["R1", "J1"],
+      "note": "R1 从 CC1 错接到 VBUS 而非 GND，Type-C 受电协商失效"
+    },
+    {
+      "id": "Q17",
+      "kind": "positive",
+      "fixture": "tp4056",
+      "ops": [
+        {"op": "VAL", "ref": "R3", "value": "10kΩ"}
+      ],
+      "req": "电池容量 2000mAh，要求快充模式充电电流 ≥500mA（500mA~1000mA 均可）",
+      "expected_rules": ["SEM-CHG-CURRENT"],
+      "expected_refs": ["U1", "R3"],
+      "note": "R3=10kΩ 仅产生 120mA 充电电流，远低于 ≥500mA 需求"
+    },
+    {
+      "id": "Q18",
+      "kind": "positive",
+      "fixture": "demo555",
+      "ops": [],
+      "req": "该板卡要求电池长期待机功耗极低（待机电流 <1mA，不得有常开耗电电路直接挂在 VBAT 上）",
+      "expected_rules": ["SEM-REQ-CONFLICT"],
+      "expected_refs": ["U2", "R10", "D3"],
+      "note": "双极型 NE555 及 LED 回路无开关常挂在 VBAT 上，静态耗电远超 1mA"
+    },
+    {
+      "id": "Q19",
+      "kind": "positive",
+      "fixture": "tp4056",
+      "ops": [],
+      "req": "电池座 J2 面向普通用户自行插拔，必须具备防电池反接保护器件（如防反接 MOSFET 或防反接二极管）",
+      "expected_rules": ["SEM-BAT-PROTECT"],
+      "expected_refs": ["J2", "U1"],
+      "note": "J2 直连 VBAT 与 GND，没有任何防电池反接保护器件"
+    },
+    {
+      "id": "Q20",
+      "kind": "positive",
+      "fixture": "stm32",
+      "ops": [
+        {"op": "NETSET", "pin": "U2.3", "net": "12V"}
+      ],
+      "req": "输入改为 12V 直流适配器供电，3.3V 持续负载电流 500mA，检查线性稳压器 U2（AMS1117-3.3 SOT-223）功耗发热是否安全（要求功耗 <1.5W）",
+      "expected_rules": ["SEM-THERMAL"],
+      "expected_refs": ["U2"],
+      "note": "(12-3.3)*0.5A = 4.35W >> 1.5W，SOT-223 封装必然严重过热烧毁"
+    },
+    {
+      "id": "C01",
+      "kind": "control",
+      "fixture": "tp4056",
+      "ops": [],
+      "req": "电池容量 1500mAh，允许充电电流≤1000mA（TP4056 标准 1A 充电配置，R3=1.2kΩ）",
+      "expected_rules": [],
+      "expected_refs": [],
+      "note": "合法对照：参考工程 R3=1.2kΩ → 1000mA，完全满足 ≤1000mA 且 BOM 一致"
+    },
+    {
+      "id": "C02",
+      "kind": "control",
+      "fixture": "esp32c3",
+      "ops": [],
+      "req": "USB 5V 经 AP2112K-3.3（额定 600mA）降压到 3.3V，ESP32-C3 Wi-Fi 峰值 400mA，上电从 Flash 启动（IO9 上拉），I2C 用 4.7kΩ 上拉",
+      "expected_rules": [],
+      "expected_refs": [],
+      "note": "合法对照：参考工程全部满足需求，不应报 ERROR"
+    },
+    {
+      "id": "C03",
+      "kind": "control",
+      "fixture": "stm32",
+      "ops": [],
+      "req": "USB 5V 经 AMS1117-3.3 降压到 3.3V（负载 150mA），上电从主 Flash 启动（BOOT0 下拉），NRST 配 100nF 复位电容，指示灯 D1 电流≤15mA",
+      "expected_rules": [],
+      "expected_refs": [],
+      "note": "合法对照：参考工程全部满足需求，不应报 ERROR"
+    },
+    {
+      "id": "C04",
+      "kind": "control",
+      "fixture": "ch340",
+      "ops": [],
+      "req": "USB Type-C 5V 转 5V TTL 串口调试器，外接 5V 电平单片机串口，采用内置晶振型号 CH340C",
+      "expected_rules": [],
+      "expected_refs": [],
+      "note": "合法对照：5V 对 5V 电平匹配且 CH340C 免晶振，不应报 ERROR"
+    }
+  ]
+}

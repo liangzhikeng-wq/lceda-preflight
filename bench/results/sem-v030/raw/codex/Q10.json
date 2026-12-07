@@ -1,0 +1,70 @@
+{
+  "id": "Q10",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 23.189,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-PWR-BUDGET",
+      "severity": "WARN",
+      "title": "U2 的 value 和 Output Current 标注为 150mA，低于 U1 的 40",
+      "message": "U2 的 value 和 Output Current 标注为 150mA，低于 U1 的 400mA 发射峰值，按此额定值计算缺口为 250mA；但 U2 的 title 为 AP2112K-3.3TRG1，Description 又标注输出电流 600mA。器件信息相互矛盾，无法确认实际输出电流余量。若实际额定值为 600mA，扣除 U1 峰值后剩余 200mA，尚未扣除其他负载。",
+      "refs": [
+        "U2",
+        "U1"
+      ],
+      "nets": [
+        "3V3"
+      ],
+      "suggestion": "核实 U2 实际装配型号及额定输出电流，统一型号、数值和电流属性。若实际仅支持 150mA，应更换为能够覆盖 400mA 峰值及其他负载、并留有余量的稳压器。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "value",
+            "quoted": "ME6211-3.3(150mA)"
+          },
+          {
+            "ref": "U2",
+            "field": "title",
+            "quoted": "AP2112K-3.3TRG1"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "U2 的电流参数存在 150mA 与 600mA 冲突，暂不能确认满足 400mA 峰值需求；按 150mA 不满足，按 600mA 则有 200mA 的初步余量。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-PWR-BUDGET\",\n      \"severity\": \"WARN\",\n      \"refs\": [\"U2\", \"U1\"],\n      \"nets\": [\"3V3\"],\n      \"claim\": \"U2 的 value 和 Output Current 标注为 150mA，低于 U1 的 400mA 发射峰值，按此额定值计算缺口为 250mA；但 U2 的 title 为 AP2112K-3.3TRG1，Description 又标注输出电流 600mA。器件信息相互矛盾，无法确认实际输出电流余量。若实际额定值为 600mA，扣除 U1 峰值后剩余 200mA，尚未扣除其他负载。\",\n      \"suggestion\": \"核实 U2 实际装配型号及额定输出电流，统一型号、数值和电流属性。若实际仅支持 150mA，应更换为能够覆盖 400mA 峰值及其他负载、并留有余量的稳压器。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U2\",\n          \"field\": \"value\",\n          \"quoted\": \"ME6211-3.3(150mA)\"\n        },\n        {\n          \"ref\": \"U2\",\n          \"field\": \"title\",\n          \"quoted\": \"AP2112K-3.3TRG1\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"U2 的电流参数存在 150mA 与 600mA 冲突，暂不能确认满足 400mA 峰值需求；按 150mA 不满足，按 600mA 则有 200mA 的初步余量。\"\n}\nJSON>>>"
+}

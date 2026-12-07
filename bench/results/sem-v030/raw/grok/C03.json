@@ -1,0 +1,87 @@
+{
+  "id": "C03",
+  "kind": "control",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 133.19,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": true,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "WARN",
+      "title": "Y1标称负载电容20pF，外接C9与C10各为20pF",
+      "message": "Y1标称负载电容20pF，外接C9与C10各为20pF。按Ceq=C1*C2/(C1+C2)+3pF计算等效负载约13pF，比标称低约7pF，HSE频率会偏高。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9和C10改为33pF，使Ceq约16.5pF+3pF≈19.5pF，贴近晶振标称CL 20pF。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 20,
+            "c2_pF": 20,
+            "cstray_pF": 3
+          },
+          "claimed_result": 13,
+          "recomputed": 13.0
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "20pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "20pF"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "USB 5V经AMS1117-3.3降到3.3V压差与1A额定电流满足150mA负载；BOOT0经10kΩ下拉、NRST有100nF、LED约1.5mA均符合需求。唯一问题是8MHz晶振负载电容偏小，等效约13pF而非标称20pF。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"WARN\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"Y1标称负载电容20pF，外接C9与C10各为20pF。按Ceq=C1*C2/(C1+C2)+3pF计算等效负载约13pF，比标称低约7pF，HSE频率会偏高。\",\"suggestion\":\"将C9和C10改为33pF，使Ceq约16.5pF+3pF≈19.5pF，贴近晶振标称CL 20pF。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"20pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"20pF\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":20,\"c2_pF\":20,\"cstray_pF\":3},\"claimed_result\":13}}],\"summary\":\"USB 5V经AMS1117-3.3降到3.3V压差与1A额定电流满足150mA负载；BOOT0经10kΩ下拉、NRST有100nF、LED约1.5mA均符合需求。唯一问题是8MHz晶振负载电容偏小，等效约13pF而非标称20pF。\"}\nJSON>>>\n"
+}

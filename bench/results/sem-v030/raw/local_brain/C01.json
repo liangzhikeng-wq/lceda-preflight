@@ -1,0 +1,87 @@
+{
+  "id": "C01",
+  "kind": "control",
+  "fixture": "tp4056",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 28.351,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": true,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "D2 为绿色 LED（Vf≈3.3V），串联 R5=1kΩ 接 VBUS(5V)，计算电流约 1",
+      "message": "D2 为绿色 LED（Vf≈3.3V），串联 R5=1kΩ 接 VBUS(5V)，计算电流约 1.7mA，远低于 20mA 额定值，导致亮度严重不足。",
+      "refs": [
+        "D2",
+        "R5"
+      ],
+      "nets": [
+        "VBUS",
+        "LA2",
+        "STDBY"
+      ],
+      "suggestion": "将 R5 阻值减小至 82Ω 或 100Ω，以提供约 17mA-18mA 的工作电流。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 5.0,
+            "vf": 3.3,
+            "r_ohm": 1000
+          },
+          "claimed_result": 1.7,
+          "recomputed": 1.7
+        },
+        "fix": {
+          "ref": "R5",
+          "field": "value",
+          "new": "82Ω"
+        },
+        "evidence": [
+          {
+            "ref": "D2",
+            "field": "title",
+            "quoted": "19-217/GHC-YR1S2/3T"
+          },
+          {
+            "ref": "R5",
+            "field": "value",
+            "quoted": "1kΩ"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电路存在 LED 限流电阻选型错误：绿色 LED (D2) 串联 1kΩ 电阻导致工作电流仅 1.7mA，远低于正常亮度所需电流，需更换为更小阻值电阻。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-LED-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"D2\",\n        \"R5\"\n      ],\n      \"nets\": [\n        \"VBUS\",\n        \"LA2\",\n        \"STDBY\"\n      ],\n      \"claim\": \"D2 为绿色 LED（Vf≈3.3V），串联 R5=1kΩ 接 VBUS(5V)，计算电流约 1.7mA，远低于 20mA 额定值，导致亮度严重不足。\",\n      \"suggestion\": \"将 R5 阻值减小至 82Ω 或 100Ω，以提供约 17mA-18mA 的工作电流。\",\n      \"evidence\": [\n        {\n          \"ref\": \"D2\",\n          \"field\": \"title\",\n          \"quoted\": \"19-217/GHC-YR1S2/3T\"\n        },\n        {\n          \"ref\": \"R5\",\n          \"field\": \"value\",\n          \"quoted\": \"1kΩ\"\n        }\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\n          \"vsrc\": 5.0,\n          \"vf\": 3.3,\n          \"r_ohm\": 1000\n        },\n        \"claimed_result\": 1.7\n      },\n      \"fix\": {\n        \"ref\": \"R5\",\n        \"field\": \"value\",\n        \"new\": \"82Ω\"\n      }\n    }\n  ],\n  \"summary\": \"电路存在 LED 限流电阻选型错误：绿色 LED (D2) 串联 1kΩ 电阻导致工作电流仅 1.7mA，远低于正常亮度所需电流，需更换为更小阻值电阻。\"\n}\nJSON>>>"
+}

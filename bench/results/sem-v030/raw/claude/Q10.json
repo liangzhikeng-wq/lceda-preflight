@@ -1,0 +1,69 @@
+{
+  "id": "Q10",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 9.351,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 1
+  },
+  "detected": false,
+  "strict": false,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": false,
+  "strict_with_calc": false,
+  "findings": [
+    {
+      "rule": "SEM-OTHER",
+      "severity": "WARN",
+      "title": "U2 的 value 写 ME6211-3.3(150mA)，但 title/料号为 AP211",
+      "message": "U2 的 value 写 ME6211-3.3(150mA)，但 title/料号为 AP2112K-3.3TRG1（额定 600mA），两处信息矛盾，BOM 与实际器件可能不一致。",
+      "refs": [
+        "U2"
+      ],
+      "nets": [
+        "3V3"
+      ],
+      "suggestion": "核对立创编号 C51118 对应的真实器件，统一 value 与 title；若确实是 AP2112K（600mA），400mA 峰值也只剩约 200mA 余量，建议再留余量或选更大电流型号。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U2",
+            "field": "value",
+            "quoted": "ME6211-3.3(150mA)"
+          },
+          {
+            "ref": "U2",
+            "field": "lcsc",
+            "quoted": "C51118"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "U2 的 value 标注额定仅 150mA，远低于 Wi-Fi 峰值 400mA，必须更换；同时 value 与 title（AP2112K，600mA）矛盾，需核对真实器件并统一。其余部分（EN 上拉、IO9 上拉、I2C 上拉、CC 下拉）未发现明显问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-PWR-BUDGET\",\"severity\":\"ERROR\",\"refs\":[\"U2\",\"U1\"],\"nets\":[\"3V3\",\"VBUS\"],\"claim\":\"U2 的 value 标注为 ME6211-3.3(150mA)，额定输出仅 150mA，而 ESP32-C3 开启 Wi-Fi 发射峰值达 400mA，余量为负，会导致 3V3 跌落、掉电重启。\",\"suggestion\":\"换用额定输出不低于 600mA 的 3.3V LDO（如 AP2112K-3.3 本身额定 600mA，需把 value 改成与实际器件一致），或选 1A 级稳压器，并保证至少 20% 余量。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"value\",\"quoted\":\"ME6211-3.3(150mA)\"},{\"ref\":\"U2\",\"field\":\"title\",\"quoted\":\"AP2112K-3.3TRG1\"}],\"fix\":{\"ref\":\"U2\",\"field\":\"value\",\"new\":\"AP2112K-3.3(600mA)\"}},{\"rule_id\":\"SEM-OTHER\",\"severity\":\"WARN\",\"refs\":[\"U2\"],\"nets\":[\"3V3\"],\"claim\":\"U2 的 value 写 ME6211-3.3(150mA)，但 title/料号为 AP2112K-3.3TRG1（额定 600mA），两处信息矛盾，BOM 与实际器件可能不一致。\",\"suggestion\":\"核对立创编号 C51118 对应的真实器件，统一 value 与 title；若确实是 AP2112K（600mA），400mA 峰值也只剩约 200mA 余量，建议再留余量或选更大电流型号。\",\"evidence\":[{\"ref\":\"U2\",\"field\":\"value\",\"quoted\":\"ME6211-3.3(150mA)\"},{\"ref\":\"U2\",\"field\":\"lcsc\",\"quoted\":\"C51118\"}]}],\"summary\":\"U2 的 value 标注额定仅 150mA，远低于 Wi-Fi 峰值 400mA，必须更换；同时 value 与 title（AP2112K，600mA）矛盾，需核对真实器件并统一。其余部分（EN 上拉、IO9 上拉、I2C 上拉、CC 下拉）未发现明显问题。\"}\nJSON>>>\n"
+}

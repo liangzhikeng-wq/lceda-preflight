@@ -1,0 +1,83 @@
+{
+  "id": "Q01",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 9.227,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CHG-CURRENT",
+      "severity": "ERROR",
+      "title": "PROG 脚对地电阻 R3 为 1.2kΩ，按 I=1200V/Rprog 计算充电电流约 10",
+      "message": "PROG 脚对地电阻 R3 为 1.2kΩ，按 I=1200V/Rprog 计算充电电流约 1000mA（2C），超过需求上限 500mA，对 500mAh 电池过充电流偏大。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "PROG"
+      ],
+      "suggestion": "将 R3 改为 2.4kΩ，使充电电流约 500mA；若想留余量，可用 2.7kΩ（约 444mA）或 3kΩ（约 400mA）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "tp4056_ichg_mA",
+          "args": {
+            "rprog_ohm": 1200
+          },
+          "claimed_result": 1000,
+          "recomputed": 1000.0
+        },
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "2.4kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "value",
+            "quoted": "1.2kΩ"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "PROG"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "TP4056 充电电路中，R3=1.2kΩ 使充电电流约 1000mA，超过「≤500mA」的需求，需把 R3 改为约 2.4kΩ。Type-C 的 CC1/CC2 下拉电阻（5.1kΩ 接地）、两个指示灯的限流电阻、输入输出滤波电容均无明显问题。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CHG-CURRENT\",\"severity\":\"ERROR\",\"refs\":[\"U1\",\"R3\"],\"nets\":[\"PROG\"],\"claim\":\"PROG 脚对地电阻 R3 为 1.2kΩ，按 I=1200V/Rprog 计算充电电流约 1000mA（2C），超过需求上限 500mA，对 500mAh 电池过充电流偏大。\",\"suggestion\":\"将 R3 改为 2.4kΩ，使充电电流约 500mA；若想留余量，可用 2.7kΩ（约 444mA）或 3kΩ（约 400mA）。\",\"evidence\":[{\"ref\":\"R3\",\"field\":\"value\",\"quoted\":\"1.2kΩ\"},{\"ref\":\"R3\",\"field\":\"net\",\"quoted\":\"PROG\"}],\"calc\":{\"fn\":\"tp4056_ichg_mA\",\"args\":{\"rprog_ohm\":1200},\"claimed_result\":1000},\"fix\":{\"ref\":\"R3\",\"field\":\"value\",\"new\":\"2.4kΩ\"}}],\"summary\":\"TP4056 充电电路中，R3=1.2kΩ 使充电电流约 1000mA，超过「≤500mA」的需求，需把 R3 改为约 2.4kΩ。Type-C 的 CC1/CC2 下拉电阻（5.1kΩ 接地）、两个指示灯的限流电阻、输入输出滤波电容均无明显问题。\"}\nJSON>>>\n"
+}

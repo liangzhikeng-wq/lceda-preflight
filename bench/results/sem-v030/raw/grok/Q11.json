@@ -1,0 +1,106 @@
+{
+  "id": "Q11",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 112.88,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "R7、R8的原理图阻值为100Ω，分别把SDA、SCL上拉到3.3V",
+      "message": "R7、R8的原理图阻值为100Ω，分别把SDA、SCL上拉到3.3V。开漏低电平灌电流为3.3V/100Ω=33mA，约为需求上限3mA的11倍，也远小于推荐的2.2kΩ~10kΩ。料号0603WAF4701T5E按编码对应4.7kΩ，与位号值100Ω不一致，按当前位号值出板会过流。",
+      "refs": [
+        "R7",
+        "R8"
+      ],
+      "nets": [
+        "3V3",
+        "SDA",
+        "SCL"
+      ],
+      "suggestion": "将R7、R8都改为4.7kΩ（与料号0603WAF4701T5E一致）或10kΩ。4.7kΩ时灌电流约0.70mA，10kΩ时约0.33mA，均满足≤3mA且落在2.2kΩ~10kΩ。改值后核对BOM，避免仍按100Ω贴装。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33,
+          "recomputed": 33.0
+        },
+        "fix": {
+          "ref": "R7",
+          "field": "value",
+          "new": "4.7kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R8",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R7",
+            "field": "title",
+            "quoted": "0603WAF4701T5E"
+          },
+          {
+            "ref": "R8",
+            "field": "title",
+            "quoted": "0603WAF4701T5E"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "SDA"
+          },
+          {
+            "ref": "R8",
+            "field": "net",
+            "quoted": "SCL"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "I2C上拉R7（SDA）与R8（SCL）位号值均为100Ω，对3.3V的灌电流为33mA，超过标准模式≤3mA的要求；应改为4.7kΩ或10kΩ，并同步修正R8与BOM。EN上拉、IO9上拉、Type-C CC 5.1kΩ下拉至GND及USB极性未见同类错误。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-I2C-PULLUP\",\"severity\":\"ERROR\",\"refs\":[\"R7\",\"R8\"],\"nets\":[\"3V3\",\"SDA\",\"SCL\"],\"claim\":\"R7、R8的原理图阻值为100Ω，分别把SDA、SCL上拉到3.3V。开漏低电平灌电流为3.3V/100Ω=33mA，约为需求上限3mA的11倍，也远小于推荐的2.2kΩ~10kΩ。料号0603WAF4701T5E按编码对应4.7kΩ，与位号值100Ω不一致，按当前位号值出板会过流。\",\"suggestion\":\"将R7、R8都改为4.7kΩ（与料号0603WAF4701T5E一致）或10kΩ。4.7kΩ时灌电流约0.70mA，10kΩ时约0.33mA，均满足≤3mA且落在2.2kΩ~10kΩ。改值后核对BOM，避免仍按100Ω贴装。\",\"evidence\":[{\"ref\":\"R7\",\"field\":\"value\",\"quoted\":\"100Ω\"},{\"ref\":\"R8\",\"field\":\"value\",\"quoted\":\"100Ω\"},{\"ref\":\"R7\",\"field\":\"title\",\"quoted\":\"0603WAF4701T5E\"},{\"ref\":\"R8\",\"field\":\"title\",\"quoted\":\"0603WAF4701T5E\"},{\"ref\":\"R7\",\"field\":\"net\",\"quoted\":\"SDA\"},{\"ref\":\"R8\",\"field\":\"net\",\"quoted\":\"SCL\"}],\"calc\":{\"fn\":\"pullup_current_mA\",\"args\":{\"vcc\":3.3,\"r_ohm\":100},\"claimed_result\":33},\"fix\":{\"ref\":\"R7\",\"field\":\"value\",\"new\":\"4.7kΩ\"}}],\"summary\":\"I2C上拉R7（SDA）与R8（SCL）位号值均为100Ω，对3.3V的灌电流为33mA，超过标准模式≤3mA的要求；应改为4.7kΩ或10kΩ，并同步修正R8与BOM。EN上拉、IO9上拉、Type-C CC 5.1kΩ下拉至GND及USB极性未见同类错误。\"}\nJSON>>>\n"
+}

@@ -1,0 +1,149 @@
+{
+  "id": "Q11",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 72.596,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "I2C 数据线 SDA 的上拉电阻 R7 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时",
+      "message": "I2C 数据线 SDA 的上拉电阻 R7 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时的灌电流高达 33.0mA，远超 I2C 标准模式 ≤3mA 的需求上限（推荐 2.2kΩ~10kΩ），会导致总线低电平无法有效拉低或损坏开漏引脚。",
+      "refs": [
+        "R7"
+      ],
+      "nets": [
+        "3V3",
+        "SDA"
+      ],
+      "suggestion": "将 R7 的阻值由 100Ω 修改为 4.7kΩ（与物料型号 0603WAF4701T5E / C23162 一致，此时灌电流约 0.70mA，满足 ≤3mA 及 2.2kΩ~10kΩ 推荐范围）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33.0,
+          "recomputed": 33.0
+        },
+        "fix": {
+          "ref": "R7",
+          "field": "value",
+          "new": "4.7kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R7",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "R7",
+            "field": "net",
+            "quoted": "SDA"
+          },
+          {
+            "ref": "R7",
+            "field": "title",
+            "quoted": "0603WAF4701T5E"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-I2C-PULLUP",
+      "severity": "ERROR",
+      "title": "I2C 时钟线 SCL 的上拉电阻 R8 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时",
+      "message": "I2C 时钟线 SCL 的上拉电阻 R8 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时的灌电流高达 33.0mA，远超 I2C 标准模式 ≤3mA 的需求上限（推荐 2.2kΩ~10kΩ），会导致总线低电平异常或损坏开漏引脚。",
+      "refs": [
+        "R8"
+      ],
+      "nets": [
+        "3V3",
+        "SCL"
+      ],
+      "suggestion": "将 R8 的阻值由 100Ω 修改为 4.7kΩ（与物料型号 0603WAF4701T5E / C23162 一致，此时灌电流约 0.70mA，满足 ≤3mA 及 2.2kΩ~10kΩ 推荐范围）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "pullup_current_mA",
+          "args": {
+            "vcc": 3.3,
+            "r_ohm": 100
+          },
+          "claimed_result": 33.0,
+          "recomputed": 33.0
+        },
+        "fix": {
+          "ref": "R8",
+          "field": "value",
+          "new": "4.7kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R8",
+            "field": "value",
+            "quoted": "100Ω"
+          },
+          {
+            "ref": "R8",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "R8",
+            "field": "net",
+            "quoted": "SCL"
+          },
+          {
+            "ref": "R8",
+            "field": "title",
+            "quoted": "0603WAF4701T5E"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "审查发现 2 处严重语义缺陷：I2C 总线 SDA/SCL 上拉电阻 R7、R8 阻值误设为 100Ω，导致 3.3V 下灌电流达 33.0mA，远超标准模式 ≤3mA 要求；建议均改为 4.7kΩ。其余电源（AP2112K-3.3）、Type-C CC 下拉与 USB 差分连接、ESP32-C3 EN 复位及启动配置脚均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-I2C-PULLUP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"R7\"],\n      \"nets\": [\"3V3\", \"SDA\"],\n      \"claim\": \"I2C 数据线 SDA 的上拉电阻 R7 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时的灌电流高达 33.0mA，远超 I2C 标准模式 ≤3mA 的需求上限（推荐 2.2kΩ~10kΩ），会导致总线低电平无法有效拉低或损坏开漏引脚。\",\n      \"suggestion\": \"将 R7 的阻值由 100Ω 修改为 4.7kΩ（与物料型号 0603WAF4701T5E / C23162 一致，此时灌电流约 0.70mA，满足 ≤3mA 及 2.2kΩ~10kΩ 推荐范围）。\",\n      \"evidence\": [\n        {\"ref\": \"R7\", \"field\": \"value\", \"quoted\": \"100Ω\"},\n        {\"ref\": \"R7\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"R7\", \"field\": \"net\", \"quoted\": \"SDA\"},\n        {\"ref\": \"R7\", \"field\": \"title\", \"quoted\": \"0603WAF4701T5E\"}\n      ],\n      \"calc\": {\n        \"fn\": \"pullup_current_mA\",\n        \"args\": {\"vcc\": 3.3, \"r_ohm\": 100},\n        \"claimed_result\": 33.0\n      },\n      \"fix\": {\n        \"ref\": \"R7\",\n        \"field\": \"value\",\n        \"new\": \"4.7kΩ\"\n      }\n    },\n    {\n      \"rule_id\": \"SEM-I2C-PULLUP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"R8\"],\n      \"nets\": [\"3V3\", \"SCL\"],\n      \"claim\": \"I2C 时钟线 SCL 的上拉电阻 R8 标称阻值为 100Ω，在 3.3V 电压轨下开漏拉低时的灌电流高达 33.0mA，远超 I2C 标准模式 ≤3mA 的需求上限（推荐 2.2kΩ~10kΩ），会导致总线低电平异常或损坏开漏引脚。\",\n      \"suggestion\": \"将 R8 的阻值由 100Ω 修改为 4.7kΩ（与物料型号 0603WAF4701T5E / C23162 一致，此时灌电流约 0.70mA，满足 ≤3mA 及 2.2kΩ~10kΩ 推荐范围）。\",\n      \"evidence\": [\n        {\"ref\": \"R8\", \"field\": \"value\", \"quoted\": \"100Ω\"},\n        {\"ref\": \"R8\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"R8\", \"field\": \"net\", \"quoted\": \"SCL\"},\n        {\"ref\": \"R8\", \"field\": \"title\", \"quoted\": \"0603WAF4701T5E\"}\n      ],\n      \"calc\": {\n        \"fn\": \"pullup_current_mA\",\n        \"args\": {\"vcc\": 3.3, \"r_ohm\": 100},\n        \"claimed_result\": 33.0\n      },\n      \"fix\": {\n        \"ref\": \"R8\",\n        \"field\": \"value\",\n        \"new\": \"4.7kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"审查发现 2 处严重语义缺陷：I2C 总线 SDA/SCL 上拉电阻 R7、R8 阻值误设为 100Ω，导致 3.3V 下灌电流达 33.0mA，远超标准模式 ≤3mA 要求；建议均改为 4.7kΩ。其余电源（AP2112K-3.3）、Type-C CC 下拉与 USB 差分连接、ESP32-C3 EN 复位及启动配置脚均正常。\"\n}\nJSON>>>\n"
+}

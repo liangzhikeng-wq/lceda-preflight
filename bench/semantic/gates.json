@@ -1,0 +1,7 @@
+{
+  "schema_pass_min": 1.0,
+  "fabricated_reported_max": 0,
+  "detection_rate_min": 0.70,
+  "control_false_error_max": 1,
+  "min_vendors_passing": 4
+}

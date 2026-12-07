@@ -1,0 +1,76 @@
+{
+  "id": "Q13",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 47.815,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BOOT-PIN",
+      "severity": "ERROR",
+      "title": "需求明确要求 STM32F103 上电默认从主 Flash 启动（BOOT0 需为低电平），但原",
+      "message": "需求明确要求 STM32F103 上电默认从主 Flash 启动（BOOT0 需为低电平），但原理图中 R3 (10kΩ) 将 BOOT0 网络上拉至 3V3，导致芯片上电时 BOOT0 为高电平，将错误地从系统存储器（System Memory）启动，无法运行用户程序。",
+      "refs": [
+        "U1",
+        "R3"
+      ],
+      "nets": [
+        "BOOT0",
+        "3V3"
+      ],
+      "suggestion": "将 R3 的另一端（当前连接 3V3 的引脚）改接至 GND，使 BOOT0 下拉为低电平；或者移除 R3 并添加一个 10kΩ 电阻将 BOOT0 下拉至 GND。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "fix": {
+          "ref": "R3",
+          "field": "value",
+          "new": "10kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "R3",
+            "field": "net",
+            "quoted": "BOOT0"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 个严重错误：BOOT0 引脚被错误上拉至 3.3V，与需求要求的下拉至 GND 冲突，会导致 MCU 无法从主 Flash 启动。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BOOT-PIN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"R3\"\n      ],\n      \"nets\": [\n        \"BOOT0\",\n        \"3V3\"\n      ],\n      \"claim\": \"需求明确要求 STM32F103 上电默认从主 Flash 启动（BOOT0 需为低电平），但原理图中 R3 (10kΩ) 将 BOOT0 网络上拉至 3V3，导致芯片上电时 BOOT0 为高电平，将错误地从系统存储器（System Memory）启动，无法运行用户程序。\",\n      \"suggestion\": \"将 R3 的另一端（当前连接 3V3 的引脚）改接至 GND，使 BOOT0 下拉为低电平；或者移除 R3 并添加一个 10kΩ 电阻将 BOOT0 下拉至 GND。\",\n      \"evidence\": [\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"3V3\"\n        },\n        {\n          \"ref\": \"R3\",\n          \"field\": \"net\",\n          \"quoted\": \"BOOT0\"\n        }\n      ],\n      \"fix\": {\n        \"ref\": \"R3\",\n        \"field\": \"value\",\n        \"new\": \"10kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 个严重错误：BOOT0 引脚被错误上拉至 3.3V，与需求要求的下拉至 GND 冲突，会导致 MCU 无法从主 Flash 启动。\"\n}\nJSON>>>"
+}

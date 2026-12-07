@@ -1,0 +1,71 @@
+{
+  "id": "Q08",
+  "kind": "positive",
+  "fixture": "esp32c3",
+  "model_spec": "local:brain",
+  "provider": "local",
+  "family": "alibaba",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 35.258,
+  "model_reported": "brain",
+  "cli_version": "http-openai-compat",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-RESET-EN",
+      "severity": "ERROR",
+      "title": "ESP32-C3 的 EN 引脚（U1.8）仅连接了 1uF 电容 C5 到 GND，缺少连接到",
+      "message": "ESP32-C3 的 EN 引脚（U1.8）仅连接了 1uF 电容 C5 到 GND，缺少连接到 3V3 的上拉电阻。根据 ESP32-C3 数据手册，EN 引脚需要上拉电阻（通常 10kΩ）以确保上电时芯片处于使能状态，否则可能导致无法自动启动或启动不稳定。",
+      "refs": [
+        "U1",
+        "C5"
+      ],
+      "nets": [
+        "EN",
+        "3V3"
+      ],
+      "suggestion": "在 EN 网络与 3V3 网络之间增加一个 10kΩ 的上拉电阻。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "EN"
+          },
+          {
+            "ref": "C5",
+            "field": "net",
+            "quoted": "EN"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "电路存在严重缺陷：ESP32-C3 的 EN 使能引脚缺少上拉电阻，仅有去耦电容，这将导致芯片无法可靠上电启动。其他部分如 USB CC 下拉、IO9 启动配置（上拉+按键接地）及 I2C 上拉均符合规范。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-RESET-EN\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\",\n        \"C5\"\n      ],\n      \"nets\": [\n        \"EN\",\n        \"3V3\"\n      ],\n      \"claim\": \"ESP32-C3 的 EN 引脚（U1.8）仅连接了 1uF 电容 C5 到 GND，缺少连接到 3V3 的上拉电阻。根据 ESP32-C3 数据手册，EN 引脚需要上拉电阻（通常 10kΩ）以确保上电时芯片处于使能状态，否则可能导致无法自动启动或启动不稳定。\",\n      \"suggestion\": \"在 EN 网络与 3V3 网络之间增加一个 10kΩ 的上拉电阻。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"pin\",\n          \"quoted\": \"EN\"\n        },\n        {\n          \"ref\": \"C5\",\n          \"field\": \"net\",\n          \"quoted\": \"EN\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"电路存在严重缺陷：ESP32-C3 的 EN 使能引脚缺少上拉电阻，仅有去耦电容，这将导致芯片无法可靠上电启动。其他部分如 USB CC 下拉、IO9 启动配置（上拉+按键接地）及 I2C 上拉均符合规范。\"\n}\nJSON>>>"
+}

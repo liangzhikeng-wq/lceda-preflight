@@ -1,0 +1,76 @@
+{
+  "id": "Q19",
+  "kind": "positive",
+  "fixture": "tp4056",
+  "model_spec": "codex",
+  "provider": "codex",
+  "family": "openai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 22.272,
+  "model_reported": "cli-default",
+  "cli_version": "codex-cli 0.172.0",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-BAT-PROTECT",
+      "severity": "ERROR",
+      "title": "电池座 J2 的1脚经 VBAT 直接连接 U1 的5脚 BAT，2脚直接接 GND；电池入口没",
+      "message": "电池座 J2 的1脚经 VBAT 直接连接 U1 的5脚 BAT，2脚直接接 GND；电池入口没有防反接 MOSFET 或防反接二极管，不满足普通用户插拔时必须具备电池反接保护器件的要求。",
+      "refs": [
+        "J2",
+        "U1"
+      ],
+      "nets": [
+        "VBAT",
+        "GND"
+      ],
+      "suggestion": "在电池入口增加适用于充电回路的防反接保护器件及配套电路，确保正常接入时可充电，反接时能阻断故障电流，并验证 USB 接入和断开两种状态下均有效。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "VBAT"
+          },
+          {
+            "ref": "J2",
+            "field": "net",
+            "quoted": "GND"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBAT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现1项明确错误：电池入口缺少需求指定的防反接保护器件，出板前应补齐。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-BAT-PROTECT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"J2\", \"U1\"],\n      \"nets\": [\"VBAT\", \"GND\"],\n      \"claim\": \"电池座 J2 的1脚经 VBAT 直接连接 U1 的5脚 BAT，2脚直接接 GND；电池入口没有防反接 MOSFET 或防反接二极管，不满足普通用户插拔时必须具备电池反接保护器件的要求。\",\n      \"suggestion\": \"在电池入口增加适用于充电回路的防反接保护器件及配套电路，确保正常接入时可充电，反接时能阻断故障电流，并验证 USB 接入和断开两种状态下均有效。\",\n      \"evidence\": [\n        {\"ref\": \"J2\", \"field\": \"net\", \"quoted\": \"VBAT\"},\n        {\"ref\": \"J2\", \"field\": \"net\", \"quoted\": \"GND\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"VBAT\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现1项明确错误：电池入口缺少需求指定的防反接保护器件，出板前应补齐。\"\n}\nJSON>>>"
+}

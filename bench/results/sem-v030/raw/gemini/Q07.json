@@ -1,0 +1,72 @@
+{
+  "id": "Q07",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 56.13,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-MISSING",
+      "severity": "ERROR",
+      "title": "U1 器件值已改为需要外置时钟的 CH340G（仍沿用 CH340C 原理图符号且未引出 XI/",
+      "message": "U1 器件值已改为需要外置时钟的 CH340G（仍沿用 CH340C 原理图符号且未引出 XI/XO 引脚），整板缺少必需的 12MHz 外部无源晶振及负载电容，导致芯片无法起振、USB 无法正常枚举。",
+      "refs": [
+        "U1"
+      ],
+      "nets": [],
+      "suggestion": "将 U1 替换为带 XI（第7脚）和 XO（第8脚）的 CH340G 原理图符号，并在 XI 与 XO 之间并联一颗 12MHz 晶振，同时在 XI、XO 对 GND 分别串联匹配的负载电容（通常为 22pF）；或改回内置晶振的 CH340C/CH340N 型号。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "value",
+            "quoted": "CH340G"
+          },
+          {
+            "ref": "U1",
+            "field": "title",
+            "quoted": "CH340C"
+          },
+          {
+            "ref": "U1",
+            "field": "lcsc",
+            "quoted": "C84681"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷（SEM-CRYSTAL-MISSING）：U1 已选型为外置晶振版本 CH340G，但原理图缺少 12MHz 外部晶振与负载电容电路（且仍使用未引出 XI/XO 的 CH340C 符号），不具备 USB 正常枚举条件；其余电源去耦（C1、C2）、Type-C CC 5.1kΩ 下拉（R1、R2）及 USB D+/D- 差分线连接均正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-CRYSTAL-MISSING\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\n        \"U1\"\n      ],\n      \"nets\": [],\n      \"claim\": \"U1 器件值已改为需要外置时钟的 CH340G（仍沿用 CH340C 原理图符号且未引出 XI/XO 引脚），整板缺少必需的 12MHz 外部无源晶振及负载电容，导致芯片无法起振、USB 无法正常枚举。\",\n      \"suggestion\": \"将 U1 替换为带 XI（第7脚）和 XO（第8脚）的 CH340G 原理图符号，并在 XI 与 XO 之间并联一颗 12MHz 晶振，同时在 XI、XO 对 GND 分别串联匹配的负载电容（通常为 22pF）；或改回内置晶振的 CH340C/CH340N 型号。\",\n      \"evidence\": [\n        {\n          \"ref\": \"U1\",\n          \"field\": \"value\",\n          \"quoted\": \"CH340G\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"title\",\n          \"quoted\": \"CH340C\"\n        },\n        {\n          \"ref\": \"U1\",\n          \"field\": \"lcsc\",\n          \"quoted\": \"C84681\"\n        }\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷（SEM-CRYSTAL-MISSING）：U1 已选型为外置晶振版本 CH340G，但原理图缺少 12MHz 外部晶振与负载电容电路（且仍使用未引出 XI/XO 的 CH340C 符号），不具备 USB 正常枚举条件；其余电源去耦（C1、C2）、Type-C CC 5.1kΩ 下拉（R1、R2）及 USB D+/D- 差分线连接均正常。\"\n}\nJSON>>>\n"
+}

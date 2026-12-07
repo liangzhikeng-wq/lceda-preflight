@@ -1,0 +1,108 @@
+{
+  "id": "Q15",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 67.878,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-LED-CURRENT",
+      "severity": "ERROR",
+      "title": "指示灯 D1（KT-0603R，Vf≈2V）串联的限流电阻 R4 当前阻值为 33Ω（且与原物料",
+      "message": "指示灯 D1（KT-0603R，Vf≈2V）串联的限流电阻 R4 当前阻值为 33Ω（且与原物料 0603WAF1001T5E 的 1kΩ 不符），在 3V3 供电且 U1（STM32F103C8T6）的 PC13 拉低点亮时，工作电流约 39.39mA，远超需求上限 15mA，同时超过 D1 额定正向电流 20mA 及 PC13 最大灌电流 20mA，存在烧毁 LED 或损坏 MCU 引脚的风险。",
+      "refs": [
+        "R4",
+        "D1",
+        "U1"
+      ],
+      "nets": [
+        "3V3",
+        "LA1",
+        "PC13"
+      ],
+      "suggestion": "将限流电阻 R4 的阻值由 33Ω 修改为 1kΩ（与物料 0603WAF1001T5E / C21190 一致，此时电流约 1.3mA；如需更高亮度可选用 330Ω~1kΩ），确保工作电流不超过 15mA 并留足安全裕量。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "led_current_mA",
+          "args": {
+            "vsrc": 3.3,
+            "vf": 2.0,
+            "r_ohm": 33
+          },
+          "claimed_result": 39.39,
+          "recomputed": 39.3939
+        },
+        "fix": {
+          "ref": "R4",
+          "field": "value",
+          "new": "1kΩ"
+        },
+        "evidence": [
+          {
+            "ref": "R4",
+            "field": "value",
+            "quoted": "33Ω"
+          },
+          {
+            "ref": "R4",
+            "field": "title",
+            "quoted": "0603WAF1001T5E"
+          },
+          {
+            "ref": "R4",
+            "field": "net",
+            "quoted": "3V3"
+          },
+          {
+            "ref": "D1",
+            "field": "net",
+            "quoted": "LA1"
+          },
+          {
+            "ref": "D1",
+            "field": "net",
+            "quoted": "PC13"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "PC13-TAMPER-RTC"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 项严重语义缺陷（ERROR）：LED 指示灯 D1 的限流电阻 R4 阻值为 33Ω，导致工作电流约 39.39mA，严重超出 ≤15mA 需求及器件/PC13 引脚 20mA 上限，建议改为 1kΩ；其余供电、复位、BOOT0 下拉、USB CC 下拉及晶振连接未见明显阻塞性问题。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-LED-CURRENT\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"R4\", \"D1\", \"U1\"],\n      \"nets\": [\"3V3\", \"LA1\", \"PC13\"],\n      \"claim\": \"指示灯 D1（KT-0603R，Vf≈2V）串联的限流电阻 R4 当前阻值为 33Ω（且与原物料 0603WAF1001T5E 的 1kΩ 不符），在 3V3 供电且 U1（STM32F103C8T6）的 PC13 拉低点亮时，工作电流约 39.39mA，远超需求上限 15mA，同时超过 D1 额定正向电流 20mA 及 PC13 最大灌电流 20mA，存在烧毁 LED 或损坏 MCU 引脚的风险。\",\n      \"suggestion\": \"将限流电阻 R4 的阻值由 33Ω 修改为 1kΩ（与物料 0603WAF1001T5E / C21190 一致，此时电流约 1.3mA；如需更高亮度可选用 330Ω~1kΩ），确保工作电流不超过 15mA 并留足安全裕量。\",\n      \"evidence\": [\n        {\"ref\": \"R4\", \"field\": \"value\", \"quoted\": \"33Ω\"},\n        {\"ref\": \"R4\", \"field\": \"title\", \"quoted\": \"0603WAF1001T5E\"},\n        {\"ref\": \"R4\", \"field\": \"net\", \"quoted\": \"3V3\"},\n        {\"ref\": \"D1\", \"field\": \"net\", \"quoted\": \"LA1\"},\n        {\"ref\": \"D1\", \"field\": \"net\", \"quoted\": \"PC13\"},\n        {\"ref\": \"U1\", \"field\": \"pin\", \"quoted\": \"PC13-TAMPER-RTC\"}\n      ],\n      \"calc\": {\n        \"fn\": \"led_current_mA\",\n        \"args\": {\"vsrc\": 3.3, \"vf\": 2.0, \"r_ohm\": 33},\n        \"claimed_result\": 39.39\n      },\n      \"fix\": {\n        \"ref\": \"R4\",\n        \"field\": \"value\",\n        \"new\": \"1kΩ\"\n      }\n    }\n  ],\n  \"summary\": \"发现 1 项严重语义缺陷（ERROR）：LED 指示灯 D1 的限流电阻 R4 阻值为 33Ω，导致工作电流约 39.39mA，严重超出 ≤15mA 需求及器件/PC13 引脚 20mA 上限，建议改为 1kΩ；其余供电、复位、BOOT0 下拉、USB CC 下拉及晶振连接未见明显阻塞性问题。\"\n}\nJSON>>>\n"
+}

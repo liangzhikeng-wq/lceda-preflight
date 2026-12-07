@@ -2,7 +2,7 @@
 from . import __version__
 
 
-def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, client_version=None, source=""):
+def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, client_version=None, source="", llm=None, req=None):
     errs = sum(1 for f in findings if f.severity == "ERROR")
     warns = sum(1 for f in findings if f.severity == "WARN")
     rep = {
@@ -18,6 +18,10 @@ def build_report(ir, findings, rules_run, mode, crosscheck=None, drc=None, clien
         "sources": ir.sources,
         "nets": ir.to_dict()["nets"],
     }
+    if llm is not None:
+        rep["llm"] = llm
+    if req:
+        rep["req"] = req
     return rep
 
 
@@ -35,6 +39,20 @@ def to_markdown(rep):
                   % ("完全一致" if cc["match"] else "**不一致**", cc["nets_ir"], cc["pins_ir"], cc["nets_client"], cc["pins_client"])]
         for d in cc["diffs"][:20]:
             lines.append("  - 网络 %s：仅本工具有 %s；仅客户端有 %s" % (d["net"], d["ir_only"], d["client_only"]))
+        lines.append("")
+    llm = rep.get("llm")
+    if llm and llm.get("enabled"):
+        lines += ["## 语义审查（L2）", ""]
+        if llm.get("degraded"):
+            lines.append("- **LLM 降级**：%s（尝试 %d 次，已保留确定性规则层结果）"
+                         % (llm.get("reason") or "模型不可用或输出未通过校验", llm.get("attempts", 0)))
+        else:
+            lines.append("- 状态：正常（通道 `%s` / 家族 `%s`，尝试 %d 次，保留 %d/%d 条，上报零编造：%d）"
+                         % (llm.get("provider") or "auto", llm.get("family") or "unknown",
+                            llm.get("attempts", 0), llm.get("findings_kept", 0), llm.get("findings_raw", 0),
+                            llm.get("fabricated_reported", 0)))
+            if llm.get("summary"):
+                lines.append("- 摘要：%s" % llm["summary"])
         lines.append("")
     if not rep["findings"]:
         lines += ["## 结果", "", "没有发现问题。", ""]

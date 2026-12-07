@@ -1,0 +1,91 @@
+{
+  "id": "Q06",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "gemini",
+  "provider": "gemini",
+  "family": "google",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 49.898,
+  "model_reported": "cli-default",
+  "cli_version": "1.5.25",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-USB-DP-SWAP",
+      "severity": "ERROR",
+      "title": "USB Type-C 连接器 J1 到 CH340C 芯片 U1 的 USB 差分数据线 D+/",
+      "message": "USB Type-C 连接器 J1 到 CH340C 芯片 U1 的 USB 差分数据线 D+/D- 交叉反接：J1 的 DP1(A6)/DP2(B6) 经网络 USB_DP 连到了 U1 的第 6 脚 D-，而 J1 的 DN1(A7)/DN2(B7) 经网络 USB_DN 连到了 U1 的第 5 脚 D+，会导致 USB 无法枚举通信。",
+      "refs": [
+        "J1",
+        "U1"
+      ],
+      "nets": [
+        "USB_DP",
+        "USB_DN"
+      ],
+      "suggestion": "对调 U1 第 5 脚与第 6 脚的网络连接，将 U1.5(D+) 接到 USB_DP（连接 J1.A6/B6），将 U1.6(D-) 接到 USB_DN（连接 J1.A7/B7）。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "D+"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DN"
+          },
+          {
+            "ref": "U1",
+            "field": "pin",
+            "quoted": "D-"
+          },
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "USB_DP"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DP1"
+          },
+          {
+            "ref": "J1",
+            "field": "pin",
+            "quoted": "DN1"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "发现 1 处 ERROR：J1 与 U1（CH340C）之间的 USB 差分线 D+/D- 极性交叉反接（U1.5 D+ 误接 USB_DN，U1.6 D- 误接 USB_DP），需对调网络后方可出板；其余 Type-C CC 下拉与 CH340C 电源去耦连接正常。",
+  "raw_excerpt": "<<<JSON\n{\n  \"findings\": [\n    {\n      \"rule_id\": \"SEM-USB-DP-SWAP\",\n      \"severity\": \"ERROR\",\n      \"refs\": [\"J1\", \"U1\"],\n      \"nets\": [\"USB_DP\", \"USB_DN\"],\n      \"claim\": \"USB Type-C 连接器 J1 到 CH340C 芯片 U1 的 USB 差分数据线 D+/D- 交叉反接：J1 的 DP1(A6)/DP2(B6) 经网络 USB_DP 连到了 U1 的第 6 脚 D-，而 J1 的 DN1(A7)/DN2(B7) 经网络 USB_DN 连到了 U1 的第 5 脚 D+，会导致 USB 无法枚举通信。\",\n      \"suggestion\": \"对调 U1 第 5 脚与第 6 脚的网络连接，将 U1.5(D+) 接到 USB_DP（连接 J1.A6/B6），将 U1.6(D-) 接到 USB_DN（连接 J1.A7/B7）。\",\n      \"evidence\": [\n        {\"ref\": \"U1\", \"field\": \"pin\", \"quoted\": \"D+\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"USB_DN\"},\n        {\"ref\": \"U1\", \"field\": \"pin\", \"quoted\": \"D-\"},\n        {\"ref\": \"U1\", \"field\": \"net\", \"quoted\": \"USB_DP\"},\n        {\"ref\": \"J1\", \"field\": \"pin\", \"quoted\": \"DP1\"},\n        {\"ref\": \"J1\", \"field\": \"pin\", \"quoted\": \"DN1\"}\n      ]\n    }\n  ],\n  \"summary\": \"发现 1 处 ERROR：J1 与 U1（CH340C）之间的 USB 差分线 D+/D- 极性交叉反接（U1.5 D+ 误接 USB_DN，U1.6 D- 误接 USB_DP），需对调网络后方可出板；其余 Type-C CC 下拉与 CH340C 电源去耦连接正常。\"\n}\nJSON>>>\n"
+}

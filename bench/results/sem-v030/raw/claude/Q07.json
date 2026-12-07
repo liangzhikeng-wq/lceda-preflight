@@ -1,0 +1,94 @@
+{
+  "id": "Q07",
+  "kind": "positive",
+  "fixture": "ch340",
+  "model_spec": "claude",
+  "provider": "claude",
+  "family": "anthropic",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 1,
+  "latency_s": 9.427,
+  "model_reported": "sonnet",
+  "cli_version": "2.1.329 (Claude Code)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 2,
+  "findings_kept": 2,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-MISSING",
+      "severity": "ERROR",
+      "title": "U1 为外置晶振型 CH340G，但 IR 中没有任何晶振及其负载电容，XI/XO 脚（pin ",
+      "message": "U1 为外置晶振型 CH340G，但 IR 中没有任何晶振及其负载电容，XI/XO 脚（pin 7/8）未出现在引脚网表中，缺少 12MHz 晶振，芯片无时钟无法 USB 枚举",
+      "refs": [
+        "U1"
+      ],
+      "nets": [
+        "3V3",
+        "VBUS"
+      ],
+      "suggestion": "在 U1 的 XI/XO 脚之间增加 12MHz 晶振，并各接一颗约 22pF 电容到 GND；或改用内置晶振的 CH340C 并同步修改型号。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "value",
+            "quoted": "CH340G"
+          }
+        ]
+      }
+    },
+    {
+      "rule": "SEM-VOLT-DOMAIN",
+      "severity": "WARN",
+      "title": "U1 的 VCC 接 VBUS(5V)，TXD/RXD 输出为 5V 电平并直接引到排针 H1，",
+      "message": "U1 的 VCC 接 VBUS(5V)，TXD/RXD 输出为 5V 电平并直接引到排针 H1，若对端为 3.3V MCU 存在跨电压域直连风险",
+      "refs": [
+        "U1",
+        "H1"
+      ],
+      "nets": [
+        "VBUS",
+        "3V3",
+        "TXD",
+        "RXD"
+      ],
+      "suggestion": "若连接 3.3V MCU，将 U1 的 VCC 与 V3 一并接 3V3（CH340G 3.3V 供电时 V3 接 VCC），或在串口线上加电平转换/串联限流电阻。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": false,
+        "evidence": [
+          {
+            "ref": "U1",
+            "field": "net",
+            "quoted": "VBUS"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "CH340G 缺少 12MHz 晶振及 XI/XO 相关连接，不具备 USB 正常枚举条件，需补全；另外 5V 供电下串口电平与 3.3V 设备的兼容性需确认。其余 CC 下拉 5.1kΩ、D+/D- 极性均正常。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CRYSTAL-MISSING\",\"severity\":\"ERROR\",\"refs\":[\"U1\"],\"nets\":[\"3V3\",\"VBUS\"],\"claim\":\"U1 为外置晶振型 CH340G，但 IR 中没有任何晶振及其负载电容，XI/XO 脚（pin 7/8）未出现在引脚网表中，缺少 12MHz 晶振，芯片无时钟无法 USB 枚举\",\"suggestion\":\"在 U1 的 XI/XO 脚之间增加 12MHz 晶振，并各接一颗约 22pF 电容到 GND；或改用内置晶振的 CH340C 并同步修改型号。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"value\",\"quoted\":\"CH340G\"}]},{\"rule_id\":\"SEM-VOLT-DOMAIN\",\"severity\":\"WARN\",\"refs\":[\"U1\",\"H1\"],\"nets\":[\"VBUS\",\"3V3\",\"TXD\",\"RXD\"],\"claim\":\"U1 的 VCC 接 VBUS(5V)，TXD/RXD 输出为 5V 电平并直接引到排针 H1，若对端为 3.3V MCU 存在跨电压域直连风险\",\"suggestion\":\"若连接 3.3V MCU，将 U1 的 VCC 与 V3 一并接 3V3（CH340G 3.3V 供电时 V3 接 VCC），或在串口线上加电平转换/串联限流电阻。\",\"evidence\":[{\"ref\":\"U1\",\"field\":\"net\",\"quoted\":\"VBUS\"}]}],\"summary\":\"CH340G 缺少 12MHz 晶振及 XI/XO 相关连接，不具备 USB 正常枚举条件，需补全；另外 5V 供电下串口电平与 3.3V 设备的兼容性需确认。其余 CC 下拉 5.1kΩ、D+/D- 极性均正常。\"}\nJSON>>>\n"
+}

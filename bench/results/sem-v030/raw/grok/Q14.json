@@ -1,0 +1,102 @@
+{
+  "id": "Q14",
+  "kind": "positive",
+  "fixture": "stm32",
+  "model_spec": "grok",
+  "provider": "grok",
+  "family": "xai",
+  "status": "ok",
+  "degraded": false,
+  "reason": "",
+  "attempts": 2,
+  "latency_s": 147.085,
+  "model_reported": "cli-default",
+  "cli_version": "grok 1.0.70 (f50904eaee6c)",
+  "prompt_template_sha256": "37078bdb2b7a18dcb35f44a3b1ee4cc199ff55e44465a5c6d15e6861d0798ae4",
+  "schema_sha256": "9a4a2b721e53955fc38d569d4fe45d168a7b15e14c96b07be7854e217fb9db65",
+  "findings_raw": 1,
+  "findings_kept": 1,
+  "fabricated_raw_refs": 0,
+  "fabricated_raw_nets": 0,
+  "fabricated_reported": 0,
+  "dropped": {
+    "fabricated_ref": 0,
+    "fabricated_net": 0,
+    "evidence_mismatch": 0,
+    "calc_mismatch": 0,
+    "invalid_fix": 0
+  },
+  "detected": true,
+  "strict": true,
+  "false_error": false,
+  "false_warn": false,
+  "detected_with_calc": true,
+  "strict_with_calc": true,
+  "findings": [
+    {
+      "rule": "SEM-CRYSTAL-LOAD",
+      "severity": "ERROR",
+      "title": "需求要求Y1负载电容CL=12pF、外接约18pF~22pF",
+      "message": "需求要求Y1负载电容CL=12pF、外接约18pF~22pF。C9与C10原理图容值均为100pF，按Ceq=C1*C2/(C1+C2)+3pF得53pF，约为目标CL的4.4倍，晶振会明显偏低频；描述栏虽写20pF，与Value字段冲突，不能按20pF放行。",
+      "refs": [
+        "Y1",
+        "C9",
+        "C10"
+      ],
+      "nets": [
+        "OSC_IN",
+        "OSC_OUT"
+      ],
+      "suggestion": "将C9、C10统一改为18pF~22pF的C0G电容（推荐22pF），并改掉Value与描述不一致；若必须以Y1标注的20pF负载为准，则每侧应约为34pF并同步修订需求。",
+      "evidence": {
+        "source": "llm",
+        "grounded_refs": true,
+        "grounded_calc": true,
+        "calc": {
+          "fn": "crystal_cl_pF",
+          "args": {
+            "c1_pF": 100,
+            "c2_pF": 100,
+            "cstray_pF": 3
+          },
+          "claimed_result": 53,
+          "recomputed": 53.0
+        },
+        "fix": {
+          "ref": "C9",
+          "field": "value",
+          "new": "22pF"
+        },
+        "evidence": [
+          {
+            "ref": "Y1",
+            "field": "value",
+            "quoted": "8MHz"
+          },
+          {
+            "ref": "C9",
+            "field": "value",
+            "quoted": "100pF"
+          },
+          {
+            "ref": "C10",
+            "field": "value",
+            "quoted": "100pF"
+          },
+          {
+            "ref": "C9",
+            "field": "net",
+            "quoted": "OSC_IN"
+          },
+          {
+            "ref": "C10",
+            "field": "net",
+            "quoted": "OSC_OUT"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": "8MHz晶振两侧负载电容按原理图100pF计，等效CL约53pF，与需求CL=12pF（外接18pF~22pF）严重失配，出板前须改容并统一BOM。",
+  "raw_excerpt": "<<<JSON\n{\"findings\":[{\"rule_id\":\"SEM-CRYSTAL-LOAD\",\"severity\":\"ERROR\",\"refs\":[\"Y1\",\"C9\",\"C10\"],\"nets\":[\"OSC_IN\",\"OSC_OUT\"],\"claim\":\"需求要求Y1负载电容CL=12pF、外接约18pF~22pF。C9与C10原理图容值均为100pF，按Ceq=C1*C2/(C1+C2)+3pF得53pF，约为目标CL的4.4倍，晶振会明显偏低频；描述栏虽写20pF，与Value字段冲突，不能按20pF放行。\",\"suggestion\":\"将C9、C10统一改为18pF~22pF的C0G电容（推荐22pF），并改掉Value与描述不一致；若必须以Y1标注的20pF负载为准，则每侧应约为34pF并同步修订需求。\",\"evidence\":[{\"ref\":\"Y1\",\"field\":\"value\",\"quoted\":\"8MHz\"},{\"ref\":\"C9\",\"field\":\"value\",\"quoted\":\"100pF\"},{\"ref\":\"C10\",\"field\":\"value\",\"quoted\":\"100pF\"},{\"ref\":\"C9\",\"field\":\"net\",\"quoted\":\"OSC_IN\"},{\"ref\":\"C10\",\"field\":\"net\",\"quoted\":\"OSC_OUT\"}],\"calc\":{\"fn\":\"crystal_cl_pF\",\"args\":{\"c1_pF\":100,\"c2_pF\":100,\"cstray_pF\":3},\"claimed_result\":53},\"fix\":{\"ref\":\"C9\",\"field\":\"value\",\"new\":\"22pF\"}}],\"summary\":\"8MHz晶振两侧负载电容按原理图100pF计，等效CL约53pF，与需求CL=12pF（外接18pF~22pF）严重失配，出板前须改容并统一BOM。\"}\nJSON>>>\n"
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lceda-preflight"
-version = "0.4.0"
-description = "出板前哨：嘉立创EDA 专业版原理图出板前自检（L1 规则 + L2 语义审查 + L3 副本自动修复）"
+version = "1.0.0"
+description = "出板前哨：嘉立创EDA 专业版原理图出板前自检、多厂商防幻觉语义核对与副本自动修复闭环（含 MCP/Skill）"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

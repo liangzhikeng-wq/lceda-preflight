@@ -1,0 +1,50 @@
+{
+  "ts": "2026-12-07T02:34:56-08:00",
+  "weighted_score": 98.15,
+  "scale300_components": 312,
+  "scale300_median_s": 0.1209,
+  "rows": [
+    {
+      "goal": "G1",
+      "weight": 20,
+      "score": 100,
+      "detail": "5/5 套真实 .eprj3 工程联机网表一致且 0 ERROR",
+      "evidence": "ops/verify_v020_evidence.json"
+    },
+    {
+      "goal": "G2",
+      "weight": 25,
+      "score": 99,
+      "detail": "实时实测 69/70 (98.6%)、★ 12/12、中性误报 0/20",
+      "evidence": "bench/items.lock"
+    },
+    {
+      "goal": "G3",
+      "weight": 20,
+      "score": 92,
+      "detail": "5 厂商 120/120 Schema 通过、0 上报编造；4 家前沿家族过线（claude 95%/gemini 95%/grok 80%/codex 100%，均检出 92.5%）+ 本地 Qwen 对照",
+      "evidence": "bench/results/sem-v030/summary.json"
+    },
+    {
+      "goal": "G4",
+      "weight": 20,
+      "score": 100,
+      "detail": "真机 20/20 (100.0%) 修复、回滚 2/2、新增 DRC 0、残留会话 0",
+      "evidence": "bench/results/fix-v040/summary.json"
+    },
+    {
+      "goal": "G5",
+      "weight": 10,
+      "score": 100,
+      "detail": "test_edge_g5.py 实时全绿；scale300 (312 器件) 3 次中位耗时 0.121s (门槛 ≤10.4s)",
+      "evidence": "tests/test_edge_g5.py"
+    },
+    {
+      "goal": "G6",
+      "weight": 5,
+      "score": 100,
+      "detail": "SKILL.md + test_mcp.py 实时全绿 + 原始 JSON-RPC 与 Claude 端到端 MCP 调用留证",
+      "evidence": "docs/evidence/mcp_claude.txt"
+    }
+  ]
+}
